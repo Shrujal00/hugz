@@ -1,0 +1,67 @@
+@import "tailwindcss";
+
+/* Pitch-black stage; color lives in the Hugz and their states. */
+@theme {
+  --color-bg: #000000;
+  --color-surface: #0d0d0f;
+  --color-surface-2: #161619;
+  --color-surface-3: #1f1f23;
+  --color-line: #26262c;
+  --color-fg: #f6f5f8;
+  --color-muted: #9b9aa5;
+  --color-faint: #66656f;
+  --color-ink: #0a0a0a;
+
+  --color-coral: #ff5e57;
+  --color-sun: #ffc53d;
+  --color-mint: #2ee6a6;
+  --color-sky: #3da9ff;
+  --color-grape: #9b7bff;
+  --color-pink: #ff6fcf;
+  --color-orange: #ff8a3d;
+
+  --font-display: var(--font-bricolage), "Figtree", system-ui, sans-serif;
+  --font-sans: var(--font-figtree), system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+
+:root {
+  color-scheme: dark;
+}
+
+html,
+body {
+  height: 100%;
+  background: var(--color-bg);
+  color: var(--color-fg);
+}
+
+body {
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-sky);
+  outline-offset: 2px;
+}
+
+@keyframes hugz-ring {
+  from { transform: scale(0.9); opacity: 0.6; }
+  to { transform: scale(1.6); opacity: 0; }
+}
+@keyframes hugz-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+@keyframes hugz-dot {
+  0%, 80%, 100% { opacity: 0.25; }
+  40% { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

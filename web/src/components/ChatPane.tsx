@@ -1,0 +1,489 @@
+"use client";
+
+import { useChat } from "@ai-sdk/react";
+import {
+  DefaultChatTransport,
+  getToolName,
+  isToolUIPart,
+  lastAssistantMessageIsCompleteWithApprovalResponses,
+  type UIMessage,
+} from "ai";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { IncomingCall } from "./IncomingCall";
+import { Mascot } from "./Mascot";
+import type { AgentRow, ModelsInfo } from "./types";
+
+type Props = {
+  chatId: string;
+  agent: AgentRow | null;
+  models: ModelsInfo | null;
+  onAgentsChanged: () => Promise<AgentRow[]>;
+  onSelect: (id: string) => void;
+};
+
+/** Loads saved messages, then mounts the live conversation. */
+export function ChatPane(props: Props) {
+  const [initial, setInitial] = useState<UIMessage[] | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetch(`/api/chats/${props.chatId}`, { cache: "no-store" })
+      .then((r) => r.json())
+      .then((d: { messages: UIMessage[] }) => !cancelled && setInitial(d.messages ?? []))
+      .catch(() => !cancelled && setInitial([]));
+    return () => {
+      cancelled = true;
+    };
+  }, [props.chatId]);
+
+  if (!initial) {
+    return (
+      <div className="m-auto">
+        <Mascot logo size={56} className="[animation:hugz-bob_1.6s_ease-in-out_infinite]" />
+      </div>
+    );
+  }
+  return <Conversation {...props} initial={initial} />;
+}
+
+const HOME_STARTERS = [
+  "Every Monday, put last week's receipts from my inbox into an expenses sheet",
+  "Watch three laptops I like and tell me when one drops under $900",
+  "Draft polite replies to emails from my landlord and ask me before sending",
+];
+
+function Conversation({ chatId, agent, models, onAgentsChanged, onSelect, initial }: Props & { initial: UIMessage[] }) {
+  const isHome = chatId === "home";
+  const [input, setInput] = useState("");
+  const [callDismissed, setCallDismissed] = useState<string | null>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLTextAreaElement>(null);
+
+  const transport = useMemo(() => new DefaultChatTransport({ api: "/api/chat" }), []);
+  const { messages, sendMessage, status, error, clearError, addToolApprovalResponse, stop } = useChat({
+    id: chatId,
+    messages: initial,
+    transport,
+    sendAutomaticallyWhen: lastAssistantMessageIsCompleteWithApprovalResponses,
+    onFinish: () => {
+      if (isHome) onAgentsChanged();
+    },
+  });
+
+  const busy = status === "submitted" || status === "streaming";
+
+  useEffect(() => {
+    scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" });
+  }, [messages, status]);
+
+  useEffect(() => {
+    inputRef.current?.focus();
+  }, []);
+
+  const pendingCall = findPendingCall(messages);
+
+  const send = (text: string) => {
+    const t = text.trim();
+    if (!t || busy) return;
+    if (error) clearError();
+    sendMessage({ text: t });
+    setInput("");
+  };
+
+  const name = agent?.name ?? "Hugz";
+  const color = agent?.color ?? "mint";
+  const shape = agent?.shape ?? "circle";
+
+  return (
+    <div className="flex min-h-0 flex-1 flex-col">
+      <ChatHeader agent={agent} models={models} onAgentsChanged={onAgentsChanged} onSelect={onSelect} />
+
+      <div ref={scrollRef} className="min-h-0 flex-1 overflow-y-auto">
+        <div className="mx-auto flex max-w-3xl flex-col gap-3 px-4 py-6 md:px-8">
+          {messages.length === 0 && (
+            <EmptyState isHome={isHome} agent={agent} onPick={(t) => send(t)} />
+          )}
+
+          {messages.map((m) => (
+            <MessageView
+              key={m.id}
+              message={m}
+              onApprove={(id, approved) => addToolApprovalResponse({ id, approved })}
+              onOpenAgent={onSelect}
+            />
+          ))}
+
+          {status === "submitted" && (
+            <div className="flex items-center gap-2.5 text-sm text-muted" aria-live="polite">
+              {isHome ? <Mascot logo size={26} /> : <Mascot color={color} shape={shape} size={26} />}
+              <span>
+                {name} is working
+                <Dots />
+              </span>
+            </div>
+          )}
+
+          {error && <ErrorNote error={error} />}
+        </div>
+      </div>
+
+      <form
+        className="mx-auto w-full max-w-3xl px-4 pb-4 md:px-8 md:pb-6"
+        onSubmit={(e) => {
+          e.preventDefault();
+          send(input);
+        }}
+      >
+        <div className="flex items-end gap-2 rounded-3xl border border-line bg-surface-2 p-2 pl-4 focus-within:border-[#4a4a55]">
+          <label htmlFor={`composer-${chatId}`} className="sr-only">
+            Message {name}
+          </label>
+          <textarea
+            id={`composer-${chatId}`}
+            ref={inputRef}
+            rows={1}
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
+                e.preventDefault();
+                send(input);
+              }
+            }}
+            placeholder={isHome ? "Describe a job for a new Hugz…" : `Message ${name}`}
+            className="max-h-40 min-h-[40px] flex-1 resize-none bg-transparent py-2 text-[15px] leading-relaxed outline-none placeholder:text-faint focus-visible:outline-none [field-sizing:content]"
+          />
+          {busy ? (
+            <button type="button" onClick={stop} className="h-10 shrink-0 rounded-full bg-surface-3 px-4 text-sm font-semibold hover:bg-[#2a2a30]">
+              Stop
+            </button>
+          ) : (
+            <button
+              type="submit"
+              disabled={!input.trim()}
+              className="h-10 shrink-0 rounded-full bg-fg px-4 text-sm font-semibold text-ink transition-opacity disabled:opacity-30"
+            >
+              Send
+            </button>
+          )}
+        </div>
+      </form>
+
+      {pendingCall && callDismissed !== pendingCall.approvalId && (
+        <IncomingCall
+          agentName={name}
+          color={color}
+          shape={shape}
+          logo={isHome}
+          kind={pendingCall.input?.kind ?? "confirm"}
+          title={pendingCall.input?.title ?? "Needs you"}
+          detail={pendingCall.input?.detail ?? ""}
+          url={pendingCall.input?.url}
+          onAnswer={() => addToolApprovalResponse({ id: pendingCall.approvalId, approved: true })}
+          onLater={() => setCallDismissed(pendingCall.approvalId)}
+        />
+      )}
+    </div>
+  );
+}
+
+type CallInput = { kind: string; title: string; detail: string; url?: string };
+
+/** The newest call waiting for the user, if any. */
+function findPendingCall(messages: UIMessage[]) {
+  for (let i = messages.length - 1; i >= 0; i--) {
+    for (const p of messages[i].parts) {
+      if (isToolUIPart(p) && getToolName(p) === "callUser" && p.state === "approval-requested" && !p.approval.isAutomatic) {
+        return { approvalId: p.approval.id, input: p.input as CallInput };
+      }
+    }
+  }
+  return null;
+}
+
+function ChatHeader({
+  agent,
+  models,
+  onAgentsChanged,
+  onSelect,
+}: {
+  agent: AgentRow | null;
+  models: ModelsInfo | null;
+  onAgentsChanged: () => Promise<AgentRow[]>;
+  onSelect: (id: string) => void;
+}) {
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [saving, setSaving] = useState(false);
+
+  const setModel = async (model: string) => {
+    if (!agent) return;
+    setSaving(true);
+    await fetch(`/api/agents/${agent.id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ model: model || null }),
+    });
+    await onAgentsChanged();
+    setSaving(false);
+  };
+
+  const remove = async () => {
+    if (!agent) return;
+    await fetch(`/api/agents/${agent.id}`, { method: "DELETE" });
+    await onAgentsChanged();
+    onSelect("home");
+  };
+
+  const defaultLabel = models?.models.find((m) => m.id === models.defaultId)?.label ?? models?.defaultId ?? "Default";
+
+  return (
+    <header className="flex min-h-16 flex-wrap items-center gap-3 border-b border-line px-4 py-3 md:px-8">
+      {agent ? <Mascot color={agent.color} shape={agent.shape} size={38} /> : <Mascot logo size={38} />}
+      <div className="min-w-0 flex-1">
+        <h1 className="font-display text-lg font-bold leading-tight">{agent?.name ?? "Hugz"}</h1>
+        <p className="truncate text-[13px] text-muted">
+          {agent ? agent.schedule ?? "Works when you ask" : "Tell me a job and I'll set up a Hugz for it"}
+        </p>
+      </div>
+
+      {agent && models && (
+        <label className="flex items-center gap-2 text-[13px] text-muted">
+          <span className="hidden sm:inline">Model</span>
+          <select
+            value={agent.model ?? ""}
+            disabled={saving}
+            onChange={(e) => setModel(e.target.value)}
+            className="h-9 rounded-full border border-line bg-surface-2 px-3 text-[13px] text-fg outline-none"
+          >
+            <option value="">Default ({defaultLabel})</option>
+            {models.models.map((m) => (
+              <option key={m.id} value={m.id} disabled={!m.ready}>
+                {m.label}
+                {m.ready ? "" : " (no key)"}
+              </option>
+            ))}
+            {agent.model && !models.models.some((m) => m.id === agent.model) && <option value={agent.model}>{agent.model}</option>}
+          </select>
+        </label>
+      )}
+
+      {agent &&
+        (confirmDelete ? (
+          <span className="flex items-center gap-2 text-[13px]">
+            <span className="text-muted">Delete {agent.name} and its chat?</span>
+            <button type="button" onClick={remove} className="rounded-full bg-coral px-3 py-1.5 font-semibold text-ink">
+              Delete
+            </button>
+            <button type="button" onClick={() => setConfirmDelete(false)} className="rounded-full bg-surface-3 px-3 py-1.5">
+              Keep
+            </button>
+          </span>
+        ) : (
+          <button
+            type="button"
+            onClick={() => setConfirmDelete(true)}
+            className="rounded-full px-3 py-1.5 text-[13px] text-muted hover:bg-surface-2 hover:text-fg"
+          >
+            Delete
+          </button>
+        ))}
+    </header>
+  );
+}
+
+function EmptyState({ isHome, agent, onPick }: { isHome: boolean; agent: AgentRow | null; onPick: (t: string) => void }) {
+  const starters = isHome
+    ? HOME_STARTERS
+    : ["What can you do for me?", "Do your job now and show me the result", "What do you remember about me?"];
+  return (
+    <div className="flex flex-col items-center gap-5 py-12 text-center">
+      {agent ? <Mascot color={agent.color} shape={agent.shape} size={112} /> : <Mascot logo size={112} />}
+      <div>
+        <h2 className="font-display text-3xl font-extrabold tracking-tight">
+          {isHome ? "What should a Hugz do for you?" : `Hi, I'm ${agent?.name}`}
+        </h2>
+        <p className="mx-auto mt-2 max-w-md text-muted">
+          {isHome
+            ? "Describe the job in plain words. I'll ask anything I need and set up a Hugz for it."
+            : agent?.job.split("\n")[0]}
+        </p>
+      </div>
+      <div className="flex w-full max-w-xl flex-col gap-2">
+        {starters.map((s) => (
+          <button
+            key={s}
+            type="button"
+            onClick={() => onPick(s)}
+            className="rounded-2xl border border-line bg-surface px-4 py-3 text-left text-sm hover:border-[#3a3a42] hover:bg-surface-2"
+          >
+            {s}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function MessageView({
+  message,
+  onApprove,
+  onOpenAgent,
+}: {
+  message: UIMessage;
+  onApprove: (approvalId: string, approved: boolean) => void;
+  onOpenAgent: (id: string) => void;
+}) {
+  if (message.role === "user") {
+    const text = message.parts.map((p) => (p.type === "text" ? p.text : "")).join("");
+    return (
+      <div className="max-w-[85%] self-end whitespace-pre-wrap rounded-2xl rounded-tr-md bg-fg px-4 py-2.5 text-[15px] leading-relaxed text-ink">
+        {text}
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex flex-col gap-2">
+      {message.parts.map((part, i) => {
+        const key = `${message.id}-${i}`;
+        if (part.type === "text") {
+          if (!part.text.trim()) return null;
+          return (
+            <div key={key} className="max-w-[85%] whitespace-pre-wrap rounded-2xl rounded-tl-md bg-surface-2 px-4 py-2.5 text-[15px] leading-relaxed">
+              {part.text}
+            </div>
+          );
+        }
+        if (isToolUIPart(part)) {
+          return <ToolView key={key} part={part} onApprove={onApprove} onOpenAgent={onOpenAgent} />;
+        }
+        return null;
+      })}
+    </div>
+  );
+}
+
+type ToolPart = Extract<UIMessage["parts"][number], { toolCallId: string }>;
+
+function ToolView({
+  part,
+  onApprove,
+  onOpenAgent,
+}: {
+  part: ToolPart;
+  onApprove: (approvalId: string, approved: boolean) => void;
+  onOpenAgent: (id: string) => void;
+}) {
+  const name = getToolName(part);
+  const input = (part.input ?? {}) as Record<string, string | undefined>;
+  const output = (part.state === "output-available" ? part.output : undefined) as Record<string, unknown> | undefined;
+
+  if (name === "createAgent") {
+    if (part.state === "output-available" && output) {
+      return (
+        <button
+          type="button"
+          onClick={() => onOpenAgent(String(output.id))}
+          className="flex max-w-sm items-center gap-3 rounded-2xl border border-line bg-surface p-3 text-left hover:border-[#3a3a42]"
+        >
+          <Mascot color={String(output.color)} shape={String(output.shape)} size={48} />
+          <span className="min-w-0">
+            <span className="block text-xs text-mint">New Hugz ready</span>
+            <span className="block font-display text-lg font-bold">{String(output.name)}</span>
+            <span className="block text-xs text-muted">Open chat →</span>
+          </span>
+        </button>
+      );
+    }
+    return <Status tone="busy">Setting up {input.name ?? "a new Hugz"}…</Status>;
+  }
+
+  if (name === "readWebpage") {
+    const host = safeHost(input.url);
+    if (part.state === "output-error") return <Status tone="bad">Couldn&apos;t read {host}</Status>;
+    if (part.state === "output-available") {
+      const note = output?.note ? ` · ${String(output.note)}` : "";
+      return <Status tone={output?.text ? "good" : "bad"}>Read {host}{note}</Status>;
+    }
+    return <Status tone="busy">Reading {host}…</Status>;
+  }
+
+  if (name === "remember") {
+    if (part.state === "output-available") return <Status tone="good">Saved to memory: {input.fact}</Status>;
+    return <Status tone="busy">Remembering…</Status>;
+  }
+
+  if (name === "callUser") {
+    if (part.state === "approval-requested") return <Status tone="call">Calling you: {input.title}</Status>;
+    if (part.state === "output-denied") return <Status tone="bad">You chose Later: {input.title}</Status>;
+    if (part.state === "output-available" || part.state === "approval-responded") return <Status tone="good">You handled: {input.title}</Status>;
+    return <Status tone="busy">Getting ready to call you…</Status>;
+  }
+
+  if (name === "sendEmail") {
+    if (part.state === "approval-requested" && !part.approval.isAutomatic) {
+      return (
+        <div className="max-w-xl rounded-2xl border border-sun/30 bg-surface p-4">
+          <p className="text-xs font-semibold uppercase tracking-wide text-sun">Approve this email?</p>
+          <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
+            <dt className="text-muted">To</dt>
+            <dd className="min-w-0 break-words">{input.to}</dd>
+            <dt className="text-muted">Subject</dt>
+            <dd className="min-w-0 break-words">{input.subject}</dd>
+          </dl>
+          <p className="mt-3 whitespace-pre-wrap rounded-xl bg-surface-2 p-3 text-sm leading-relaxed">{input.body}</p>
+          <div className="mt-3 flex gap-2">
+            <button type="button" onClick={() => onApprove(part.approval.id, true)} className="rounded-full bg-mint px-4 py-2 text-sm font-semibold text-ink">
+              Approve
+            </button>
+            <button type="button" onClick={() => onApprove(part.approval.id, false)} className="rounded-full bg-surface-3 px-4 py-2 text-sm font-semibold">
+              Decline
+            </button>
+          </div>
+        </div>
+      );
+    }
+    if (part.state === "output-denied") return <Status tone="bad">You declined the email to {input.to}</Status>;
+    if (part.state === "output-available") return <Status tone="good">Email to {input.to} approved and queued</Status>;
+    return <Status tone="busy">Drafting an email…</Status>;
+  }
+
+  return <Status tone="busy">{name}</Status>;
+}
+
+function Status({ tone, children }: { tone: "busy" | "good" | "bad" | "call"; children: React.ReactNode }) {
+  const dot = { busy: "bg-faint", good: "bg-mint", bad: "bg-coral", call: "bg-sun" }[tone];
+  return (
+    <div className={`flex items-center gap-2 text-[13px] ${tone === "call" ? "text-sun" : "text-muted"}`}>
+      <span className={`size-1.5 shrink-0 rounded-full ${dot} ${tone === "busy" || tone === "call" ? "[animation:hugz-dot_1.2s_infinite]" : ""}`} />
+      <span className="min-w-0 break-words">{children}</span>
+    </div>
+  );
+}
+
+function Dots() {
+  return (
+    <span aria-hidden="true">
+      <span className="[animation:hugz-dot_1.2s_infinite]">.</span>
+      <span className="[animation:hugz-dot_1.2s_.2s_infinite]">.</span>
+      <span className="[animation:hugz-dot_1.2s_.4s_infinite]">.</span>
+    </span>
+  );
+}
+
+function ErrorNote({ error }: { error: Error }) {
+  let text = error.message;
+  try {
+    const parsed = JSON.parse(error.message);
+    if (parsed?.error) text = parsed.error;
+  } catch {}
+  return <div className="rounded-2xl border border-coral/40 bg-coral/10 px-4 py-3 text-sm">{text || "Something went wrong. Try again."}</div>;
+}
+
+function safeHost(url?: string) {
+  try {
+    return url ? new URL(url).host : "the page";
+  } catch {
+    return "the page";
+  }
+}
