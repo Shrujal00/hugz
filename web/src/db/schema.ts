@@ -99,5 +99,17 @@ export const groups = pgTable(
   (t) => [index("groups_user_idx").on(t.userId)],
 ).enableRLS();
 
+export const profiles = pgTable("profiles", {
+  userId: uuid("user_id")
+    .primaryKey()
+    .references(() => authUsers.id, { onDelete: "cascade" }),
+  name: text("name").notNull().default(""),
+  profession: text("profession"),
+  about: text("about"),
+  onboardedAt: timestamp("onboarded_at", { withTimezone: true }),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+}).enableRLS();
+
 export type Agent = typeof agents.$inferSelect;
+export type Profile = typeof profiles.$inferSelect;
 export type Group = typeof groups.$inferSelect;

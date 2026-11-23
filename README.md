@@ -94,6 +94,7 @@ checked live and stored encrypted. Free or paid is always your call.
 | ✅ | Connect with OpenRouter in one click (OAuth with PKCE) | Web |
 | ✅ | Claude Code on your computer (experimental, opt-in) through an MCP bridge | Desktop |
 | ✅ | Memory per Hugz, reading web pages, an outbox for approved emails | Server |
+| ✅ | Animated onboarding: your name, what you do, and a starter team of Hugz for 9 professions | Web, desktop |
 | ✅ | Native Qt/QML desktop app with animated splash, mascots and icon set | Linux |
 | ✅ | Website with live demos, waitlist that saves to the database | Web |
 | 🔜 | **Hugz Auto**: Light / Balanced / Smart routing with a model chip on every reply | |
@@ -101,7 +102,7 @@ checked live and stored encrypted. Free or paid is always your call.
 | 🔜 | One-click apps: Slack, Linear, Notion, GitHub, Google, your own n8n | |
 | 🔜 | Voice, images and video: ElevenLabs, Higgsfield, fal, Replicate | |
 | 🔜 | Folder access with permission, a browser of its own, scheduled Hugz | |
-| 🔜 | Onboarding by profession, Windows and macOS builds | |
+| 🔜 | Windows and macOS builds | |
 
 The full checklist lives in [TASKS.md](TASKS.md).
 

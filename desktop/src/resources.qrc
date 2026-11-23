@@ -20,6 +20,7 @@
         <file>MenuRow.qml</file>
         <file>ModelsSheet.qml</file>
         <file>NewHugzSheet.qml</file>
+        <file>Onboarding.qml</file>
         <file>Palette.js</file>
         <file>PillButton.qml</file>
         <file>SectionLabel.qml</file>

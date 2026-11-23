@@ -8,6 +8,8 @@ import { GroupPane } from "./GroupPane";
 import { GroupSheet } from "./GroupSheet";
 import { HugzSheet } from "./HugzSheet";
 import { ModelsSettings } from "./ModelsSettings";
+import { Onboarding } from "./Onboarding";
+import type { Profession } from "@/lib/professions";
 import { Mascot } from "./Mascot";
 import type { AgentRow, GroupRow, ModelsInfo } from "./types";
 
@@ -40,6 +42,7 @@ export function HugzApp() {
   const [hugzSheet, setHugzSheet] = useState<"new" | AgentRow | null>(null);
   const [groupSheet, setGroupSheet] = useState<"new" | GroupRow | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [onboarding, setOnboarding] = useState<{ name: string; professions: Profession[] } | null>(null);
 
   const refreshAgents = useCallback(async () => {
     try {
@@ -85,6 +88,12 @@ export function HugzApp() {
       .then((r) => (r.ok ? r.json() : { groups: [] }))
       .then((d: { groups?: GroupRow[] }) => d.groups ?? [])
       .catch(() => [] as GroupRow[]);
+    api("/api/profile")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d: { profile: { name: string; onboardedAt: string | null } | null; professions: Profession[] } | null) => {
+        if (d && !d.profile?.onboardedAt) setOnboarding({ name: d.profile?.name ?? "", professions: d.professions });
+      })
+      .catch(() => {});
     Promise.all([fetchAgents(), loadGroups])
       .then(([rows, groupRows]) => {
         setAgents(rows);
@@ -129,6 +138,20 @@ export function HugzApp() {
   const currentGroup = selected.startsWith("group:") ? (groups.find((g) => `group:${g.id}` === selected) ?? null) : null;
   const usingClaudeCode = Boolean(platform().claudeCode?.enabled());
   const noProvider = models && !usingClaudeCode && !models.providers.some((p) => p.ready);
+
+  if (onboarding) {
+    return (
+      <Onboarding
+        initialName={onboarding.name || me?.name || ""}
+        professions={onboarding.professions}
+        onDone={(created) => {
+          setOnboarding(null);
+          refreshAgents();
+          select(created[0]?.id ?? "home");
+        }}
+      />
+    );
+  }
 
   return (
     <div className="flex h-dvh flex-col bg-bg text-fg md:flex-row">

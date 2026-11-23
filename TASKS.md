@@ -36,21 +36,23 @@ Deadline: **6 Dec 2026, 11:59 pm IST** (public repo + README + demo video).
 
 ## First-time experience and onboarding
 
-- [ ] Animated onboarding: Hugz introduces itself, asks your name and what you do
-- [ ] Profession presets that set up a starter team of Hugz (on the website already)
+- [x] Animated onboarding: Hugz introduces itself, asks your name and what you do (web + desktop)
+- [x] Profession presets that set up a starter team of Hugz (keep or skip each one; jobs and schedules preset)
   - [ ] Marketer: Content, Creatives, Campaigns, Community
-  - [ ] Recruiter: Sourcing, Inbox, Notes, Follow-ups
+  - [ ] Recruiter: Sourcing, Candidate inbox, Scorecards, Follow-ups
   - [ ] Manager: Standups, 1:1s, Status report, Inbox
   - [ ] Founder: Investors, Customers, Hiring, Finance
   - [ ] Job seeker: Job hunt, Applications, Follow-ups, Interviews ("Hugz finds the jobs and hands you interviews")
     - Default: each application waits for your yes. If you ask for auto-apply, a setting lets Hugz apply on its own
     - Uses the auto-apply tools the team already has (to connect: what they are and how they're called)
     - Calls you for logins and CAPTCHAs; respects each job site's rules (some, like LinkedIn, forbid automated applying)
-  - [ ] Student: Classes, Forms, Money, Jobs
+  - [ ] Student: Classes, Forms, Money, Internships
   - [ ] Office worker: Inbox, Meetings, Expenses, Reports
   - [ ] Freelancer: Invoices, Clients, Taxes, Portfolio
   - [ ] Parent: School, Family calendar, Bills, Groceries
+- [ ] Make each starter Hugz really do its job (needs connections, scheduler, browser)
 - [ ] Suggest connections for each profession
+- [ ] Edit your name, profession and "about you" later in Settings
 - [ ] To decide: which personal details we ask for, and which can be skipped
 
 ## Connections (one click for everyone)

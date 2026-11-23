@@ -33,7 +33,19 @@ Rectangle {
     }
     function select(id) { shell.selected = id }
 
-    Component.onCompleted: { refreshAgents(); refreshGroups(); refreshModels() }
+    property var onboarding: null
+
+    function finishOnboarding(created) {
+        const first = created.length ? created[0].id : "home"
+        refreshAgents(() => { shell.select(first); shell.onboarding = null })
+    }
+
+    Component.onCompleted: {
+        refreshAgents(); refreshGroups(); refreshModels()
+        api.call("GET", "/api/profile", null, (status, data) => {
+            if (status === 200 && (!data.profile || !data.profile.onboardedAt)) shell.onboarding = data
+        })
+    }
 
     Rectangle {
         id: sidebar
@@ -272,6 +284,18 @@ Rectangle {
         id: modelsSheet
         models: shell.models
         onModelsUpdated: info => shell.models = info
+    }
+
+    Loader {
+        anchors.fill: parent
+        active: shell.onboarding !== null
+        z: 50
+        sourceComponent: Onboarding {
+            objectName: "onboarding"
+            professions: shell.onboarding ? shell.onboarding.professions : []
+            name: shell.onboarding && shell.onboarding.profile && shell.onboarding.profile.name ? shell.onboarding.profile.name : session.name
+            onFinished: created => shell.finishOnboarding(created)
+        }
     }
 
     Shortcut { sequence: "Ctrl+N"; context: Qt.ApplicationShortcut; onActivated: newHugz.openFor(null) }
