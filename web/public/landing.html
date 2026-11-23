@@ -1144,13 +1144,27 @@ footer .copy { margin-left: auto; font: 500 12px/1 var(--mono); color: var(--fai
 
   var reel = document.getElementById("reel"), sound = document.getElementById("sound");
   if (reel) {
+    var inView = false;
+    function inFocus() {
+      return inView && document.visibilityState === "visible" && document.hasFocus();
+    }
+    function sync() {
+      if (inFocus()) { var p = reel.play(); if (p && p.catch) p.catch(function () {}); }
+      else if (!reel.paused) reel.pause();
+    }
     if (reduce) { reel.controls = true; }
-    else new IntersectionObserver(function (es) {
-      es.forEach(function (e) { if (e.isIntersecting) { var p = reel.play(); if (p && p.catch) p.catch(function () {}); } else reel.pause(); });
-    }, { threshold: 0.25 }).observe(reel);
+    else {
+      new IntersectionObserver(function (es) {
+        es.forEach(function (e) { inView = e.isIntersecting && e.intersectionRatio >= 0.6; });
+        sync();
+      }, { threshold: [0, 0.6, 1] }).observe(reel);
+      document.addEventListener("visibilitychange", sync);
+      addEventListener("focus", sync);
+      addEventListener("blur", sync);
+    }
     sound.addEventListener("click", function () {
       reel.muted = !reel.muted;
-      if (!reel.muted && reel.paused) reel.play().catch(function () {});
+      if (!reel.muted && reel.paused && (reduce || inFocus())) reel.play().catch(function () {});
       sound.setAttribute("aria-pressed", String(!reel.muted));
       sound.querySelector("span").textContent = reel.muted ? "Sound off" : "Sound on";
       sound.querySelector(".on").style.display = reel.muted ? "none" : "";
