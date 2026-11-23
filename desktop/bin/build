@@ -1,0 +1,20 @@
+#!/bin/sh
+set -eu
+
+ROOT="$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)"
+ENV_FILE="$ROOT/../web/.env.local"
+
+read_env() {
+    [ -f "$ENV_FILE" ] && sed -n "s/^$1=//p" "$ENV_FILE" | head -n 1 || true
+}
+
+export HUGZ_URL="${HUGZ_URL:-http://localhost:3000}"
+export HUGZ_SUPABASE_URL="${HUGZ_SUPABASE_URL:-$(read_env NEXT_PUBLIC_SUPABASE_URL)}"
+export HUGZ_SUPABASE_KEY="${HUGZ_SUPABASE_KEY:-$(read_env NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY)}"
+
+mkdir -p "$ROOT/build"
+cd "$ROOT/build"
+qmake6 "$ROOT/hugz.pro"
+make -j"$(nproc)"
+
+echo "Built $ROOT/build/hugz"

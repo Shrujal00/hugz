@@ -1,0 +1,16 @@
+pkgname=hugz
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="AI helpers that run your errands and call you when they need you"
+arch=('x86_64' 'aarch64')
+url="https://github.com/shurjal0/hugz"
+license=('MIT')
+depends=('qt6-base' 'qt6-declarative' 'qt6-svg' 'qt6-wayland')
+optdepends=('nodejs: run OmniRoute on this computer' 'claude-code: use your Claude subscription on this computer')
+source=()
+
+package() {
+    install -Dm755 "$startdir/../build/hugz" "$pkgdir/usr/bin/hugz"
+    install -Dm644 "$startdir/hugz.desktop" "$pkgdir/usr/share/applications/hugz.desktop"
+    install -Dm644 "$startdir/hugz.svg" "$pkgdir/usr/share/icons/hicolor/scalable/apps/hugz.svg"
+}

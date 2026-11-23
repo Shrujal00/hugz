@@ -1,0 +1,87 @@
+import QtQuick
+import "Palette.js" as P
+
+Column {
+    id: root
+
+    property var tool
+    property bool answered: false
+    signal decide(bool approved)
+
+    readonly property var input: tool && tool.input ? tool.input : ({})
+    readonly property bool needsYou: tool && (tool.name === "callUser" || tool.name === "sendEmail") && tool.state === "running"
+    readonly property string label: !tool ? "" :
+        tool.name === "callUser" ? qsTr("Calling you: %1").arg(input.title || qsTr("needs you")) :
+        tool.name === "sendEmail" ? qsTr("Email to %1: %2").arg(input.to || "").arg(input.subject || "") :
+        tool.name === "remember" ? qsTr("Remembered: %1").arg(input.fact || "") :
+        tool.name === "readWebpage" ? qsTr("Reading %1").arg(input.url || qsTr("a page")) :
+        tool.name === "createAgent" ? qsTr("Created %1").arg(input.name || qsTr("a Hugz")) :
+        tool.name === "setJob" ? qsTr("Saved its job") : tool.name
+
+    width: parent ? parent.width : 400
+    spacing: 0
+
+    Rectangle {
+        visible: root.needsYou
+        width: Math.min(parent.width, 520)
+        height: card.implicitHeight + 28
+        radius: 18
+        color: Qt.rgba(1, 0.77, 0.24, 0.07)
+        border.color: Qt.rgba(1, 0.77, 0.24, 0.3)
+        Column {
+            id: card
+            x: 14; y: 14; width: parent.width - 28; spacing: 6
+            Row {
+                spacing: 8
+                width: parent.width
+                Icon { name: root.iconName; size: 17; color: P.sun; anchors.verticalCenter: parent.verticalCenter }
+                Text { width: parent.width - 26; wrapMode: Text.WordWrap; text: root.label; color: P.fg; font.family: P.body; font.pixelSize: 14; font.weight: Font.DemiBold }
+            }
+            Text {
+                width: parent.width; wrapMode: Text.WordWrap; maximumLineCount: 5; elide: Text.ElideRight
+                text: root.tool && root.tool.name === "callUser" ? (root.input.detail || "") : (root.input.body || "")
+                visible: text.length > 0
+                color: P.muted; font.family: P.body; font.pixelSize: 13
+            }
+            Item { width: 1; height: 4 }
+            Row {
+                spacing: 8
+                visible: !root.answered
+                PillButton { implicitHeight: 36; font.pixelSize: 13; text: root.tool && root.tool.name === "callUser" ? qsTr("I've done it") : qsTr("Approve"); onClicked: root.decide(true) }
+                PillButton { tone: "soft"; implicitHeight: 36; font.pixelSize: 13; text: root.tool && root.tool.name === "callUser" ? qsTr("Later") : qsTr("Decline"); onClicked: root.decide(false) }
+            }
+            Text { visible: root.answered; text: qsTr("Sent your answer…"); color: P.muted; font.family: P.body; font.pixelSize: 13 }
+        }
+    }
+
+    readonly property string iconName: !tool ? "check" :
+        tool.name === "callUser" ? "phone" : tool.name === "sendEmail" ? "mail" : tool.name === "remember" ? "memory" :
+        tool.name === "readWebpage" ? "globe" : tool.name === "createAgent" ? "plus" : tool.name === "setJob" ? "job" : "check"
+
+    Row {
+        visible: !root.needsYou
+        spacing: 8
+        height: 26
+        Icon {
+            name: root.iconName
+            size: 15
+            color: lineText.color
+            anchors.verticalCenter: parent.verticalCenter
+            SequentialAnimation on opacity {
+                running: root.tool && root.tool.state === "running"
+                loops: Animation.Infinite
+                NumberAnimation { to: 0.35; duration: 500 }
+                NumberAnimation { to: 1; duration: 500 }
+            }
+        }
+        Text {
+            id: lineText
+            width: Math.min(root.width - 20, 560)
+            elide: Text.ElideRight
+            anchors.verticalCenter: parent.verticalCenter
+            text: root.tool && root.tool.state === "denied" ? qsTr("You said no: %1").arg(root.label) : root.label
+            color: !root.tool ? P.muted : root.tool.state === "denied" || root.tool.state === "error" ? P.coral : root.tool.state === "running" ? P.muted : P.mint
+            font.family: P.body; font.pixelSize: 13
+        }
+    }
+}

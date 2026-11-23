@@ -1,0 +1,22 @@
+@import "../src/app/globals.css";
+@source "../src";
+
+@font-face { font-family: "Bricolage Grotesque"; font-weight: 200 800; src: url(/fonts/bricolage-grotesque.woff2) format("woff2"); font-display: block; }
+@font-face { font-family: "Figtree"; font-weight: 300 900; src: url(/fonts/figtree.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: "JetBrains Mono"; font-weight: 400 600; src: url(/fonts/jetbrains-mono.woff2) format("woff2"); font-display: swap; }
+
+:root {
+  --font-bricolage: "Bricolage Grotesque";
+  --font-figtree: "Figtree";
+  --font-jetbrains: "JetBrains Mono";
+}
+
+html, body { overscroll-behavior: none; }
+body { user-select: none; }
+input, textarea, [data-selectable], .select-text, p, pre, code { user-select: text; }
+
+.backdrop-blur-xl, .backdrop-blur, .backdrop-blur-lg, .backdrop-blur-md { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+@keyframes hugz-rise {
+  from { transform: translateY(18px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}

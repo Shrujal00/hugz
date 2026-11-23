@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Hugz
+Comment=AI helpers that run your errands and call you when they need you
+Exec=hugz
+Icon=hugz
+Terminal=false
+Categories=Office;Utility;
+StartupWMClass=hugz

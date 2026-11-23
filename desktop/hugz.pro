@@ -1,0 +1,22 @@
+QT += core gui qml quick quickcontrols2 network svg
+
+CONFIG += c++17 release
+TARGET = hugz
+TEMPLATE = app
+
+DEFINES += HUGZ_DEFAULT_URL=\\\"$$(HUGZ_URL)\\\" \
+           HUGZ_SUPABASE_URL=\\\"$$(HUGZ_SUPABASE_URL)\\\" \
+           HUGZ_SUPABASE_KEY=\\\"$$(HUGZ_SUPABASE_KEY)\\\"
+
+HEADERS += \
+    src/api.h \
+    src/session.h \
+    src/theme.h
+
+SOURCES += \
+    src/main.cpp \
+    src/api.cpp \
+    src/session.cpp \
+    src/theme.cpp
+
+RESOURCES += src/resources.qrc
