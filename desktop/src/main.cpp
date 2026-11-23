@@ -35,7 +35,7 @@ int main(int argc, char *argv[]) {
 
     QQuickStyle::setStyle("Basic");
 
-    const bool glass = qEnvironmentVariable("HUGZ_SOLID") != "1";
+    const bool glass = qEnvironmentVariable("HUGZ_GLASS") == "1";
     if (glass)
         QQuickWindow::setDefaultAlphaBuffer(true);
 
