@@ -1,6 +1,8 @@
 .pragma library
 
 var bg = "#000000"
+var glassBg = "#c7000000"
+var glassSide = "#a3060607"
 var surface = "#0d0d0f"
 var surface2 = "#161619"
 var surface3 = "#1f1f23"

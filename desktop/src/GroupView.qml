@@ -4,7 +4,7 @@ import "Palette.js" as P
 
 Rectangle {
     id: view
-    color: P.bg
+    color: glass ? P.glassBg : P.bg
 
     property var group: null
     property var agents: []

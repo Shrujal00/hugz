@@ -4,6 +4,7 @@
 #include <QQmlApplicationEngine>
 #include <QQmlContext>
 #include <QQuickStyle>
+#include <QQuickWindow>
 #include <QUrl>
 
 #include "api.h"
@@ -34,12 +35,17 @@ int main(int argc, char *argv[]) {
 
     QQuickStyle::setStyle("Basic");
 
+    const bool glass = qEnvironmentVariable("HUGZ_SOLID") != "1";
+    if (glass)
+        QQuickWindow::setDefaultAlphaBuffer(true);
+
     Session session(setting("HUGZ_SUPABASE_URL", HUGZ_SUPABASE_URL), setting("HUGZ_SUPABASE_KEY", HUGZ_SUPABASE_KEY));
     Api api(setting("HUGZ_URL", HUGZ_DEFAULT_URL, "http://localhost:3000"), &session);
     Theme theme;
 
     QQmlApplicationEngine engine;
     api.setEngine(&engine);
+    engine.rootContext()->setContextProperty("glass", glass);
     engine.rootContext()->setContextProperty("session", &session);
     engine.rootContext()->setContextProperty("api", &api);
     engine.rootContext()->setContextProperty("theme", &theme);

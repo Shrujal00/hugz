@@ -4,7 +4,7 @@ import "Palette.js" as P
 
 Rectangle {
     id: shell
-    color: P.bg
+    color: glass ? "transparent" : P.bg
 
     property var agents: []
     property var groups: []
@@ -49,9 +49,10 @@ Rectangle {
 
     Rectangle {
         id: sidebar
+        visible: shell.onboarding === null
         width: 280
         height: parent.height
-        color: "#060607"
+        color: glass ? P.glassSide : "#060607"
 
         Rectangle { anchors.right: parent.right; width: 1; height: parent.height; color: P.line }
 
@@ -226,6 +227,7 @@ Rectangle {
 
     Item {
         id: content
+        visible: shell.onboarding === null
         anchors.left: sidebar.right
         anchors.right: parent.right
         height: parent.height

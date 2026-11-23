@@ -11,7 +11,7 @@ ApplicationWindow {
     minimumHeight: 600
     visible: true
     title: "Hugz"
-    color: P.bg
+    color: glass ? "transparent" : P.bg
 
     property real pointerX: 0
     property real pointerY: 0

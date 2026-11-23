@@ -7,7 +7,7 @@ Rectangle {
     property bool leaving: false
     signal finished()
 
-    color: P.bg
+    color: glass ? P.glassBg : P.bg
     opacity: leaving ? 0 : 1
     visible: opacity > 0
     scale: leaving ? 1.04 : 1

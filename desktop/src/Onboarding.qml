@@ -4,7 +4,7 @@ import "Palette.js" as P
 
 Rectangle {
     id: root
-    color: P.bg
+    color: glass ? P.glassBg : P.bg
 
     property var professions: []
     property string step: "hello"
