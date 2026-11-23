@@ -163,7 +163,7 @@
 (function () {
   var A = window.anime;
   if (typeof A !== "function" || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  ["make", "team", "models", "creative", "powers", "roles"].forEach(function (id) {
+  ["make", "team", "models", "creative", "powers", "roles", "languages"].forEach(function (id) {
     var section = document.getElementById(id);
     if (!section) return;
     var items = section.querySelectorAll(".reveal-up");
@@ -176,4 +176,77 @@
     }, { threshold: 0.12 });
     io.observe(section);
   });
+})();
+
+(function () {
+  var langs = [
+    ["en", "English"], ["hi", "हिन्दी", "Hindi"], ["hinglish", "Hinglish"], ["bn", "বাংলা", "Bengali"], ["ta", "தமிழ்", "Tamil"], ["te", "తెలుగు", "Telugu"],
+    ["mr", "मराठी", "Marathi"], ["gu", "ગુજરાતી", "Gujarati"], ["kn", "ಕನ್ನಡ", "Kannada"], ["ml", "മലയാളം", "Malayalam"], ["pa", "ਪੰਜਾਬੀ", "Punjabi"], ["ur", "اردو", "Urdu"],
+    ["es", "Español", "Spanish"], ["fr", "Français", "French"], ["de", "Deutsch", "German"], ["pt", "Português", "Portuguese"], ["it", "Italiano", "Italian"], ["nl", "Nederlands", "Dutch"],
+    ["pl", "Polski", "Polish"], ["tr", "Türkçe", "Turkish"], ["ru", "Русский", "Russian"], ["uk", "Українська", "Ukrainian"], ["ar", "العربية", "Arabic"], ["he", "עברית", "Hebrew"],
+    ["fa", "فارسی", "Persian"], ["zh", "简体中文", "Chinese"], ["zh-tw", "繁體中文", "Chinese (Traditional)"], ["ja", "日本語", "Japanese"], ["ko", "한국어", "Korean"], ["vi", "Tiếng Việt", "Vietnamese"],
+    ["th", "ไทย", "Thai"], ["id", "Bahasa Indonesia", "Indonesian"], ["ms", "Bahasa Melayu", "Malay"], ["fil", "Filipino"], ["sv", "Svenska", "Swedish"], ["no", "Norsk", "Norwegian"],
+    ["da", "Dansk", "Danish"], ["fi", "Suomi", "Finnish"], ["cs", "Čeština", "Czech"], ["ro", "Română", "Romanian"], ["hu", "Magyar", "Hungarian"], ["el", "Ελληνικά", "Greek"],
+    ["bg", "Български", "Bulgarian"], ["hr", "Hrvatski", "Croatian"], ["sk", "Slovenčina", "Slovak"], ["sw", "Kiswahili", "Swahili"], ["ne", "नेपाली", "Nepali"], ["si", "සිංහල", "Sinhala"]
+  ];
+  var demos = [
+    ["en", "English", "ltr", "Remind me about the dentist tomorrow at 9.", "Got it! I'll remind you tomorrow at 9:00."],
+    ["hi", "हिन्दी", "ltr", "कल सुबह 9 बजे डेंटिस्ट की याद दिलाना।", "ठीक है! कल सुबह 9 बजे याद दिला दूँगा।"],
+    ["es", "Español", "ltr", "Paga la factura de la luz antes del viernes.", "Hecho. Te pediré un sí antes de pagar."],
+    ["ja", "日本語", "ltr", "金曜日までに家賃を払うのを思い出させて。", "了解です！木曜日の夜にお知らせします。"],
+    ["ar", "العربية", "rtl", "احجز لي موعدًا مع الطبيب يوم الثلاثاء.", "حسنًا، سأبحث عن موعد وأسألك قبل الحجز."],
+    ["fr", "Français", "ltr", "Réponds poliment à mon propriétaire.", "Voici un brouillon. Je l'envoie ?"],
+    ["de", "Deutsch", "ltr", "Kündige mein altes Fitnessstudio-Abo.", "Mach ich. Ich zeige dir die Kündigung vorher."]
+  ];
+  var a = document.getElementById("langTrackA"), b = document.getElementById("langTrackB");
+  if (!a || !b) return;
+  var prefs = (navigator.languages || [navigator.language || "en"]).map(function (l) { return l.toLowerCase(); });
+  var yours = null;
+  prefs.some(function (p) {
+    return langs.some(function (l) { if (p === l[0] || p.split("-")[0] === l[0]) { yours = l; return true; } return false; });
+  });
+  function pill(l) {
+    var el = document.createElement("span");
+    el.className = "lang-pill" + (yours && l[0] === yours[0] ? " yours" : "");
+    el.textContent = l[1];
+    if (l[2] && l[2] !== l[1]) { var s = document.createElement("small"); s.textContent = l[2]; el.appendChild(s); }
+    el.setAttribute("lang", l[0] === "hinglish" ? "hi-Latn" : l[0]);
+    return el;
+  }
+  var half = Math.ceil(langs.length / 2);
+  [[a, langs.slice(0, half)], [b, langs.slice(half)]].forEach(function (pair) {
+    pair[1].concat(pair[1]).forEach(function (l, i) {
+      var el = pill(l);
+      if (i >= pair[1].length) el.setAttribute("aria-hidden", "true");
+      pair[0].appendChild(el);
+    });
+  });
+  var hello = document.getElementById("langHello");
+  if (yours && yours[0] !== "en") hello.textContent = "Yours is " + (yours[2] || yours[1]) + ".";
+  var chat = document.getElementById("langChat"), ask = document.getElementById("langAsk"), reply = document.getElementById("langReply"), name = document.getElementById("langName");
+  var order = demos.slice();
+  if (yours) {
+    var mine = order.findIndex(function (d) { return d[0] === yours[0]; });
+    if (mine > 0) order.unshift(order.splice(mine, 1)[0]);
+  }
+  var i = 0;
+  function show(d) {
+    chat.setAttribute("dir", d[2]);
+    name.textContent = d[1];
+    ask.textContent = d[3]; ask.setAttribute("lang", d[0]);
+    reply.textContent = d[4]; reply.setAttribute("lang", d[0]);
+  }
+  show(order[0]);
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  var visible = false;
+  new IntersectionObserver(function (es) { visible = es[0].isIntersecting; }, { threshold: 0.3 }).observe(chat);
+  setInterval(function () {
+    if (!visible || document.hidden) return;
+    chat.classList.add("swap");
+    setTimeout(function () {
+      i = (i + 1) % order.length;
+      show(order[i]);
+      chat.classList.remove("swap");
+    }, 360);
+  }, 3200);
 })();

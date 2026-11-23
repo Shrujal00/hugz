@@ -168,3 +168,16 @@ Design notes: `docs/HUGZ_ROUTER.md` (OmniRoute deep dive)
 ## Ideas and notes
 
 - (add here)
+
+---
+
+## Translation (last)
+
+- [x] Website: "Hugz speaks your language" section (48 languages, spots your browser's language)
+- [ ] App in your language (web + desktop): every visible string translated, following your system or browser language automatically
+  - Target: the standard 40 to 50 languages SaaS apps ship (English, Hindi, Hinglish, Bengali, Tamil, Telugu, Marathi, Gujarati, Kannada, Malayalam, Punjabi, Urdu, Spanish, French, German, Portuguese, Italian, Dutch, Polish, Turkish, Russian, Ukrainian, Arabic, Hebrew, Persian, Chinese (Simplified and Traditional), Japanese, Korean, Vietnamese, Thai, Indonesian, Malay, Filipino, Swedish, Norwegian, Danish, Finnish, Czech, Romanian, Hungarian, Greek, Bulgarian, Croatian, Slovak, Swahili, Nepali, Sinhala)
+  - Desktop: `qsTr()` strings to `src/i18n/<code>.json` (the Omarchy way); right-to-left layout for Arabic, Hebrew, Persian and Urdu
+  - Web: one message file per language; dates and numbers through the locale
+  - Generate the first drafts with a model, then have native speakers check the big ones
+- [ ] Website in your language: a version per language, picked automatically from the browser, with a switcher
+- [ ] Hugz always replies in the language you write in (works today through the model; add it to every prompt so it never slips)
