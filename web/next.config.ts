@@ -12,7 +12,6 @@ const nextConfig: NextConfig = {
     },
   },
   async rewrites() {
-    // The marketing page is static HTML synced from ../landing (npm run landing:sync).
     return { beforeFiles: [{ source: "/", destination: "/landing.html" }], afterFiles: [], fallback: [] };
   },
 };

@@ -9,6 +9,7 @@ import {
   type UIMessage,
 } from "ai";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { api, platform } from "@/lib/platform";
 import { IncomingCall } from "./IncomingCall";
 import { Mascot } from "./Mascot";
 import type { AgentRow, ModelsInfo } from "./types";
@@ -19,15 +20,15 @@ type Props = {
   models: ModelsInfo | null;
   onAgentsChanged: () => Promise<AgentRow[]>;
   onSelect: (id: string) => void;
+  onEdit?: () => void;
 };
 
-/** Loads saved messages, then mounts the live conversation. */
 export function ChatPane(props: Props) {
   const [initial, setInitial] = useState<UIMessage[] | null>(null);
 
   useEffect(() => {
     let cancelled = false;
-    fetch(`/api/chats/${props.chatId}`, { cache: "no-store" })
+    api(`/api/chats/${props.chatId}`)
       .then((r) => r.json())
       .then((d: { messages: UIMessage[] }) => !cancelled && setInitial(d.messages ?? []))
       .catch(() => !cancelled && setInitial([]));
@@ -52,23 +53,42 @@ const HOME_STARTERS = [
   "Draft polite replies to emails from my landlord and ask me before sending",
 ];
 
-function Conversation({ chatId, agent, models, onAgentsChanged, onSelect, initial }: Props & { initial: UIMessage[] }) {
+function Conversation({ chatId, agent, models, onAgentsChanged, onSelect, onEdit, initial }: Props & { initial: UIMessage[] }) {
   const isHome = chatId === "home";
   const [input, setInput] = useState("");
   const [callDismissed, setCallDismissed] = useState<string | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
 
-  const transport = useMemo(() => new DefaultChatTransport({ api: "/api/chat" }), []);
+  const [answered, setAnswered] = useState<ReadonlySet<string>>(new Set());
+  const claudeCode = useMemo(() => platform().claudeCode?.chat(chatId, agent?.model ?? null) ?? null, [chatId, agent?.model]);
+  const transport = useMemo(() => {
+    if (claudeCode) return claudeCode.transport;
+    const p = platform();
+    return new DefaultChatTransport({ api: `${p.apiBase}/api/chat`, headers: () => p.authHeaders() });
+  }, [claudeCode]);
   const { messages, sendMessage, status, error, clearError, addToolApprovalResponse, stop } = useChat({
     id: chatId,
     messages: initial,
     transport,
-    sendAutomaticallyWhen: lastAssistantMessageIsCompleteWithApprovalResponses,
-    onFinish: () => {
+    sendAutomaticallyWhen: claudeCode ? undefined : lastAssistantMessageIsCompleteWithApprovalResponses,
+    onFinish: ({ messages: all }) => {
+      if (claudeCode) {
+        void api(`/api/chats/${chatId}`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ messages: all }),
+        });
+      }
       if (isHome) onAgentsChanged();
     },
   });
+
+  const answer = (id: string, approved: boolean) => {
+    if (!claudeCode) return addToolApprovalResponse({ id, approved });
+    setAnswered((prev) => new Set(prev).add(id));
+    void claudeCode.answer(id, approved);
+  };
 
   const busy = status === "submitted" || status === "streaming";
 
@@ -96,7 +116,7 @@ function Conversation({ chatId, agent, models, onAgentsChanged, onSelect, initia
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <ChatHeader agent={agent} models={models} onAgentsChanged={onAgentsChanged} onSelect={onSelect} />
+      <ChatHeader agent={agent} models={models} onAgentsChanged={onAgentsChanged} onSelect={onSelect} onEdit={onEdit} />
 
       <div ref={scrollRef} className="min-h-0 flex-1 overflow-y-auto">
         <div className="mx-auto flex max-w-3xl flex-col gap-3 px-4 py-6 md:px-8">
@@ -108,7 +128,7 @@ function Conversation({ chatId, agent, models, onAgentsChanged, onSelect, initia
             <MessageView
               key={m.id}
               message={m}
-              onApprove={(id, approved) => addToolApprovalResponse({ id, approved })}
+              onApprove={(id, approved) => !answered.has(id) && answer(id, approved)}
               onOpenAgent={onSelect}
             />
           ))}
@@ -169,7 +189,7 @@ function Conversation({ chatId, agent, models, onAgentsChanged, onSelect, initia
         </div>
       </form>
 
-      {pendingCall && callDismissed !== pendingCall.approvalId && (
+      {pendingCall && callDismissed !== pendingCall.approvalId && !answered.has(pendingCall.approvalId) && (
         <IncomingCall
           agentName={name}
           color={color}
@@ -179,8 +199,8 @@ function Conversation({ chatId, agent, models, onAgentsChanged, onSelect, initia
           title={pendingCall.input?.title ?? "Needs you"}
           detail={pendingCall.input?.detail ?? ""}
           url={pendingCall.input?.url}
-          onAnswer={() => addToolApprovalResponse({ id: pendingCall.approvalId, approved: true })}
-          onLater={() => setCallDismissed(pendingCall.approvalId)}
+          onAnswer={() => answer(pendingCall.approvalId, true)}
+          onLater={() => (claudeCode ? answer(pendingCall.approvalId, false) : setCallDismissed(pendingCall.approvalId))}
         />
       )}
     </div>
@@ -189,7 +209,6 @@ function Conversation({ chatId, agent, models, onAgentsChanged, onSelect, initia
 
 type CallInput = { kind: string; title: string; detail: string; url?: string };
 
-/** The newest call waiting for the user, if any. */
 function findPendingCall(messages: UIMessage[]) {
   for (let i = messages.length - 1; i >= 0; i--) {
     for (const p of messages[i].parts) {
@@ -206,11 +225,13 @@ function ChatHeader({
   models,
   onAgentsChanged,
   onSelect,
+  onEdit,
 }: {
   agent: AgentRow | null;
   models: ModelsInfo | null;
   onAgentsChanged: () => Promise<AgentRow[]>;
   onSelect: (id: string) => void;
+  onEdit?: () => void;
 }) {
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -218,7 +239,7 @@ function ChatHeader({
   const setModel = async (model: string) => {
     if (!agent) return;
     setSaving(true);
-    await fetch(`/api/agents/${agent.id}`, {
+    await api(`/api/agents/${agent.id}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ model: model || null }),
@@ -229,22 +250,37 @@ function ChatHeader({
 
   const remove = async () => {
     if (!agent) return;
-    await fetch(`/api/agents/${agent.id}`, { method: "DELETE" });
+    await api(`/api/agents/${agent.id}`, { method: "DELETE" });
     await onAgentsChanged();
     onSelect("home");
   };
 
-  const defaultLabel = models?.models.find((m) => m.id === models.defaultId)?.label ?? models?.defaultId ?? "Default";
+  const defaultLabel = models?.models.find((m) => m.id === models.defaultId)?.label ?? "best available";
 
   return (
     <header className="flex min-h-16 flex-wrap items-center gap-3 border-b border-line px-4 py-3 md:px-8">
-      {agent ? <Mascot color={agent.color} shape={agent.shape} size={38} /> : <Mascot logo size={38} />}
-      <div className="min-w-0 flex-1">
-        <h1 className="font-display text-lg font-bold leading-tight">{agent?.name ?? "Hugz"}</h1>
-        <p className="truncate text-[13px] text-muted">
-          {agent ? agent.schedule ?? "Works when you ask" : "Tell me a job and I'll set up a Hugz for it"}
-        </p>
-      </div>
+      <button
+        type="button"
+        onClick={onEdit}
+        disabled={!onEdit}
+        title={onEdit ? "Edit name, shape and colour" : undefined}
+        className="group flex min-w-0 flex-1 items-center gap-3 text-left disabled:cursor-default"
+      >
+        {agent ? <Mascot color={agent.color} shape={agent.shape} size={38} /> : <Mascot logo size={38} />}
+        <span className="min-w-0">
+          <span className="flex items-center gap-1.5 font-display text-lg font-bold leading-tight">
+            {agent?.name ?? "Hugz"}
+            {onEdit && (
+              <svg viewBox="0 0 16 16" className="h-3.5 w-3.5 text-faint opacity-0 transition-opacity group-hover:opacity-100" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round">
+                <path d="M10.5 3.5l2 2L6 12H4v-2z" />
+              </svg>
+            )}
+          </span>
+          <span className="block truncate text-[13px] text-muted">
+            {agent ? (agent.job ? (agent.schedule ?? "Works when you ask") : "New — tell me my job") : "Tell me a job and I'll set up a Hugz for it"}
+          </span>
+        </span>
+      </button>
 
       {agent && models && (
         <label className="flex items-center gap-2 text-[13px] text-muted">
@@ -256,12 +292,19 @@ function ChatHeader({
             className="h-9 rounded-full border border-line bg-surface-2 px-3 text-[13px] text-fg outline-none"
           >
             <option value="">Default ({defaultLabel})</option>
-            {models.models.map((m) => (
-              <option key={m.id} value={m.id} disabled={!m.ready}>
-                {m.label}
-                {m.ready ? "" : " (no key)"}
-              </option>
-            ))}
+            {models.providers
+              .filter((p) => p.ready)
+              .map((p) => (
+                <optgroup key={p.id} label={p.label}>
+                  {models.models
+                    .filter((m) => m.provider === p.id)
+                    .map((m) => (
+                      <option key={m.id} value={m.id}>
+                        {m.label}
+                      </option>
+                    ))}
+                </optgroup>
+              ))}
             {agent.model && !models.models.some((m) => m.id === agent.model) && <option value={agent.model}>{agent.model}</option>}
           </select>
         </label>

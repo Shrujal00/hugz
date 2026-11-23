@@ -2,11 +2,6 @@ import "server-only";
 
 const MAX_CHARS = 20_000;
 
-/**
- * Reads a page as text for the agent. Uses Olostep (renders JavaScript) when a key
- * is set, otherwise a plain fetch. Never tries to get around bot checks: a blocked
- * page is reported back so the agent can call the user.
- */
 export async function readWebpage(url: string): Promise<{ url: string; text: string; via: string; note?: string }> {
   const key = process.env.OLOSTEP_API_KEY;
   if (key) {
@@ -20,7 +15,6 @@ export async function readWebpage(url: string): Promise<{ url: string; text: str
       const markdown: string | undefined = data?.result?.markdown_content ?? data?.markdown_content;
       if (markdown) return cap(url, markdown, "olostep");
     }
-    // Fall through to a plain fetch if Olostep fails.
   }
 
   const res = await fetch(url, {

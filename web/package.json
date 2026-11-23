@@ -8,17 +8,23 @@
     "start": "next start",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
-    "db:up": "docker compose up -d db",
     "db:push": "drizzle-kit push",
     "db:studio": "drizzle-kit studio",
-    "landing:sync": "node scripts/sync-landing.mjs"
+    "desktop:dev": "vite --config vite.desktop.config.mts",
+    "desktop:build": "vite build --config vite.desktop.config.mts",
+    "providers:sync": "node scripts/sync-providers.mjs",
+    "landing:build": "node scripts/build-landing.mjs"
   },
   "dependencies": {
     "@ai-sdk/anthropic": "^4.0.107",
     "@ai-sdk/google": "^4.0.124",
     "@ai-sdk/openai": "^4.0.122",
+    "@ai-sdk/openai-compatible": "^3.0.94",
     "@ai-sdk/react": "^4.0.183",
     "@openrouter/ai-sdk-provider": "^3.1.0",
+    "@supabase/ssr": "^0.12.7",
+    "@supabase/supabase-js": "^2.119.2",
+    "@tauri-apps/api": "^2.12.5",
     "ai": "^7.0.179",
     "drizzle-orm": "^0.45.4",
     "next": "16.4.6",
@@ -30,15 +36,18 @@
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.3",
+    "@tailwindcss/vite": "^4.3.3",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@vitejs/plugin-react": "^6.3.0",
     "dotenv": "^18.0.10",
     "drizzle-kit": "^0.31.11",
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
     "tailwindcss": "4.3.3",
     "tsx": "^4.23.15",
-    "typescript": "^5"
+    "typescript": "^5",
+    "vite": "^8.3.8"
   }
 }

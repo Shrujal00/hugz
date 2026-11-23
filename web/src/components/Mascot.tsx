@@ -16,16 +16,17 @@ const SHAPES: Record<HugShape, React.ReactNode> = {
 type Props = {
   color?: HugColor | string;
   shape?: HugShape | string;
-  /** The white logo face. Ignores color/shape. */
   logo?: boolean;
-  /** Eyes follow the cursor and blink. On by default. */
   alive?: boolean;
   size?: number | string;
   className?: string;
   title?: string;
+  mood?: "idle" | "shut" | "happy";
 };
 
-export function Mascot({ color = "mint", shape = "circle", logo, alive = true, size = 32, className, title }: Props) {
+const MOOD_TRANSFORM = { idle: "none", shut: "scaleY(0.12)", happy: "translateY(-4px) scaleY(0.42)" } as const;
+
+export function Mascot({ color = "mint", shape = "circle", logo, alive = true, size = 32, className, title, mood = "idle" }: Props) {
   const svgRef = useRef<SVGSVGElement>(null);
   const eyesRef = useRef<SVGGElement>(null);
 
@@ -51,7 +52,14 @@ export function Mascot({ color = "mint", shape = "circle", logo, alive = true, s
       aria-hidden={title ? undefined : true}
     >
       {logo ? <circle cx="50" cy="50" r="40" fill="#f6f5f8" /> : <g fill={c.fill}>{SHAPES[s]}</g>}
-      <g ref={eyesRef}>
+      <g
+        ref={eyesRef}
+        style={{
+          ...lidStyle,
+          transform: MOOD_TRANSFORM[mood],
+          transition: "transform 260ms cubic-bezier(0.34, 1.56, 0.64, 1)",
+        }}
+      >
         <rect data-lid x={logo ? 31 : 35.5} y={logo ? 40 : 38} width="9" height="16" rx="4.5" fill="#0a0a0a" style={lidStyle} />
         <rect data-lid x={logo ? 60 : 56} y={logo ? 40 : 38} width="9" height="16" rx="4.5" fill="#0a0a0a" style={lidStyle} />
       </g>

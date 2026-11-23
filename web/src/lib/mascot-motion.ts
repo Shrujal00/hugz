@@ -1,16 +1,5 @@
 "use client";
 
-/**
- * One requestAnimationFrame loop drives every mascot on the page: eyes ease toward
- * the cursor (frame-rate independent) and blink at random.
- *
- * Smoothness rules:
- * - The loop never reads layout. Positions are measured in a batch only when
- *   something may have moved (resize, any scroll, a new mascot), at the start of a frame.
- * - Only mascots on screen are updated, and only when their eyes visibly moved.
- * - Only transforms change.
- */
-
 type Entry = {
   svg: SVGSVGElement;
   lids: SVGElement[];
@@ -27,7 +16,7 @@ type Entry = {
   blinkStart: number;
 };
 
-const MAX_OFFSET = 7; // in the 100-unit viewBox
+const MAX_OFFSET = 7;
 const BLINK_MS = 160;
 
 const entries = new Set<Entry>();
@@ -62,7 +51,6 @@ function measure() {
 }
 
 function tick(now: number) {
-  // Reads first (only when needed), then writes: no forced layout inside the frame.
   if (dirty) measure();
 
   const dt = Math.min(0.05, (now - (last || now)) / 1000);
@@ -110,10 +98,8 @@ function listen() {
   listening = true;
   window.addEventListener("pointermove", (e) => (pointer = { x: e.clientX, y: e.clientY }), { passive: true });
   document.addEventListener("pointerleave", () => (pointer = null));
-  // Capture catches scrolling inside any container (the chat list), not just the window.
   window.addEventListener("scroll", markDirty, { passive: true, capture: true });
   window.addEventListener("resize", markDirty);
-  // Layout can shift without a scroll (new messages, fonts loading): re-measure now and then.
   window.setInterval(markDirty, 1500);
   observer = new IntersectionObserver(
     (list) => {

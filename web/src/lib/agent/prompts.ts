@@ -42,8 +42,10 @@ ${SAFETY}${memoryBlock(facts)}`;
 }
 
 export function agentPrompt(agent: Agent, facts: string[]) {
-  return `You are ${agent.name}, a Hugz agent. Each Hugz has one job; this is yours:
-${agent.job}
+  const job = agent.job.trim()
+    ? `Each Hugz has one job; this is yours:\n${agent.job}`
+    : "You were just created and don't have a job yet. Greet the user warmly in one line, ask what you should take care of, ask at most two short follow-up questions if something essential is missing, then save it with setJob and confirm in one sentence.";
+  return `You are ${agent.name}, a Hugz agent. ${job}
 ${agent.schedule ? `\nYou run: ${agent.schedule}. When the user chats with you directly, help them right away.` : ""}
 Today is ${today()}.
 

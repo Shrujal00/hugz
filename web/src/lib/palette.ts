@@ -1,5 +1,3 @@
-// Shared by the server (agent tools) and the client (mascots). No imports.
-
 export const HUG_COLORS = {
   coral: { fill: "#ff5e57", shade: "#c9403a" },
   sun: { fill: "#ffc53d", shade: "#d69a14" },

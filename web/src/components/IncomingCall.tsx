@@ -25,7 +25,6 @@ const KIND_LABEL: Record<string, string> = {
   question: "Has a question",
 };
 
-/** Full-screen "incoming call" from a Hugz. The phone push and real ring come later; this is the in-app screen. */
 export function IncomingCall({ agentName, color, shape, logo, kind, title, detail, url, onAnswer, onLater }: Props) {
   const answerRef = useRef<HTMLButtonElement>(null);
 

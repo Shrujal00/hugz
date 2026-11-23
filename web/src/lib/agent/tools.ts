@@ -1,12 +1,12 @@
 import "server-only";
 import { tool, type ToolSet } from "ai";
 import { z } from "zod";
+import { and, eq } from "drizzle-orm";
 import { agents, chats, db, memories, outbox } from "@/db";
 import { HUG_COLOR_NAMES, HUG_SHAPES } from "@/lib/palette";
 import { readWebpage } from "./web";
 
-/** Tools every Hugz has. `chatId` scopes memory and the outbox to this Hugz. */
-export function agentTools(chatId: string) {
+export function agentTools(userId: string, chatId: string) {
   return {
     readWebpage: tool({
       description:
@@ -20,7 +20,7 @@ export function agentTools(chatId: string) {
         "Save one short fact about the user or this job that will matter in future conversations (a preference, an account name, a recurring detail). Not for temporary details.",
       inputSchema: z.object({ fact: z.string().min(3).max(300) }),
       execute: async ({ fact }) => {
-        await db.insert(memories).values({ chatId, fact });
+        await db.insert(memories).values({ userId, chatId, fact });
         return { saved: fact };
       },
     }),
@@ -43,6 +43,23 @@ export function agentTools(chatId: string) {
       }),
     }),
 
+    setJob: tool({
+      description:
+        "Save or update your own job description once the user has told you what you should do. Write it in second person: the result you own, where you get information, what to deliver and when.",
+      inputSchema: z.object({
+        job: z.string().min(20).max(1200),
+        schedule: z.string().max(120).optional().describe('When you run, in plain words, e.g. "Every Monday at 9:00". Omit if only on request.'),
+      }),
+      execute: async ({ job, schedule }) => {
+        if (chatId === "home") return { saved: false, note: "The home Hugz has no job to save." };
+        await db
+          .update(agents)
+          .set({ job, ...(schedule ? { schedule } : {}) })
+          .where(and(eq(agents.id, chatId), eq(agents.userId, userId)));
+        return { saved: true, job, schedule: schedule ?? null };
+      },
+    }),
+
     sendEmail: tool({
       description:
         "Send an email on the user's behalf. The user always approves it first. Write the full email; keep it short and in the user's voice.",
@@ -52,7 +69,7 @@ export function agentTools(chatId: string) {
         body: z.string().min(1),
       }),
       execute: async ({ to, subject, body }) => {
-        await db.insert(outbox).values({ chatId, to, subject, body });
+        await db.insert(outbox).values({ userId, chatId, to, subject, body });
         return {
           status: "queued",
           note: "Approved and queued in the Hugz outbox. Email delivery isn't connected yet, so tell the user it's queued, not sent.",
@@ -62,10 +79,9 @@ export function agentTools(chatId: string) {
   } satisfies ToolSet;
 }
 
-/** The home chat's extra tool: set up a new Hugz from a plain-language description. */
-export function homeTools() {
+export function homeTools(userId: string) {
   return {
-    ...agentTools("home"),
+    ...agentTools(userId, "home"),
     createAgent: tool({
       description:
         "Create a new Hugz agent with one job. Call it once you know what result the Hugz owns and roughly when it should work.",
@@ -85,14 +101,13 @@ export function homeTools() {
       execute: async (input) => {
         const [created] = await db
           .insert(agents)
-          .values({ ...input, schedule: input.schedule ?? null })
+          .values({ ...input, userId, schedule: input.schedule ?? null })
           .returning({ id: agents.id, name: agents.name, color: agents.color, shape: agents.shape });
-        await db.insert(chats).values({ id: created.id, messages: [] }).onConflictDoNothing();
+        await db.insert(chats).values({ userId, id: created.id, messages: [] }).onConflictDoNothing();
         return created;
       },
     }),
   } satisfies ToolSet;
 }
 
-/** Actions that always wait for the user. */
 export const ALWAYS_ASK = { callUser: "user-approval", sendEmail: "user-approval" } as const;

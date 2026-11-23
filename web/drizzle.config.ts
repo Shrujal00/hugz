@@ -7,5 +7,7 @@ export default defineConfig({
   schema: "./src/db/schema.ts",
   out: "./drizzle",
   dialect: "postgresql",
+  schemaFilter: ["public"],
+  entities: { roles: { provider: "supabase" } },
   dbCredentials: { url: process.env.DATABASE_URL! },
 });
