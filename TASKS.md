@@ -42,6 +42,8 @@ Deadline: **6 Dec 2026, 11:59 pm IST** (public repo + README + demo video).
   - [ ] Recruiter: Sourcing, Inbox, Notes, Follow-ups
   - [ ] Manager: Standups, 1:1s, Status report, Inbox
   - [ ] Founder: Investors, Customers, Hiring, Finance
+  - [ ] Job seeker: Job hunt, Applications, Follow-ups, Interviews ("Hugz finds the jobs and hands you interviews")
+    - Applies only after your yes; calls you for logins and CAPTCHAs; respects each job site's rules (some, like LinkedIn, forbid automated applying)
   - [ ] Student: Classes, Forms, Money, Jobs
   - [ ] Office worker: Inbox, Meetings, Expenses, Reports
   - [ ] Freelancer: Invoices, Clients, Taxes, Portfolio
