@@ -1,0 +1,159 @@
+# Hugz tasks
+
+Tick a box when it's done (`- [x]`). Add new lines anywhere. Lines under **To decide** are still open questions.
+
+Deadline: **6 Dec 2026, 11:59 pm IST** (public repo + README + demo video).
+
+---
+
+## Done
+
+- [x] Website landing page with waitlist that saves emails
+- [x] Accounts with email + password (Supabase), every user sees only their own Hugz
+- [x] Data in Supabase: Hugz, chats, memories, outbox, groups, keys (cloud sync across web and desktop)
+- [x] 34 model providers with official logos, keys checked live and stored encrypted
+- [x] Connect with OpenRouter (one click)
+- [x] Claude Code mode (experimental, desktop): uses the user's own signed-in `claude` app
+- [x] Approvals that wait for you: calls and emails need a yes before they happen
+- [x] New Hugz sheet: name, shape, colour, "Surprise me", edit later (web + desktop)
+- [x] Group chats: tag Hugz with @name, Hugz hand work to each other (web + desktop)
+- [x] Qt/QML desktop app: splash, sign-in, chat, groups, Models, New Hugz
+- [x] Account menu at the bottom of the sidebar (Models, Keyboard shortcuts, Log out)
+- [x] Hugz icon set, used across the desktop app
+- [x] Smooth shape and colour switching animation in New Hugz
+
+---
+
+## Desktop app (Qt)
+
+- [ ] Connect with OpenRouter in the desktop Models screen
+- [ ] Claude Code mode in the desktop app
+- [ ] Pick a model per Hugz from the chat header (check it works for all providers)
+- [ ] Install into the Omarchy launcher (`desktop/bin/install`, asks for your password)
+- [ ] Windows build
+- [ ] macOS build
+- [ ] Remove the old Tauri app and the web/desktop-ui build
+
+## First-time experience and onboarding
+
+- [ ] Animated onboarding: Hugz introduces itself, asks your name and what you do
+- [ ] Profession presets that set up a starter team of Hugz
+  - [ ] Student
+  - [ ] Recruiter
+  - [ ] Office worker
+  - [ ] (add more)
+- [ ] Suggest connections for each profession
+- [ ] To decide: which personal details we ask for, and which can be skipped
+
+## Connections (one click for everyone)
+
+- [ ] Slack
+- [ ] Linear
+- [ ] Notion
+- [ ] GitHub
+- [ ] Google Calendar
+- [ ] Google Drive / Sheets
+- [ ] Gmail (needs Google's security review for real users; up to 100 test users before that)
+- [ ] To decide: our own connections per app, or each app's official MCP server
+- [ ] To decide: which apps always ask before acting (for example posting to Slack as you)
+
+## Local folder access (desktop)
+
+- [ ] Grant one folder by default, more only when you add them
+- [ ] Reading shows as a line in the chat
+- [ ] Writing, renaming and deleting ask first (approval card)
+- [ ] Sidebar shows when a Hugz is working in your files, with a preview of what it touched
+- [ ] To decide: allow "always allow writes in this folder" once you trust a Hugz?
+
+## Creative powers (voice, images, video)
+
+Connected through each provider's hosted MCP server where one exists. The user connects their own account in one click.
+
+- [ ] ElevenLabs: voice (read replies aloud, voice notes, calls with a real voice), sound effects, music
+  - Hosted MCP: `api.elevenlabs.io/v1/mcp` (their local server was retired in Aug 2026). Check which tools it really exposes: the docs mainly list agent tools
+- [ ] Higgsfield: image and video generation (Sora, Veo, Kling and 30+ models), hosted MCP `mcp.higgsfield.ai/mcp`
+- [ ] fal.ai: image, video and audio models, hosted MCP `mcp.fal.ai/mcp` (check which endpoint is current)
+- [ ] Replicate: thousands of open models, hosted MCP `mcp.replicate.com`
+- [ ] Runway: video, hosted MCP reported at `mcp.runwayml.com/mcp` (sources conflict: check it still exists)
+- [ ] Also look at: Luma (no MCP found yet), Kling, Suno / Udio (music), Ideogram and Recraft (images with text), Stability, Black Forest Labs (Flux), HeyGen (talking avatars)
+- [ ] Show generated images, audio and video right in the chat, with download
+- [ ] Spending: generations cost credits on the user's account, so ask before big or expensive ones
+- [ ] Website: "Creative powers" section
+
+## Browsing
+
+- [ ] Give Hugz a browser (Cloudflare Kitesurf, open source, or Browser Run)
+- [ ] Watch and take over the browser (Status, then Preview, then Takeover, like Grok Bot)
+- [ ] Call the user for logins, CAPTCHAs and payments (never get around them)
+- [ ] To decide: reading pages only, or logged-in sessions too
+
+## Hugz router (free, practically unlimited models)
+
+Design notes: `docs/HUGZ_ROUTER.md` (OmniRoute deep dive)
+
+- [x] Deep dive OmniRoute: what to keep, what to drop
+- [ ] Small `router/` package, no dashboard: `/v1/chat/completions` (streaming), `/v1/models`, `/health`, private token
+- [ ] Free-tier catalog for Hugz (from OmniRoute's data, minus "avoid", scrapers and borrowed logins), tool-calling models only
+- [ ] Fallback and error handling (rate limit, bad key, out of credits, unsupported model, context too long, provider down)
+- [ ] Key rotation and quota tracking per provider
+- [ ] Keys entered only in the Hugz app, pushed to the router as secrets
+- [ ] Host: Cloudflare Workers (free) — prove with tests, else skip
+- [ ] Host fallback: Vercel, then Render, then any Node host
+- [ ] Optional: run the router on the user's own computer
+- [ ] "Hugz Router" provider in Settings → Models with guided one-click setup
+- [ ] Pin favourite models (decided: yes, "auto" stays available)
+- [x] Check small aggregators online: include NaraRouter and BazaarLink (free-only); skip LLM7, BluesMinds, api.airforce
+- [ ] Free or paid is the user's choice, switchable anytime and anywhere (per Hugz, per chat, everything); never forced
+- Note: lightweight first; no borrowed logins from other apps and no "stealth" mode
+
+## Running jobs (Hugz that work on a schedule)
+
+- [ ] Scheduler: run Hugz at their set times (for example every Monday 9:00)
+- [ ] A worker that runs scheduled Hugz while your laptop is closed
+- [ ] Results and anything that needs you show up in the chat
+- [ ] Save Hugz setup as a `hugz.yaml` in the user's own GitHub (optional)
+- [ ] To decide: where the worker runs (our server, Railway, the user's own server)
+- Note: GitHub Actions is meant for building software, so running Hugz jobs there could get accounts flagged
+
+## Data and memory
+
+- [ ] Watch Supabase limits (free: 500 MB, 50K users; Pro $25: 8 GB, 100K users)
+- [ ] Better long-term memory (facts that change over time), maybe HydraDB
+- [ ] To decide: is a memory upgrade needed for the hackathon?
+
+## Website
+
+- [x] New sections: Make your own Hugz, Hugz that work together, Any model (Light / Balanced / Smart), More powers, Made for you
+- [ ] Creative powers section (voice, images, video)
+- [x] Split the website into files: one file per section, plus styles and scripts (built into one page)
+- [ ] Later: move the website to React components
+- [ ] Say "Works with your n8n" until n8n licensing is confirmed (bundling n8n needs their paid Embed deal; ask license@n8n.io)
+
+## Polish (everything refined 100%)
+
+- [ ] Walk through every screen (web and desktop) and list every rough edge
+- [ ] Mascots move differently per state: idle, working, waiting, needs you, done
+- [ ] Eyes show mood: looking down while working, wide when blocked, happy when done
+- [ ] Hover a Hugz in the sidebar to see what it's doing right now
+- [ ] Sidebar animations (better than Grok Bot)
+- [ ] Settings beyond Models in the account menu (add as they come)
+
+## Models
+
+- [ ] Later: recommend light models (Hugz is for errands, not coding)
+
+## Hackathon submission
+
+- [ ] Demo video with made-up data only (no real names, emails or messages)
+- [ ] A test account for the demo (your real email shows in the account menu)
+- [ ] Public GitHub repo
+- [ ] README with screenshots, setup steps and what works
+- [ ] Evals: scripted tasks with a success rate
+- [ ] Keploy API tests (hackathon partner)
+- [ ] Commit the work so far
+
+---
+
+## Ideas and notes
+
+- (add here)
