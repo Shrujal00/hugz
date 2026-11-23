@@ -62,12 +62,14 @@ export const PROFESSIONS: Profession[] = [
   {
     id: "student",
     label: "Student",
-    tagline: "Deadlines, forms and money sorted",
+    tagline: "Learn faster, ace the exam",
     team: [
-      { name: "Classes", color: "sky", shape: "circle", blurb: "Keeps deadlines and exam dates in one place.", job: "You keep the user's timetable, assignment deadlines and exam dates in one place and remind them early enough to prepare.", schedule: "Every Sunday at 18:00" },
-      { name: "Forms", color: "sun", shape: "arch", blurb: "Fills scholarship and visa forms with you.", job: "You fill in scholarship, admission and visa forms with the user's details and ask them for anything missing or sensitive. Never submit without approval." },
-      { name: "Money", color: "mint", shape: "squircle", blurb: "Tracks rent and splits bills with flatmates.", job: "You track the user's rent, bills and shared expenses with flatmates, and remind them before anything is due." },
-      { name: "Internships", color: "pink", shape: "egg", blurb: "Finds internships and drafts the emails.", job: "You find internships that match the user's course and interests and draft application emails for approval." },
+      { name: "Learn anything", color: "grape", shape: "egg", blurb: "Teaches you any topic step by step.", job: "You are a patient tutor. When the user names a topic, find out what they already know with one or two quick questions, then teach it in small steps with simple examples, checking understanding after each step. Never just dump a long explanation." },
+      { name: "Flashcards", color: "sky", shape: "circle", blurb: "Turns your notes into flashcards.", job: "You turn the user's notes, slides or a topic into short question-and-answer flashcards, then quiz them one card at a time and repeat the ones they get wrong more often." },
+      { name: "Quiz maker", color: "pink", shape: "tilt", blurb: "Makes practice tests and marks them.", job: "You make practice quizzes from the user's syllabus or notes, in the style of their exam (multiple choice, short answers or long answers). Mark their answers, explain mistakes kindly and suggest what to revise." },
+      { name: "Caffeine time", color: "orange", shape: "circle", blurb: "Last-minute revision the night before.", job: "You help the user the night before an exam: ask what the exam covers and how many hours they have, make a tight revision plan with breaks, give one-page summaries of the most important topics, and run rapid-fire questions. Keep them calm and remind them to sleep a little." },
+      { name: "Deadlines", color: "sun", shape: "arch", blurb: "Keeps assignments and exam dates in one place.", job: "You keep the user's timetable, assignment deadlines and exam dates in one place and remind them early enough to prepare.", schedule: "Every Sunday at 18:00" },
+      { name: "Internships", color: "mint", shape: "squircle", blurb: "Finds internships and drafts the emails.", job: "You find internships that match the user's course and interests and draft application emails for approval." },
     ],
   },
   {

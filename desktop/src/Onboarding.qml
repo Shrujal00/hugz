@@ -10,6 +10,8 @@ Rectangle {
     property string step: "hello"
     property string name: session.name
     property string about: ""
+    property string tone: tones[0]
+    readonly property var tones: [qsTr("Short and simple"), qsTr("Warm and friendly"), qsTr("Formal")]
     property string professionId: ""
     property string other: ""
     property var kept: []
@@ -31,13 +33,19 @@ Rectangle {
         if (i >= 0) next.splice(i, 1); else next.push(n)
         kept = next
     }
-    function finish(skip) {
+    function choose(id) {
+        pick(id)
+        advance.start()
+    }
+    Timer { id: advance; interval: 260; onTriggered: root.go("team") }
+
+    function finish(skip, chosen) {
         go("creating")
         done = false
         api.call("POST", "/api/onboarding", {
             name: name.trim() || "Friend",
-            profession: skip ? null : professionId === "other" ? (other.trim() || null) : professionId,
-            about: about.trim(),
+            profession: skip ? null : chosen !== undefined ? chosen : professionId,
+            about: [qsTr("Writing style: %1.").arg(tone.toLowerCase()), about.trim()].filter(x => x).join(" "),
             team: skip ? [] : kept
         }, (status, data) => {
             if (status !== 200) { error = (data && data.error) || qsTr("Couldn't set up your team. Try again."); step = skip ? "hello" : profession ? "team" : "profession"; return }
@@ -204,10 +212,28 @@ Rectangle {
                 Component.onCompleted: forceActiveFocus()
             }
             Item { width: 1; height: 26 }
-            Text { width: Math.min(520, parent.width); anchors.horizontalCenter: parent.horizontalCenter; text: qsTr("Anything I should know about you? (optional)"); color: P.muted; font.family: P.body; font.pixelSize: 13 }
-            Item { width: 1; height: 8 }
+            Text { width: parent.width; horizontalAlignment: Text.AlignHCenter; text: qsTr("How should I write for you?"); color: P.muted; font.family: P.body; font.pixelSize: 13 }
+            Item { width: 1; height: 12 }
+            Row {
+                spacing: 8; anchors.horizontalCenter: parent.horizontalCenter
+                Repeater {
+                    model: root.tones
+                    Chip { text: modelData; on: root.tone === modelData; onTapped: root.tone = modelData }
+                }
+            }
+            Item { width: 1; height: 16 }
+            Text {
+                id: addMore
+                property bool open: root.about.length > 0
+                visible: !open
+                anchors.horizontalCenter: parent.horizontalCenter
+                text: qsTr("+ Add something else"); color: moreHov.hovered ? P.fg : P.muted; font.family: P.body; font.pixelSize: 13
+                HoverHandler { id: moreHov; cursorShape: Qt.PointingHandCursor }
+                TapHandler { onTapped: { addMore.open = true; aboutArea.forceActiveFocus() } }
+            }
             Rectangle {
-                width: Math.min(520, parent.width); height: 76; radius: 16
+                visible: addMore.open
+                width: Math.min(520, parent.width); height: 64; radius: 16
                 anchors.horizontalCenter: parent.horizontalCenter
                 color: Qt.rgba(0, 0, 0, 0.4); border.width: 1.5; border.color: aboutArea.activeFocus ? Qt.alpha(P.fg, 0.6) : P.line
                 TextArea {
@@ -215,7 +241,7 @@ Rectangle {
                     anchors.fill: parent; anchors.margins: 4
                     text: root.about
                     wrapMode: TextEdit.Wrap
-                    placeholderText: qsTr("For example: I live in Pune, I study computer science, I prefer short emails.")
+                    placeholderText: qsTr("Anything else? For example: I live in Pune.")
                     placeholderTextColor: P.faint
                     color: P.fg; font.family: P.body; font.pixelSize: 15
                     background: null
@@ -236,63 +262,89 @@ Rectangle {
         Column {
             width: stage.width
             spacing: 0
-            Text { width: parent.width; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.WordWrap; text: qsTr("Nice to meet you, %1! What do you do?").arg(root.name.trim() || qsTr("friend")); color: P.fg; font.family: P.display; font.pixelSize: 40; font.weight: Font.ExtraBold }
+            Text { width: parent.width; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.WordWrap; text: qsTr("What do you do, %1?").arg(root.name.trim() || qsTr("friend")); color: P.fg; font.family: P.display; font.pixelSize: 42; font.weight: Font.ExtraBold }
             Item { width: 1; height: 10 }
-            Text { width: parent.width; horizontalAlignment: Text.AlignHCenter; text: qsTr("I'll set up a starter team for it. You can change everything later."); color: P.muted; font.family: P.body; font.pixelSize: 16 }
-            Item { width: 1; height: 28 }
-            Grid {
-                id: grid
-                columns: stage.width > 760 ? 3 : 2
+            Text { width: parent.width; horizontalAlignment: Text.AlignHCenter; text: qsTr("Pick one. I'll set up a team for it."); color: P.muted; font.family: P.body; font.pixelSize: 16 }
+            Item { width: 1; height: 34 }
+            Column {
+                id: pills
                 spacing: 12
-                width: parent.width
-                readonly property real cell: (width - spacing * (columns - 1)) / columns
-                Repeater {
-                    model: root.professions
-                    Rectangle {
-                        readonly property bool on: root.professionId === modelData.id
-                        width: grid.cell; height: 112; radius: 22
-                        color: on ? P.surface3 : hov.hovered ? P.surface2 : Qt.alpha(P.surface, 0.8)
-                        border.color: on ? Qt.alpha(P.fg, 0.7) : P.line
-                        Behavior on color { ColorAnimation { duration: 150 } }
-                        Row {
-                            x: 16; y: 16; spacing: -6
-                            Repeater { model: modelData.team; HugzMascot { hugColor: modelData.color; shape: modelData.shape; size: 26; alive: false } }
-                        }
-                        Column {
-                            x: 16; y: 54; width: parent.width - 32
-                            Text { text: modelData.label; color: P.fg; font.family: P.body; font.pixelSize: 16; font.weight: Font.DemiBold }
-                            Text { text: modelData.tagline; color: P.muted; font.family: P.body; font.pixelSize: 13; elide: Text.ElideRight; width: parent.width }
-                        }
-                        HoverHandler { id: hov; cursorShape: Qt.PointingHandCursor }
-                        TapHandler { onTapped: root.pick(modelData.id) }
-                    }
+                anchors.horizontalCenter: parent.horizontalCenter
+                readonly property int perRow: stage.width > 700 ? 4 : 2
+                readonly property var rows: {
+                    const all = root.professions.concat(["other"])
+                    const out = []
+                    for (let i = 0; i < all.length; i += perRow) out.push(all.slice(i, i + perRow))
+                    return out
                 }
-                Rectangle {
-                    width: grid.cell; height: 112; radius: 22
-                    color: root.professionId === "other" ? P.surface3 : Qt.alpha(P.surface, 0.5)
-                    border.color: root.professionId === "other" ? Qt.alpha(P.fg, 0.7) : P.line
-                    Column {
-                        x: 16; y: 16; width: parent.width - 32; spacing: 10
-                        Text { text: qsTr("Something else"); color: P.fg; font.family: P.body; font.pixelSize: 16; font.weight: Font.DemiBold }
-                        Field {
-                            width: parent.width; implicitHeight: 40; font.pixelSize: 14
-                            placeholderText: qsTr("Type what you do")
-                            text: root.other
-                            onActiveFocusChanged: if (activeFocus) root.pick("other")
-                            onTextChanged: { root.other = text; if (text) root.pick("other") }
+                Repeater {
+                    model: pills.rows
+                    Row {
+                        spacing: 12
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        Repeater {
+                            model: modelData.filter(x => x !== "other")
+                            Rectangle {
+                                readonly property bool on: root.professionId === modelData.id
+                                width: pillRow.implicitWidth + 36; height: 56; radius: 28
+                                color: on ? "#f2f2f3" : pillHov.hovered ? P.surface2 : Qt.alpha(P.surface, 0.8)
+                                border.color: on ? "transparent" : P.line
+                                scale: pillTap.pressed ? 0.96 : 1
+                                Behavior on color { ColorAnimation { duration: 180 } }
+                                Behavior on scale { NumberAnimation { duration: 120 } }
+                                Row {
+                                    id: pillRow
+                                    x: 10; anchors.verticalCenter: parent.verticalCenter; spacing: 12
+                                    HugzMascot { hugColor: modelData.team[0].color; shape: modelData.team[0].shape; size: 36; anchors.verticalCenter: parent.verticalCenter }
+                                    Text { text: modelData.label; color: parent.parent.on ? P.ink : P.fg; font.family: P.body; font.pixelSize: 16; font.weight: Font.Medium; anchors.verticalCenter: parent.verticalCenter }
+                                }
+                                HoverHandler { id: pillHov; cursorShape: Qt.PointingHandCursor }
+                                TapHandler { id: pillTap; onTapped: root.choose(modelData.id) }
+                            }
+                        }
+                        Loader {
+                            active: modelData.indexOf("other") >= 0
+                            visible: active
+                            sourceComponent: otherPillComponent
                         }
                     }
                 }
             }
-            Item { width: 1; height: 30 }
-            Row {
-                spacing: 10; anchors.horizontalCenter: parent.horizontalCenter
-                PillButton { tone: "ghost"; text: qsTr("Back"); onClicked: root.go("name") }
-                PillButton {
-                    text: root.professionId === "other" ? qsTr("Finish") : qsTr("Continue")
-                    enabled: root.professionId.length > 0 && (root.professionId !== "other" || root.other.trim().length > 0)
-                    onClicked: root.professionId === "other" ? root.finish(false) : root.go("team")
-                }
+            Item { width: 1; height: 34 }
+            PillButton { anchors.horizontalCenter: parent.horizontalCenter; tone: "ghost"; text: qsTr("Back"); onClicked: root.go("name") }
+        }
+    }
+
+    Component {
+        id: otherPillComponent
+        Rectangle {
+            id: otherPill
+            property bool open: false
+            width: open ? 300 : otherLabel.implicitWidth + 48; height: 56; radius: 28
+            color: open ? P.surface2 : "transparent"
+            border.color: open ? Qt.alpha(P.fg, 0.5) : P.line
+            Behavior on width { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
+            Text { id: otherLabel; visible: !otherPill.open; anchors.centerIn: parent; text: qsTr("Something else"); color: otherHov.hovered ? P.fg : P.muted; font.family: P.body; font.pixelSize: 16 }
+            HoverHandler { id: otherHov; enabled: !otherPill.open; cursorShape: Qt.PointingHandCursor }
+            TapHandler { enabled: !otherPill.open; onTapped: { otherPill.open = true; otherInput.forceActiveFocus() } }
+            TextField {
+                id: otherInput
+                visible: otherPill.open
+                anchors.left: parent.left; anchors.leftMargin: 18; anchors.right: otherGo.left; anchors.verticalCenter: parent.verticalCenter
+                maximumLength: 40
+                placeholderText: qsTr("What do you do?"); placeholderTextColor: P.faint
+                color: P.fg; font.family: P.body; font.pixelSize: 16
+                background: null
+                onAccepted: if (text.trim()) { root.pick("other"); root.finish(false, text.trim()) }
+            }
+            Rectangle {
+                id: otherGo
+                visible: otherPill.open
+                width: 40; height: 40; radius: 20
+                anchors.right: parent.right; anchors.rightMargin: 8; anchors.verticalCenter: parent.verticalCenter
+                color: "#f2f2f3"; opacity: otherInput.text.trim() ? 1 : 0.3
+                Icon { anchors.centerIn: parent; name: "send"; size: 16; color: P.ink }
+                TapHandler { onTapped: otherInput.accepted() }
             }
         }
     }

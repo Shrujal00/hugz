@@ -5,6 +5,7 @@
         <file>Aurora.qml</file>
         <file>AuthScreen.qml</file>
         <file>ChatView.qml</file>
+        <file>Chip.qml</file>
         <file>CloseButton.qml</file>
         <file>Composer.qml</file>
         <file>EmptyState.qml</file>

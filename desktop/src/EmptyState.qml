@@ -30,7 +30,7 @@ Column {
         width: parent.width
         horizontalAlignment: Text.AlignHCenter
         wrapMode: Text.WordWrap
-        text: !root.agent ? qsTr("What should Hugz take care of for you?") : root.agent.job ? qsTr("Ask %1 anything").arg(root.agent.name) : qsTr("Hi, I'm %1!").arg(root.agent.name)
+        text: !root.agent ? qsTr("What should Hugz take care of for you?") : qsTr("Hi, I'm %1").arg(root.agent.name)
         color: P.fg; font.family: P.display; font.pixelSize: 30; font.weight: Font.ExtraBold; font.letterSpacing: -0.6
     }
     Item { width: 1; height: 10 }

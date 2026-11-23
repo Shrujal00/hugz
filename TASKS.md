@@ -46,7 +46,8 @@ Deadline: **6 Dec 2026, 11:59 pm IST** (public repo + README + demo video).
     - Default: each application waits for your yes. If you ask for auto-apply, a setting lets Hugz apply on its own
     - Uses the auto-apply tools the team already has (to connect: what they are and how they're called)
     - Calls you for logins and CAPTCHAs; respects each job site's rules (some, like LinkedIn, forbid automated applying)
-  - [ ] Student: Classes, Forms, Money, Internships
+  - [ ] Student: Learn anything, Flashcards, Quiz maker, Caffeine time, Deadlines, Internships
+    - More ideas for later: Notes summariser (lecture notes or recordings into one page), Doubt solver (snap a photo of a question), Study planner (Pomodoro sessions around your timetable), Group project helper (splits tasks, chases teammates), Scholarships (finds them, fills forms with you), Assignment coach (explains and checks, doesn't write it for you)
   - [ ] Office worker: Inbox, Meetings, Expenses, Reports
   - [ ] Freelancer: Invoices, Clients, Taxes, Portfolio
   - [ ] Parent: School, Family calendar, Bills, Groceries

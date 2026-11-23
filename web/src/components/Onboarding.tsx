@@ -11,6 +11,12 @@ type Step = "hello" | "name" | "profession" | "team" | "creating";
 const STEPS: Step[] = ["hello", "name", "profession", "team"];
 const HELLO = ["Hi! I'm Hugz.", "I'll put together a little team that takes care of your errands."];
 
+const TONES = ["Short and simple", "Warm and friendly", "Formal"];
+
+function describe(tone: string, extra: string) {
+  return [`Writing style: ${tone.toLowerCase()}.`, extra.trim()].filter(Boolean).join(" ");
+}
+
 export function Onboarding({
   initialName,
   professions,
@@ -21,10 +27,11 @@ export function Onboarding({
   onDone: (agents: AgentRow[]) => void;
 }) {
   const [step, setStep] = useState<Step>("hello");
-  const [name, setName] = useState(initialName);
+  const [typedName, setName] = useState<string | null>(null);
+  const name = typedName ?? initialName;
   const [about, setAbout] = useState("");
+  const [tone, setTone] = useState(TONES[0]);
   const [professionId, setProfessionId] = useState<string | null>(null);
-  const [other, setOther] = useState("");
   const [kept, setKept] = useState<string[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [created, setCreated] = useState<AgentRow[] | null>(null);
@@ -41,15 +48,15 @@ export function Onboarding({
     setKept(p ? p.team.map((h) => h.name) : []);
   };
 
-  async function finish(skip = false) {
+  async function finish(skip = false, chosen?: string | null) {
     go("creating");
     const res = await api("/api/onboarding", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         name: name.trim() || "Friend",
-        profession: skip ? null : professionId === "other" ? other.trim() || null : professionId,
-        about: about.trim() || undefined,
+        profession: skip ? null : chosen !== undefined ? chosen : professionId,
+        about: describe(tone, about),
         team: skip ? [] : kept,
       }),
     }).catch(() => null);
@@ -96,22 +103,35 @@ export function Onboarding({
         )}
       </header>
 
-      <main className="relative z-10 flex min-h-0 flex-1 items-center justify-center overflow-y-auto px-6 py-10">
+      <main className="relative z-10 flex min-h-0 flex-1 items-center justify-center overflow-x-hidden overflow-y-auto px-6 py-10">
         <div key={step} className="w-full max-w-[880px] [animation:hugz-step_620ms_cubic-bezier(0.2,0.9,0.2,1)_both]">
           {step === "hello" && <Hello onNext={() => go("name")} />}
           {step === "name" && (
-            <NameStep name={name} about={about} onName={setName} onAbout={setAbout} onBack={() => go("hello")} onNext={() => go("profession")} />
+            <NameStep
+              name={name}
+              about={about}
+              tone={tone}
+              onName={setName}
+              onAbout={setAbout}
+              onTone={setTone}
+              onBack={() => go("hello")}
+              onNext={() => go("profession")}
+            />
           )}
           {step === "profession" && (
             <ProfessionStep
               name={name}
               professions={professions}
               selected={professionId}
-              other={other}
-              onOther={setOther}
-              onPick={pickProfession}
+              onChoose={(id) => {
+                pickProfession(id);
+                window.setTimeout(() => go("team"), 260);
+              }}
+              onOtherDone={(text) => {
+                pickProfession("other");
+                finish(false, text);
+              }}
               onBack={() => go("name")}
-              onNext={() => (professionId === "other" ? finish() : go("team"))}
             />
           )}
           {step === "team" && profession && (
@@ -226,20 +246,27 @@ function Hello({ onNext }: { onNext: () => void }) {
 function NameStep({
   name,
   about,
+  tone,
   onName,
   onAbout,
+  onTone,
   onBack,
   onNext,
 }: {
   name: string;
   about: string;
+  tone: string;
   onName: (v: string) => void;
   onAbout: (v: string) => void;
+  onTone: (v: string) => void;
   onBack: () => void;
   onNext: () => void;
 }) {
   const ref = useRef<HTMLInputElement>(null);
-  useEffect(() => ref.current?.focus(), []);
+  const [extraOpen, setExtraOpen] = useState(about.length > 0);
+  useEffect(() => {
+    if (!name) ref.current?.focus();
+  }, [name]);
   return (
     <form
       className="mx-auto flex max-w-[560px] flex-col items-center text-center"
@@ -259,17 +286,44 @@ function NameStep({
         aria-label="Your name"
         className="mt-8 w-full border-b-2 border-line bg-transparent pb-3 text-center font-display text-[36px] font-bold tracking-tight placeholder:text-faint/60 focus:border-fg/70 focus:outline-none"
       />
-      <label className="mt-8 w-full text-left">
-        <span className="mb-2 block px-1 text-[13.5px] text-muted">Anything I should know about you? (optional)</span>
-        <textarea
-          value={about}
-          onChange={(e) => onAbout(e.target.value)}
-          maxLength={400}
-          rows={2}
-          placeholder="For example: I live in Pune, I study computer science, I prefer short emails."
-          className="w-full resize-none rounded-2xl border-[1.5px] border-line bg-black/40 px-4 py-3 text-[15px] placeholder:text-faint focus:border-fg/60 focus:outline-none"
-        />
-      </label>
+      <div className="mt-9 flex w-full flex-col gap-5">
+        <div className="hugz-rise text-center" style={{ animationDelay: "120ms" }}>
+          <span className="mb-3 block text-[13.5px] text-muted">How should I write for you?</span>
+          <div className="flex flex-wrap justify-center gap-2">
+            {TONES.map((option) => {
+              const on = tone === option;
+              return (
+                <button
+                  key={option}
+                  type="button"
+                  aria-pressed={on}
+                  onClick={() => onTone(option)}
+                  className={`h-10 rounded-full border px-4 text-[14px] transition-[background-color,border-color,color,transform] duration-200 active:scale-[0.96] ${
+                    on ? "border-transparent bg-[#f2f2f3] font-semibold text-ink" : "border-line bg-surface/70 text-fg/85 hover:border-[#3a3a42] hover:bg-surface-2"
+                  }`}
+                >
+                  {option}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+        {extraOpen ? (
+          <textarea
+            autoFocus
+            value={about}
+            onChange={(e) => onAbout(e.target.value)}
+            maxLength={300}
+            rows={2}
+            placeholder="Anything else? For example: I live in Pune."
+            className="hugz-rise w-full resize-none rounded-2xl border-[1.5px] border-line bg-black/40 px-4 py-3 text-[15px] placeholder:text-faint focus:border-fg/60 focus:outline-none"
+          />
+        ) : (
+          <button type="button" onClick={() => setExtraOpen(true)} className="self-center px-1 text-[13.5px] text-muted transition-colors hover:text-fg">
+            + Add something else
+          </button>
+        )}
+      </div>
       <Nav onBack={onBack}>
         <Primary type="submit" disabled={!name.trim()}>
           Continue
@@ -279,92 +333,85 @@ function NameStep({
   );
 }
 
-function Crew({ team, size = 26, hop = false }: { team: Profession["team"]; size?: number; hop?: boolean }) {
-  return (
-    <span className="flex">
-      {team.map((h, i) => (
-        <span key={h.name} className={`-ml-1.5 first:ml-0 ${hop ? "hugz-hop" : ""}`} style={{ animationDelay: `${i * 60}ms` }}>
-          <Mascot color={h.color} shape={h.shape} size={size} alive={false} />
-        </span>
-      ))}
-    </span>
-  );
-}
-
 function ProfessionStep({
   name,
   professions,
   selected,
-  other,
-  onOther,
-  onPick,
+  onChoose,
+  onOtherDone,
   onBack,
-  onNext,
 }: {
   name: string;
   professions: Profession[];
   selected: string | null;
-  other: string;
-  onOther: (v: string) => void;
-  onPick: (id: string) => void;
+  onChoose: (id: string) => void;
+  onOtherDone: (text: string) => void;
   onBack: () => void;
-  onNext: () => void;
 }) {
+  const [otherOpen, setOtherOpen] = useState(false);
+  const [other, setOther] = useState("");
+  const pill = "flex h-14 items-center gap-3 rounded-full border pl-2.5 pr-6 text-[16px] font-medium transition-[background-color,border-color,color,transform] duration-200 active:scale-[0.96]";
   return (
     <div className="flex flex-col items-center text-center">
       <h1 className="font-display text-[clamp(30px,4.2vw,44px)] font-extrabold leading-tight tracking-tight">
-        Nice to meet you, {name.trim() || "friend"}! What do you do?
+        What do you do, {name.trim() || "friend"}?
       </h1>
-      <p className="mt-3 text-[16px] text-muted">I&apos;ll set up a starter team for it. You can change everything later.</p>
-      <div className="mt-8 grid w-full grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      <p className="mt-3 text-[16px] text-muted">Pick one. I&apos;ll set up a team for it.</p>
+      <div className="mt-10 flex max-w-[760px] flex-wrap justify-center gap-3">
         {professions.map((p, i) => {
           const on = selected === p.id;
+          const lead = p.team[0];
           return (
             <button
               key={p.id}
               type="button"
-              onClick={() => onPick(p.id)}
               aria-pressed={on}
-              className={`group hugz-rise flex flex-col items-start gap-3 rounded-[22px] border p-4 text-left transition-[border-color,background-color,transform] duration-200 hover:-translate-y-0.5 ${
-                on ? "border-fg/70 bg-surface-3" : "border-line bg-surface/80 hover:border-[#3a3a42] hover:bg-surface-2"
-              }`}
-              style={{ animationDelay: `${i * 40}ms` }}
+              onClick={() => onChoose(p.id)}
+              className={`hugz-rise ${pill} ${on ? "border-transparent bg-[#f2f2f3] text-ink" : "border-line bg-surface/80 hover:-translate-y-0.5 hover:border-[#3a3a42] hover:bg-surface-2"}`}
+              style={{ animationDelay: `${i * 35}ms` }}
             >
-              <span className={on ? "hugz-hop" : "transition-transform group-hover:-translate-y-0.5"}>
-                <Crew team={p.team} />
+              <span className={on ? "hugz-hop" : ""}>
+                <Mascot color={lead.color} shape={lead.shape} size={36} />
               </span>
-              <span>
-                <span className="block text-[16px] font-semibold">{p.label}</span>
-                <span className="block text-[13px] leading-snug text-muted">{p.tagline}</span>
-              </span>
+              {p.label}
             </button>
           );
         })}
-        <div
-          className={`hugz-rise flex flex-col justify-center gap-2 rounded-[22px] border p-4 text-left transition-colors ${
-            selected === "other" ? "border-fg/70 bg-surface-3" : "border-dashed border-line bg-surface/50"
-          }`}
-          style={{ animationDelay: `${professions.length * 40}ms` }}
-        >
-          <span className="text-[16px] font-semibold">Something else</span>
-          <input
-            value={other}
-            onFocus={() => onPick("other")}
-            onChange={(e) => {
-              onPick("other");
-              onOther(e.target.value);
+        {otherOpen ? (
+          <form
+            className={`hugz-rise ${pill} border-fg/50 bg-surface-2 pr-2`}
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (other.trim()) onOtherDone(other.trim());
             }}
-            maxLength={40}
-            placeholder="Type what you do"
-            className="rounded-xl border border-line bg-black/40 px-3 py-2 text-[14px] placeholder:text-faint focus:border-fg/60 focus:outline-none"
-          />
-        </div>
+          >
+            <input
+              autoFocus
+              value={other}
+              onChange={(e) => setOther(e.target.value)}
+              maxLength={40}
+              placeholder="What do you do?"
+              aria-label="What do you do?"
+              className="w-[200px] bg-transparent pl-3 text-[16px] placeholder:text-faint focus:outline-none"
+            />
+            <button type="submit" disabled={!other.trim()} aria-label="Done" className="grid h-10 w-10 place-items-center rounded-full bg-[#f2f2f3] text-ink transition-opacity disabled:opacity-30">
+              <svg viewBox="0 0 16 16" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round">
+                <path d="M3 8h10M9 4l4 4-4 4" />
+              </svg>
+            </button>
+          </form>
+        ) : (
+          <button
+            type="button"
+            onClick={() => setOtherOpen(true)}
+            className={`hugz-rise ${pill} border-dashed border-line pl-6 text-muted hover:border-[#3a3a42] hover:text-fg`}
+            style={{ animationDelay: `${professions.length * 35}ms` }}
+          >
+            Something else
+          </button>
+        )}
       </div>
-      <Nav onBack={onBack}>
-        <Primary onClick={onNext} disabled={!selected || (selected === "other" && !other.trim())}>
-          {selected === "other" ? "Finish" : "Continue"}
-        </Primary>
-      </Nav>
+      <Nav onBack={onBack} />
     </div>
   );
 }
@@ -456,7 +503,7 @@ function Creating({ profession, kept, name, done }: { profession: Profession | n
   );
 }
 
-function Nav({ onBack, children }: { onBack: () => void; children: React.ReactNode }) {
+function Nav({ onBack, children }: { onBack: () => void; children?: React.ReactNode }) {
   return (
     <div className="mt-10 flex items-center gap-3">
       <button type="button" onClick={onBack} className="h-12 rounded-full px-5 text-[15px] text-muted transition-colors hover:bg-surface-2 hover:text-fg">
