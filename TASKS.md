@@ -37,11 +37,15 @@ Deadline: **6 Dec 2026, 11:59 pm IST** (public repo + README + demo video).
 ## First-time experience and onboarding
 
 - [ ] Animated onboarding: Hugz introduces itself, asks your name and what you do
-- [ ] Profession presets that set up a starter team of Hugz
-  - [ ] Student
-  - [ ] Recruiter
-  - [ ] Office worker
-  - [ ] (add more)
+- [ ] Profession presets that set up a starter team of Hugz (on the website already)
+  - [ ] Marketer: Content, Creatives, Campaigns, Community
+  - [ ] Recruiter: Sourcing, Inbox, Notes, Follow-ups
+  - [ ] Manager: Standups, 1:1s, Status report, Inbox
+  - [ ] Founder: Investors, Customers, Hiring, Finance
+  - [ ] Student: Classes, Forms, Money, Jobs
+  - [ ] Office worker: Inbox, Meetings, Expenses, Reports
+  - [ ] Freelancer: Invoices, Clients, Taxes, Portfolio
+  - [ ] Parent: School, Family calendar, Bills, Groceries
 - [ ] Suggest connections for each profession
 - [ ] To decide: which personal details we ask for, and which can be skipped
 

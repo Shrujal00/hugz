@@ -127,6 +127,9 @@
 
   var teams = {
     student: [["sky", "circle", "Classes", "Keeps your timetable, deadlines and exam dates in one place."], ["sun", "arch", "Forms", "Fills scholarship and visa forms, asks you for the tricky bits."], ["mint", "squircle", "Money", "Tracks rent, splits bills with flatmates, reminds you."], ["pink", "egg", "Jobs", "Finds internships that match your course and drafts the emails."]],
+    marketer: [["pink", "egg", "Content", "Plans the week's posts for LinkedIn, X and Instagram, and drafts them in your voice."], ["grape", "tilt", "Creatives", "Makes images and short videos for each post, ready for your yes."], ["sky", "circle", "Campaigns", "Pulls campaign numbers every Monday and says what worked."], ["mint", "squircle", "Community", "Drafts replies to comments and DMs so nobody waits."]],
+    manager: [["sky", "circle", "Standups", "Collects everyone's updates from Slack and Linear before the morning."], ["grape", "egg", "1:1s", "Prepares each 1:1 with notes, wins and open questions."], ["orange", "circle", "Status report", "Writes the weekly update for your boss on Friday."], ["sun", "arch", "Inbox", "Sorts requests and drafts replies for you to approve."]],
+    founder: [["coral", "pill", "Investors", "Tracks every investor conversation and drafts the monthly update."], ["mint", "squircle", "Customers", "Reads feedback and support emails and sums up what matters."], ["grape", "egg", "Hiring", "Posts roles, screens applicants and books interviews."], ["sun", "arch", "Finance", "Keeps an eye on burn, runway and invoices that are due."]],
     recruiter: [["grape", "egg", "Sourcing", "Finds candidates that match the role and shortlists them."], ["sky", "circle", "Inbox", "Answers candidate questions and books interviews."], ["sun", "arch", "Notes", "Turns interview notes into a clean scorecard."], ["coral", "pill", "Follow-ups", "Chases feedback from hiring managers on time."]],
     office: [["sky", "circle", "Inbox", "Sorts email and drafts replies for you to approve."], ["grape", "egg", "Meetings", "Finds times that work and writes the notes."], ["orange", "circle", "Expenses", "Collects receipts into a sheet every Monday."], ["mint", "squircle", "Reports", "Pulls the weekly numbers together on Friday."]],
     freelancer: [["coral", "pill", "Invoices", "Sends invoices and chases late payments politely."], ["sky", "circle", "Clients", "Replies to leads and books discovery calls."], ["sun", "arch", "Taxes", "Keeps receipts and quarterly dates in order."], ["pink", "tilt", "Portfolio", "Updates your profile when a project ships."]],
@@ -141,7 +144,7 @@
   }
   if (tabs) {
     tabs.querySelectorAll("button").forEach(function (b) { b.addEventListener("click", function () { showRole(b.dataset.role); }); });
-    showRole("student");
+    showRole("marketer");
   }
 })();
 
