@@ -5,9 +5,11 @@ import { and, eq } from "drizzle-orm";
 import { agents, chats, db, memories, outbox } from "@/db";
 import { HUG_COLOR_NAMES, HUG_SHAPES } from "@/lib/palette";
 import { readWebpage } from "./web";
+import { docTools } from "./doc-tools";
 
 export function agentTools(userId: string, chatId: string) {
   return {
+    ...docTools(userId, chatId),
     readWebpage: tool({
       description:
         "Read a web page and get its text. Use it for any URL the user gives you or that you need to check. If the result says the site refused, do not retry: use callUser.",

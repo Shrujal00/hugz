@@ -3,6 +3,7 @@ import { and, asc, eq } from "drizzle-orm";
 import { z } from "zod";
 import { agents, db, memories, profiles, type Agent } from "@/db";
 import { professionById } from "@/lib/professions";
+import { listDocs } from "@/lib/docs/store";
 import { agentPrompt, homePrompt } from "./prompts";
 
 export type ChatContext = { isHome: boolean; agent: Agent | null; system: string };
@@ -34,7 +35,11 @@ export async function chatContext(userId: string, chatId: string): Promise<ChatC
         facts,
       )
     : agentPrompt(agent!, facts);
-  const system = base + who;
+  const files = await listDocs(userId, chatId, 20);
+  const fileNote = `\n\nFiles: you can make and edit Word, Excel, PowerPoint, PDF, Markdown and HTML files with createDocument, readDocument and editDocument. Each edit saves a version the user can undo, so edit freely when asked. When the user attaches a file, their message has a line like "[Attached: Budget.xlsx · id <uuid>]"; read it before answering.${
+    files.length ? `\nFiles in this chat:\n${files.map((f) => `- ${f.name} (${f.kind}, version ${f.version}) id ${f.id}`).join("\n")}` : ""
+  }`;
+  const system = base + who + fileNote;
 
   return { isHome, agent, system };
 }

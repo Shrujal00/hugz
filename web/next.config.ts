@@ -2,6 +2,7 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   cacheComponents: true,
+  serverExternalPackages: ["pdfmake", "exceljs", "pptxgenjs", "mammoth", "docx", "pdf-lib", "jszip", "unpdf", "fast-formula-parser"],
   partialPrefetching: true,
   turbopack: {
     rules: {

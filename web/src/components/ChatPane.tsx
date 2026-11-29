@@ -10,6 +10,7 @@ import {
 } from "ai";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { api, platform } from "@/lib/platform";
+import { ACCEPT, DocCard, DocChip, DocViewerProvider, attachmentLine, splitAttachments, uploadFile, type DocRef } from "./Files";
 import { IncomingCall } from "./IncomingCall";
 import { Mascot } from "./Mascot";
 import type { AgentRow, ModelsInfo } from "./types";
@@ -56,6 +57,11 @@ const HOME_STARTERS = [
 function Conversation({ chatId, agent, models, onAgentsChanged, onSelect, onEdit, initial }: Props & { initial: UIMessage[] }) {
   const isHome = chatId === "home";
   const [input, setInput] = useState("");
+  const [attached, setAttached] = useState<DocRef[]>([]);
+  const [uploading, setUploading] = useState(0);
+  const [uploadError, setUploadError] = useState<string | null>(null);
+  const [dragging, setDragging] = useState(false);
+  const fileRef = useRef<HTMLInputElement>(null);
   const [callDismissed, setCallDismissed] = useState<string | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
@@ -103,11 +109,33 @@ function Conversation({ chatId, agent, models, onAgentsChanged, onSelect, onEdit
   const pendingCall = findPendingCall(messages);
 
   const send = (text: string) => {
-    const t = text.trim();
-    if (!t || busy) return;
+    const t = [text.trim(), ...attached.map(attachmentLine)].filter(Boolean).join("\n");
+    if (!t || busy || uploading) return;
     if (error) clearError();
     sendMessage({ text: t });
     setInput("");
+    setAttached([]);
+    setUploadError(null);
+  };
+
+  const addFiles = async (files: FileList | File[]) => {
+    const list = Array.from(files).slice(0, 8);
+    if (!list.length) return;
+    setUploadError(null);
+    setUploading((n) => n + list.length);
+    await Promise.all(
+      list.map(async (f) => {
+        try {
+          const doc = await uploadFile(f, chatId);
+          setAttached((a) => [...a, doc]);
+        } catch (e) {
+          setUploadError(e instanceof Error ? e.message : "Couldn't upload that file.");
+        } finally {
+          setUploading((n) => n - 1);
+        }
+      }),
+    );
+    inputRef.current?.focus();
   };
 
   const name = agent?.name ?? "Hugz";
@@ -115,95 +143,150 @@ function Conversation({ chatId, agent, models, onAgentsChanged, onSelect, onEdit
   const shape = agent?.shape ?? "circle";
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col">
-      <ChatHeader agent={agent} models={models} onAgentsChanged={onAgentsChanged} onSelect={onSelect} onEdit={onEdit} />
-
-      <div ref={scrollRef} className="min-h-0 flex-1 overflow-y-auto">
-        <div className="mx-auto flex max-w-3xl flex-col gap-3 px-4 py-6 md:px-8">
-          {messages.length === 0 && (
-            <EmptyState isHome={isHome} agent={agent} onPick={(t) => send(t)} />
-          )}
-
-          {messages.map((m) => (
-            <MessageView
-              key={m.id}
-              message={m}
-              onApprove={(id, approved) => !answered.has(id) && answer(id, approved)}
-              onOpenAgent={onSelect}
-            />
-          ))}
-
-          {status === "submitted" && (
-            <div className="flex items-center gap-2.5 text-sm text-muted" aria-live="polite">
-              {isHome ? <Mascot logo size={26} /> : <Mascot color={color} shape={shape} size={26} />}
-              <span>
-                {name} is working
-                <Dots />
-              </span>
-            </div>
-          )}
-
-          {error && <ErrorNote error={error} />}
-        </div>
-      </div>
-
-      <form
-        className="mx-auto w-full max-w-3xl px-4 pb-4 md:px-8 md:pb-6"
-        onSubmit={(e) => {
+    <DocViewerProvider>
+      <div
+        className="relative flex min-h-0 flex-1 flex-col"
+        onDragOver={(e) => {
+          if (!e.dataTransfer.types.includes("Files")) return;
           e.preventDefault();
-          send(input);
+          setDragging(true);
+        }}
+        onDragLeave={(e) => {
+          if (e.currentTarget.contains(e.relatedTarget as Node)) return;
+          setDragging(false);
+        }}
+        onDrop={(e) => {
+          if (!e.dataTransfer.files.length) return;
+          e.preventDefault();
+          setDragging(false);
+          void addFiles(e.dataTransfer.files);
         }}
       >
-        <div className="flex items-end gap-2 rounded-3xl border border-line bg-surface-2 p-2 pl-4 focus-within:border-[#4a4a55]">
-          <label htmlFor={`composer-${chatId}`} className="sr-only">
-            Message {name}
-          </label>
-          <textarea
-            id={`composer-${chatId}`}
-            ref={inputRef}
-            rows={1}
-            value={input}
-            onChange={(e) => setInput(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
-                e.preventDefault();
-                send(input);
-              }
-            }}
-            placeholder={isHome ? "Describe a job for a new Hugz…" : `Message ${name}`}
-            className="max-h-40 min-h-[40px] flex-1 resize-none bg-transparent py-2 text-[15px] leading-relaxed outline-none placeholder:text-faint focus-visible:outline-none [field-sizing:content]"
-          />
-          {busy ? (
-            <button type="button" onClick={stop} className="h-10 shrink-0 rounded-full bg-surface-3 px-4 text-sm font-semibold hover:bg-[#2a2a30]">
-              Stop
-            </button>
-          ) : (
-            <button
-              type="submit"
-              disabled={!input.trim()}
-              className="h-10 shrink-0 rounded-full bg-fg px-4 text-sm font-semibold text-ink transition-opacity disabled:opacity-30"
-            >
-              Send
-            </button>
-          )}
-        </div>
-      </form>
+        {dragging && (
+          <div className="pointer-events-none absolute inset-3 z-30 grid place-items-center rounded-3xl border-2 border-dashed border-fg/40 bg-black/70 backdrop-blur-sm [animation:hugz-fade_150ms_ease-out]">
+            <p className="font-display text-2xl font-bold">Drop files for {agent?.name ?? "Hugz"}</p>
+          </div>
+        )}
+        <ChatHeader agent={agent} models={models} onAgentsChanged={onAgentsChanged} onSelect={onSelect} onEdit={onEdit} />
 
-      {pendingCall && callDismissed !== pendingCall.approvalId && !answered.has(pendingCall.approvalId) && (
-        <IncomingCall
-          agentName={name}
-          color={color}
-          shape={shape}
-          logo={isHome}
-          kind={pendingCall.input?.kind ?? "confirm"}
-          title={pendingCall.input?.title ?? "Needs you"}
-          detail={pendingCall.input?.detail ?? ""}
-          url={pendingCall.input?.url}
-          onAnswer={() => answer(pendingCall.approvalId, true)}
-          onLater={() => (claudeCode ? answer(pendingCall.approvalId, false) : setCallDismissed(pendingCall.approvalId))}
-        />
-      )}
-    </div>
+        <div ref={scrollRef} className="min-h-0 flex-1 overflow-y-auto">
+          <div className="mx-auto flex max-w-3xl flex-col gap-3 px-4 py-6 md:px-8">
+            {messages.length === 0 && (
+              <EmptyState isHome={isHome} agent={agent} onPick={(t) => send(t)} />
+            )}
+
+            {messages.map((m) => (
+              <MessageView
+                key={m.id}
+                message={m}
+                onApprove={(id, approved) => !answered.has(id) && answer(id, approved)}
+                onOpenAgent={onSelect}
+              />
+            ))}
+
+            {status === "submitted" && (
+              <div className="flex items-center gap-2.5 text-sm text-muted" aria-live="polite">
+                {isHome ? <Mascot logo size={26} /> : <Mascot color={color} shape={shape} size={26} />}
+                <span>
+                  {name} is working
+                  <Dots />
+                </span>
+              </div>
+            )}
+
+            {error && <ErrorNote error={error} />}
+          </div>
+        </div>
+
+        <form
+          className="mx-auto w-full max-w-3xl px-4 pb-4 md:px-8 md:pb-6"
+          onSubmit={(e) => {
+            e.preventDefault();
+            send(input);
+          }}
+        >
+          {(attached.length > 0 || uploading > 0 || uploadError) && (
+            <div className="mb-2 flex flex-wrap items-center gap-2 px-1">
+              {attached.map((d) => (
+                <DocChip key={d.id} doc={d} onRemove={() => setAttached((a) => a.filter((x) => x.id !== d.id))} />
+              ))}
+              {uploading > 0 && <span className="text-[13px] text-muted">Uploading {uploading > 1 ? `${uploading} files` : "a file"}…</span>}
+              {uploadError && <span className="text-[13px] text-coral">{uploadError}</span>}
+            </div>
+          )}
+          <div className="flex items-end gap-2 rounded-3xl border border-line bg-surface-2 p-2 pl-2 focus-within:border-[#4a4a55]">
+            <input
+              ref={fileRef}
+              type="file"
+              multiple
+              accept={ACCEPT}
+              className="hidden"
+              onChange={(e) => {
+                if (e.target.files) void addFiles(e.target.files);
+                e.target.value = "";
+              }}
+            />
+            <button
+              type="button"
+              onClick={() => fileRef.current?.click()}
+              aria-label="Attach files"
+              title="Attach Word, Excel, PowerPoint, PDF, Markdown or HTML"
+              className="grid size-10 shrink-0 place-items-center rounded-full text-muted transition-colors hover:bg-surface-3 hover:text-fg"
+            >
+              <svg viewBox="0 0 24 24" className="size-[18px]" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+                <path d="M20 11.5l-7.8 7.8a5 5 0 01-7.1-7.1l8.5-8.5a3.3 3.3 0 014.7 4.7l-8.5 8.5a1.7 1.7 0 01-2.4-2.4l7.8-7.8" />
+              </svg>
+            </button>
+            <label htmlFor={`composer-${chatId}`} className="sr-only">
+              Message {name}
+            </label>
+            <textarea
+              id={`composer-${chatId}`}
+              ref={inputRef}
+              rows={1}
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
+                  e.preventDefault();
+                  send(input);
+                }
+              }}
+              placeholder={isHome ? "Describe a job for a new Hugz…" : `Message ${name}`}
+              className="max-h-40 min-h-[40px] flex-1 resize-none bg-transparent py-2 text-[15px] leading-relaxed outline-none placeholder:text-faint focus-visible:outline-none [field-sizing:content]"
+            />
+            {busy ? (
+              <button type="button" onClick={stop} className="h-10 shrink-0 rounded-full bg-surface-3 px-4 text-sm font-semibold hover:bg-[#2a2a30]">
+                Stop
+              </button>
+            ) : (
+              <button
+                type="submit"
+                disabled={(!input.trim() && !attached.length) || uploading > 0}
+                className="h-10 shrink-0 rounded-full bg-fg px-4 text-sm font-semibold text-ink transition-opacity disabled:opacity-30"
+              >
+                Send
+              </button>
+            )}
+          </div>
+        </form>
+
+        {pendingCall && callDismissed !== pendingCall.approvalId && !answered.has(pendingCall.approvalId) && (
+          <IncomingCall
+            agentName={name}
+            color={color}
+            shape={shape}
+            logo={isHome}
+            kind={pendingCall.input?.kind ?? "confirm"}
+            title={pendingCall.input?.title ?? "Needs you"}
+            detail={pendingCall.input?.detail ?? ""}
+            url={pendingCall.input?.url}
+            onAnswer={() => answer(pendingCall.approvalId, true)}
+            onLater={() => (claudeCode ? answer(pendingCall.approvalId, false) : setCallDismissed(pendingCall.approvalId))}
+          />
+        )}
+      </div>
+    </DocViewerProvider>
   );
 }
 
@@ -377,10 +460,17 @@ function MessageView({
   onOpenAgent: (id: string) => void;
 }) {
   if (message.role === "user") {
-    const text = message.parts.map((p) => (p.type === "text" ? p.text : "")).join("");
+    const { files, text } = splitAttachments(message.parts.map((p) => (p.type === "text" ? p.text : "")).join(""));
     return (
-      <div className="max-w-[85%] self-end whitespace-pre-wrap rounded-2xl rounded-tr-md bg-fg px-4 py-2.5 text-[15px] leading-relaxed text-ink">
-        {text}
+      <div className="flex max-w-[85%] flex-col items-end gap-1.5 self-end">
+        {files.length > 0 && (
+          <div className="flex flex-wrap justify-end gap-1.5">
+            {files.map((f) => (
+              <DocChip key={f.id} doc={f} />
+            ))}
+          </div>
+        )}
+        {text && <div className="whitespace-pre-wrap rounded-2xl rounded-tr-md bg-fg px-4 py-2.5 text-[15px] leading-relaxed text-ink">{text}</div>}
       </div>
     );
   }
@@ -439,6 +529,31 @@ function ToolView({
       );
     }
     return <Status tone="busy">Setting up {input.name ?? "a new Hugz"}…</Status>;
+  }
+
+  if (name === "createDocument" || name === "editDocument") {
+    if (part.state === "output-available" && output?.id) {
+      const changes = Array.isArray(output.changes) ? (output.changes as string[]).join(", ") : undefined;
+      return (
+        <DocCard
+          doc={{ id: String(output.id), name: String(output.name), kind: String(output.kind), version: Number(output.version) }}
+          title={name === "createDocument" ? "New file" : "Edited"}
+          detail={changes}
+        />
+      );
+    }
+    if (part.state === "output-available" && output?.error) return <Status tone="bad">{String(output.error)}</Status>;
+    if (part.state === "output-error") return <Status tone="bad">Couldn&apos;t finish that file</Status>;
+    return <Status tone="busy">{name === "createDocument" ? `Making ${input.name ?? "a file"}…` : "Editing the file…"}</Status>;
+  }
+
+  if (name === "readDocument") {
+    if (part.state === "output-available") return output?.error ? <Status tone="bad">{String(output.error)}</Status> : <Status tone="good">Read {String(output?.name ?? "the file")}</Status>;
+    return <Status tone="busy">Reading the file…</Status>;
+  }
+
+  if (name === "listDocuments") {
+    return <Status tone={part.state === "output-available" ? "good" : "busy"}>{part.state === "output-available" ? "Looked through your files" : "Looking through your files…"}</Status>;
   }
 
   if (name === "readWebpage") {
