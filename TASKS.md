@@ -26,7 +26,7 @@ Deadline: **6 Dec 2026, 11:59 pm IST** (public repo + README + demo video).
 
 ## Desktop app (Qt)
 
-- [ ] Connect with OpenRouter in the desktop Models screen
+- [x] Connect with OpenRouter in the desktop Models screen (one click, PKCE, browser loopback)
 - [ ] Claude Code mode in the desktop app
 - [ ] Pick a model per Hugz from the chat header (check it works for all providers)
 - [ ] Install into the Omarchy launcher (`desktop/bin/install`, asks for your password)

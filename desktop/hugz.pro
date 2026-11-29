@@ -9,11 +9,13 @@ DEFINES += HUGZ_DEFAULT_URL=\\\"$$(HUGZ_URL)\\\" \
            HUGZ_SUPABASE_KEY=\\\"$$(HUGZ_SUPABASE_KEY)\\\"
 
 HEADERS += \
+    src/openrouter.h \
     src/api.h \
     src/session.h \
     src/theme.h
 
 SOURCES += \
+    src/openrouter.cpp \
     src/main.cpp \
     src/api.cpp \
     src/session.cpp \

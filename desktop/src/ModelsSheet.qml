@@ -43,6 +43,75 @@ Sheet {
             color: P.muted; font.family: P.body; font.pixelSize: 15
         }
         Item { width: 1; height: 18 }
+        Rectangle {
+            id: orCard
+            readonly property var provider: sheet.models ? sheet.models.providers.find(p => p.id === "openrouter") : null
+            property string error: ""
+            property bool exchanging: false
+            visible: provider !== null && provider !== undefined && provider.source !== "yours"
+            width: parent.width
+            height: visible ? orCol.implicitHeight + 32 : 0
+            radius: 20
+            color: P.surface2
+            border.color: Qt.alpha(P.grape, 0.35)
+            gradient: Gradient {
+                orientation: Gradient.Horizontal
+                GradientStop { position: 0; color: Qt.alpha(P.grape, 0.14) }
+                GradientStop { position: 1; color: P.surface2 }
+            }
+            Row {
+                id: orCol
+                x: 16; y: 16
+                width: parent.width - 32
+                spacing: 14
+                Rectangle {
+                    width: 44; height: 44; radius: 13
+                    color: "#18181c"; border.color: Qt.rgba(1, 1, 1, 0.08)
+                    Image { anchors.centerIn: parent; width: 24; height: 24; source: api.logoUrl("openrouter"); sourceSize: Qt.size(48, 48); fillMode: Image.PreserveAspectFit; smooth: true }
+                }
+                Column {
+                    width: parent.width - 44 - 14 - orButton.width - 14
+                    spacing: 2
+                    Text { text: qsTr("Connect OpenRouter in one click"); color: P.fg; font.family: P.body; font.pixelSize: 15; font.weight: Font.DemiBold }
+                    Text {
+                        width: parent.width; wrapMode: Text.WordWrap
+                        text: orCard.error ? orCard.error
+                            : openrouter.busy ? qsTr("Finish signing in to OpenRouter in your browser, then come back here.")
+                            : qsTr("Sign in with OpenRouter in your browser. One account gives your Hugz hundreds of models, including free ones.")
+                        color: orCard.error ? P.coral : P.muted; font.family: P.body; font.pixelSize: 13
+                    }
+                    Text {
+                        visible: openrouter.busy
+                        text: qsTr("Cancel")
+                        color: cancelHover.hovered ? P.fg : P.faint; font.family: P.body; font.pixelSize: 13; font.underline: cancelHover.hovered
+                        HoverHandler { id: cancelHover; cursorShape: Qt.PointingHandCursor }
+                        TapHandler { onTapped: openrouter.cancel() }
+                    }
+                }
+                PillButton {
+                    id: orButton
+                    anchors.verticalCenter: parent.verticalCenter
+                    implicitHeight: 40
+                    loading: openrouter.busy || orCard.exchanging
+                    enabled: !openrouter.busy && !orCard.exchanging
+                    text: orCard.exchanging ? qsTr("Connecting") : openrouter.busy ? qsTr("Waiting") : qsTr("Connect")
+                    onClicked: { orCard.error = ""; openrouter.start() }
+                }
+            }
+            Connections {
+                target: openrouter
+                function onFailed(message) { orCard.error = message }
+                function onCodeReceived(code, verifier) {
+                    orCard.exchanging = true
+                    api.call("POST", "/api/connect/openrouter", { code: code, verifier: verifier }, (status, data) => {
+                        orCard.exchanging = false
+                        if (status !== 200) { orCard.error = (data && data.error) || qsTr("OpenRouter didn't confirm the connection. Try again."); return }
+                        sheet.modelsUpdated(data)
+                    })
+                }
+            }
+        }
+        Item { width: 1; height: orCard.visible ? 14 : 0 }
         Field {
             id: search
             width: parent.width; implicitHeight: 44

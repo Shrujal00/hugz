@@ -9,6 +9,7 @@
 
 #include "api.h"
 #include "session.h"
+#include "openrouter.h"
 #include "theme.h"
 
 static QString setting(const char *env, const char *builtIn, const QString &fallback = {}) {
@@ -42,6 +43,7 @@ int main(int argc, char *argv[]) {
     Session session(setting("HUGZ_SUPABASE_URL", HUGZ_SUPABASE_URL), setting("HUGZ_SUPABASE_KEY", HUGZ_SUPABASE_KEY));
     Api api(setting("HUGZ_URL", HUGZ_DEFAULT_URL, "http://localhost:3000"), &session);
     Theme theme;
+    OpenRouterConnect openrouter;
 
     QQmlApplicationEngine engine;
     api.setEngine(&engine);
@@ -49,6 +51,7 @@ int main(int argc, char *argv[]) {
     engine.rootContext()->setContextProperty("session", &session);
     engine.rootContext()->setContextProperty("api", &api);
     engine.rootContext()->setContextProperty("theme", &theme);
+    engine.rootContext()->setContextProperty("openrouter", &openrouter);
     engine.load(QUrl("qrc:/Main.qml"));
     if (engine.rootObjects().isEmpty())
         return 1;

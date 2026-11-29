@@ -1,0 +1,17 @@
+QT += core gui qml network testlib
+CONFIG += c++17 testcase
+TARGET = hugz_tests
+TEMPLATE = app
+
+INCLUDEPATH += ../src
+
+HEADERS += \
+    ../src/openrouter.h \
+    ../src/api.h \
+    ../src/session.h
+
+SOURCES += \
+    hugz_tests.cpp \
+    ../src/openrouter.cpp \
+    ../src/api.cpp \
+    ../src/session.cpp
