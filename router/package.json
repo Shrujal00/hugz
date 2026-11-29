@@ -1,0 +1,14 @@
+{
+  "name": "hugz-router",
+  "private": true,
+  "scripts": {
+    "catalog": "node scripts/catalog.mjs",
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "test": "cargo test --lib",
+    "e2e": "sh tests/e2e.sh"
+  },
+  "devDependencies": {
+    "wrangler": "^4.169.0"
+  }
+}

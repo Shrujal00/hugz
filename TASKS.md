@@ -103,12 +103,13 @@ Connected through each provider's hosted MCP server where one exists. The user c
 Design notes: `docs/HUGZ_ROUTER.md` (OmniRoute deep dive)
 
 - [x] Deep dive OmniRoute: what to keep, what to drop
-- [ ] Small `router/` package, no dashboard: `/v1/chat/completions` (streaming), `/v1/models`, `/health`, private token
-- [ ] Free-tier catalog for Hugz (from OmniRoute's data, minus "avoid", scrapers and borrowed logins), tool-calling models only
-- [ ] Fallback and error handling (rate limit, bad key, out of credits, unsupported model, context too long, provider down)
-- [ ] Key rotation and quota tracking per provider
+- [x] Small `router/` package in Rust, no dashboard: `/v1/chat/completions` (streaming), `/v1/models`, `/v1/status`, `/health`, private token
+- [x] Free-tier catalog: 8 providers, tool-calling models only, built from models.dev (`npm run catalog`)
+- [x] Fallback and error handling (rate limit, bad key, out of credits, unsupported model, context too long, provider down)
+- [x] Quota tracking per provider (requests and tokens, per minute/day/month window, streams included)
+- [ ] Several keys per provider, used in turn
 - [ ] Keys entered only in the Hugz app, pushed to the router as secrets
-- [ ] Host: Cloudflare Workers (free) — prove with tests, else skip
+- [ ] Host: Cloudflare Workers (free) — passes locally; deploy and check the 10 ms CPU limit on a real account
 - [ ] Host fallback: Vercel, then Render, then any Node host
 - [ ] Optional: run the router on the user's own computer
 - [ ] "Hugz Router" provider in Settings → Models with guided one-click setup

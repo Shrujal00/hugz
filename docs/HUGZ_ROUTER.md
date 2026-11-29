@@ -1,6 +1,6 @@
 # Hugz Router — notes from the OmniRoute deep dive
 
-Status: **for discussion**. Nothing here is built yet.
+Status: **router built** in `router/` (Rust, Cloudflare Worker, D1). Tested locally: 14 unit tests and 23 end-to-end scenarios. Not yet deployed to Cloudflare or connected inside Hugz.
 
 ## What OmniRoute is, inside
 
