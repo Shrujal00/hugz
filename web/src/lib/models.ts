@@ -3,11 +3,12 @@ import { createAnthropic } from "@ai-sdk/anthropic";
 import { createGoogleGenerativeAI } from "@ai-sdk/google";
 import { createOpenAI } from "@ai-sdk/openai";
 import { createOpenAICompatible } from "@ai-sdk/openai-compatible";
+import type { LanguageModelV4, LanguageModelV4CallOptions } from "@ai-sdk/provider";
 import { createOpenRouter } from "@openrouter/ai-sdk-provider";
-import type { LanguageModel } from "ai";
 import catalog from "./providers.json";
+import { classify, modelTier, TIERS, type Tier } from "./auto";
 
-export type ProviderKind = "anthropic" | "openai" | "google" | "openrouter" | "compatible" | "anthropic-compatible";
+export type ProviderKind = "anthropic" | "openai" | "google" | "openrouter" | "compatible" | "anthropic-compatible" | "router";
 
 export type ProviderDef = {
   id: string;
@@ -21,13 +22,26 @@ export type ProviderDef = {
 };
 
 export type ProviderId = string;
-export type KeyRing = Record<ProviderId, string>;
-export type KeyInfo = Record<ProviderId, { last4: string }>;
+export type KeyRing = Record<ProviderId, string[]>;
+export type KeyInfo = Record<ProviderId, { last4: string[] }>;
 
-export const PROVIDERS = catalog as ProviderDef[];
+export const ROUTER_ID = "hugz-router";
+
+const ROUTER: ProviderDef = {
+  id: ROUTER_ID,
+  name: "Hugz Router",
+  kind: "router",
+  baseURL: "",
+  env: ["HUGZ_ROUTER_URL"],
+  blurb: "Your own free model accounts behind one link. Picks the best free model that has quota left.",
+  keysUrl: "https://github.com/Shrujal00/hugz/tree/main/router",
+  models: [{ id: "auto", name: "Router auto (free models)" }],
+};
+
+export const PROVIDERS = [ROUTER, ...(catalog as ProviderDef[])];
 const BY_ID = new Map(PROVIDERS.map((p) => [p.id, p]));
 
-const FALLBACK_DEFAULT = "anthropic/claude-opus-5-5";
+export const AUTO_ID = "auto";
 
 export function isProviderId(value: string) {
   return BY_ID.has(value);
@@ -45,60 +59,229 @@ function parse(id: string) {
   return def && model ? { def, model } : null;
 }
 
-function serverKey(def: ProviderDef) {
-  return def.env.map((e) => process.env[e]).find(Boolean);
+function serverKeys(def: ProviderDef): string[] {
+  if (def.kind === "router") {
+    const url = process.env.HUGZ_ROUTER_URL;
+    const token = process.env.HUGZ_ROUTER_TOKEN;
+    return url && token ? [JSON.stringify({ url, token })] : [];
+  }
+  const k = def.env.map((e) => process.env[e]).find(Boolean);
+  return k ? [k] : [];
 }
 
 export function defaultModelId() {
-  return process.env.HUGZ_DEFAULT_MODEL || FALLBACK_DEFAULT;
+  return process.env.HUGZ_DEFAULT_MODEL || "";
+}
+
+export function labelFor(id: string) {
+  const p = parse(id);
+  if (!p) return id;
+  return p.def.models.find((m) => m.id === p.model)?.name ?? p.model;
 }
 
 export function listModels(info: KeyInfo = {}) {
-  const providers = PROVIDERS.map((p) => ({
-    id: p.id,
-    label: p.name,
-    blurb: p.blurb,
-    keysUrl: p.keysUrl,
-    ready: Boolean(info[p.id] || serverKey(p)),
-    source: info[p.id] ? ("yours" as const) : serverKey(p) ? ("hugz" as const) : null,
-    last4: info[p.id]?.last4 ?? null,
-  }));
+  const providers = PROVIDERS.map((p) => {
+    const mine = info[p.id]?.last4 ?? [];
+    const server = serverKeys(p).length > 0;
+    return {
+      id: p.id,
+      label: p.name,
+      blurb: p.blurb,
+      keysUrl: p.keysUrl,
+      ready: Boolean(mine.length || server),
+      source: mine.length ? ("yours" as const) : server ? ("hugz" as const) : null,
+      last4: mine[0] ?? null,
+      keys: mine,
+    };
+  });
   const ready = new Set(providers.filter((p) => p.ready).map((p) => p.id));
   const models = PROVIDERS.filter((p) => ready.has(p.id)).flatMap((p) =>
-    p.models.map((m) => ({ id: `${p.id}/${m.id}`, label: m.name, provider: p.id, ready: true })),
+    p.models.map((m) => ({ id: `${p.id}/${m.id}`, label: m.name, provider: p.id, ready: true, tier: modelTier(m.id, m.name) })),
   );
-  return { defaultId: defaultModelId(), models, providers };
+  return { defaultId: AUTO_ID, models, providers };
 }
 
 export class ModelSetupError extends Error {}
 
-function build(def: ProviderDef, model: string, apiKey: string): LanguageModel {
+export function routerSecret(raw: string): { url: string; token: string } | null {
+  try {
+    const v = JSON.parse(raw);
+    if (typeof v?.url === "string" && typeof v?.token === "string") return { url: v.url.replace(/\/+$/, ""), token: v.token };
+  } catch {}
+  return null;
+}
+
+function build(def: ProviderDef, model: string, apiKey: string): LanguageModelV4 {
   switch (def.kind) {
     case "anthropic":
-      return createAnthropic({ apiKey })(model);
+      return createAnthropic({ apiKey })(model) as LanguageModelV4;
     case "anthropic-compatible":
-      return createAnthropic({ apiKey, baseURL: def.baseURL })(model);
+      return createAnthropic({ apiKey, baseURL: def.baseURL })(model) as LanguageModelV4;
     case "openai":
-      return createOpenAI({ apiKey })(model);
+      return createOpenAI({ apiKey })(model) as LanguageModelV4;
     case "google":
-      return createGoogleGenerativeAI({ apiKey })(model);
+      return createGoogleGenerativeAI({ apiKey })(model) as LanguageModelV4;
     case "openrouter":
-      return createOpenRouter({ apiKey })(model);
+      return createOpenRouter({ apiKey })(model) as unknown as LanguageModelV4;
     case "compatible":
-      return createOpenAICompatible({ name: def.id, baseURL: def.baseURL, apiKey })(model);
+      return createOpenAICompatible({ name: def.id, baseURL: def.baseURL, apiKey })(model) as LanguageModelV4;
+    case "router": {
+      const s = routerSecret(apiKey);
+      if (!s) throw new ModelSetupError("Hugz Router isn't set up right. Connect it again in Settings → Models.");
+      return createOpenAICompatible({ name: ROUTER_ID, baseURL: `${s.url}/v1`, apiKey: s.token })(model) as LanguageModelV4;
+    }
   }
 }
 
-export function resolveModel(id: string | null | undefined, ring: KeyRing = {}): LanguageModel {
-  const keyFor = (def: ProviderDef) => ring[def.id] || serverKey(def);
-  const wanted = parse(id || defaultModelId());
-  if (wanted && keyFor(wanted.def)) return build(wanted.def, wanted.model, keyFor(wanted.def)!);
+export type Candidate = { id: string; label: string; tier: Tier; provider: string; keyIndex: number; make: () => LanguageModelV4 };
 
-  if (!id) {
-    const fallback = PROVIDERS.find((p) => keyFor(p) && p.models.length);
-    if (fallback) return build(fallback, fallback.models[0].id, keyFor(fallback)!);
-    throw new ModelSetupError("Connect an AI model to start. Open Settings → Models and add a key.");
-  }
-  if (!wanted) throw new ModelSetupError("This Hugz has a model Hugz doesn't know. Pick another one at the top.");
-  throw new ModelSetupError(`${wanted.def.name} isn't connected. Add your key in Settings → Models, or pick another model.`);
+export type RunInfo = {
+  auto: boolean;
+  tier: Tier | null;
+  why: string | null;
+  used: Candidate | null;
+  failures: { id: string; error: string }[];
+};
+
+function rotate<T>(list: T[]): T[] {
+  if (list.length < 2) return list;
+  const start = Math.floor(Math.random() * list.length);
+  return [...list.slice(start), ...list.slice(0, start)];
 }
+
+function keysFor(def: ProviderDef, ring: KeyRing) {
+  const mine = ring[def.id] ?? [];
+  return mine.length ? rotate(mine) : serverKeys(def);
+}
+
+function expand(def: ProviderDef, model: string, name: string, tier: Tier, ring: KeyRing): Candidate[] {
+  return keysFor(def, ring).map((key, keyIndex) => ({
+    id: `${def.id}/${model}`,
+    label: name,
+    tier,
+    provider: def.id,
+    keyIndex,
+    make: () => build(def, model, key),
+  }));
+}
+
+export function autoCandidates(tier: Tier, ring: KeyRing): Candidate[] {
+  const ready = PROVIDERS.filter((p) => keysFor(p, ring).length && p.models.length);
+  const preferred = defaultModelId().split("/")[0];
+  ready.sort((a, b) => {
+    const score = (p: ProviderDef) => (ring[p.id]?.length ? 0 : 2) + (p.id === preferred ? 0 : 1);
+    return score(a) - score(b);
+  });
+  const order = [tier, ...TIERS.filter((t) => TIERS.indexOf(t) > TIERS.indexOf(tier)), ...TIERS.filter((t) => TIERS.indexOf(t) < TIERS.indexOf(tier)).reverse()];
+  const out: Candidate[] = [];
+  for (const t of order) {
+    for (const p of ready) {
+      const m = p.kind === "router" ? p.models[0] : p.models.find((x) => modelTier(x.id, x.name) === t);
+      if (!m) continue;
+      if (p.kind === "router" && t !== tier) continue;
+      const tierOf = p.kind === "router" ? t : modelTier(m.id, m.name);
+      if (out.some((c) => c.id === `${p.id}/${m.id}`)) continue;
+      out.push(...expand(p, m.id, m.name, tierOf, ring).slice(0, 2));
+    }
+  }
+  return out.slice(0, 8);
+}
+
+export type ResolveOptions = { text?: string; tier?: Tier; failures?: number };
+
+export function resolveModel(id: string | null | undefined, ring: KeyRing = {}, opts: ResolveOptions = {}) {
+  const pinned = id && id !== AUTO_ID ? parse(id) : null;
+  if (id && id !== AUTO_ID && !pinned) throw new ModelSetupError("This Hugz has a model Hugz doesn't know. Pick another one at the top.");
+
+  let candidates: Candidate[];
+  const info: RunInfo = { auto: !pinned, tier: null, why: null, used: null, failures: [] };
+  if (pinned) {
+    const name = pinned.def.models.find((m) => m.id === pinned.model)?.name ?? pinned.model;
+    candidates = expand(pinned.def, pinned.model, name, modelTier(pinned.model, name), ring);
+    if (!candidates.length) throw new ModelSetupError(`${pinned.def.name} isn't connected. Add your key in Settings → Models, or pick another model.`);
+    info.tier = candidates[0].tier;
+  } else {
+    const picked = opts.tier ? { tier: opts.tier, why: "you asked for it" } : classify(opts.text ?? "", { failures: opts.failures });
+    info.tier = picked.tier;
+    info.why = picked.why;
+    candidates = autoCandidates(picked.tier, ring);
+    if (!candidates.length) throw new ModelSetupError("Connect an AI model to start. Open Settings → Models and add a key.");
+  }
+  return { model: new FallbackModel(candidates, info), info };
+}
+
+function describe(err: unknown) {
+  if (err && typeof err === "object") {
+    const e = err as { statusCode?: number; message?: string };
+    return `${e.statusCode ? `${e.statusCode} ` : ""}${e.message ?? "failed"}`.slice(0, 200);
+  }
+  return String(err).slice(0, 200);
+}
+
+function isAbort(err: unknown) {
+  return err instanceof Error && (err.name === "AbortError" || err.name === "TimeoutError");
+}
+
+export class FallbackModel implements LanguageModelV4 {
+  readonly specificationVersion = "v4" as const;
+  readonly provider = "hugz";
+  readonly modelId: string;
+  readonly supportedUrls = {};
+  private index = 0;
+  private cache = new Map<number, LanguageModelV4>();
+
+  constructor(
+    private readonly candidates: Candidate[],
+    readonly info: RunInfo,
+  ) {
+    this.modelId = info.auto ? AUTO_ID : candidates[0].id;
+  }
+
+  private model(i: number) {
+    let m = this.cache.get(i);
+    if (!m) {
+      m = this.candidates[i].make();
+      this.cache.set(i, m);
+    }
+    return m;
+  }
+
+  private async attempt<R>(run: (m: LanguageModelV4) => PromiseLike<R>, signal?: AbortSignal): Promise<R> {
+    let last: unknown;
+    for (let i = this.index; i < this.candidates.length; i++) {
+      if (signal?.aborted) break;
+      try {
+        const out = await run(this.model(i));
+        this.index = i;
+        this.info.used = this.candidates[i];
+        return out;
+      } catch (err) {
+        if (isAbort(err) || err instanceof ModelSetupError) throw err;
+        last = err;
+        this.info.failures.push({ id: this.candidates[i].id, error: describe(err) });
+      }
+    }
+    throw last ?? new Error("No model could answer.");
+  }
+
+  doGenerate(options: LanguageModelV4CallOptions) {
+    return this.attempt((m) => m.doGenerate(options), options.abortSignal);
+  }
+
+  doStream(options: LanguageModelV4CallOptions) {
+    return this.attempt((m) => m.doStream(options), options.abortSignal);
+  }
+}
+
+export function chipFor(info: RunInfo) {
+  return {
+    model: info.used?.id ?? null,
+    modelLabel: info.used?.label ?? null,
+    tier: info.used?.tier ?? info.tier,
+    auto: info.auto,
+    why: info.why,
+    fellBack: info.failures.length,
+  };
+}
+
+export type Chip = ReturnType<typeof chipFor>;

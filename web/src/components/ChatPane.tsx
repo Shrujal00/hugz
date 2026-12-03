@@ -13,7 +13,7 @@ import { api, platform } from "@/lib/platform";
 import { ACCEPT, DocCard, DocChip, DocViewerProvider, attachmentLine, splitAttachments, uploadFile, type DocRef } from "./Files";
 import { IncomingCall } from "./IncomingCall";
 import { Mascot } from "./Mascot";
-import type { AgentRow, ModelsInfo } from "./types";
+import type { AgentRow, Chip, ModelsInfo } from "./types";
 
 type Props = {
   chatId: string;
@@ -73,7 +73,7 @@ function Conversation({ chatId, agent, models, onAgentsChanged, onSelect, onEdit
     const p = platform();
     return new DefaultChatTransport({ api: `${p.apiBase}/api/chat`, headers: () => p.authHeaders() });
   }, [claudeCode]);
-  const { messages, sendMessage, status, error, clearError, addToolApprovalResponse, stop } = useChat({
+  const { messages, sendMessage, status, error, clearError, addToolApprovalResponse, stop, regenerate } = useChat({
     id: chatId,
     messages: initial,
     transport,
@@ -175,10 +175,18 @@ function Conversation({ chatId, agent, models, onAgentsChanged, onSelect, onEdit
               <EmptyState isHome={isHome} agent={agent} onPick={(t) => send(t)} />
             )}
 
-            {messages.map((m) => (
+            {messages.map((m, i) => (
               <MessageView
                 key={m.id}
                 message={m}
+                onSmarter={
+                  !claudeCode && !busy && i === messages.length - 1 && m.role === "assistant" && (m.metadata as Chip | undefined)?.tier !== "smart"
+                    ? () => {
+                        if (error) clearError();
+                        void regenerate({ body: { tier: "smart" } });
+                      }
+                    : undefined
+                }
                 onApprove={(id, approved) => !answered.has(id) && answer(id, approved)}
                 onOpenAgent={onSelect}
               />
@@ -194,7 +202,19 @@ function Conversation({ chatId, agent, models, onAgentsChanged, onSelect, onEdit
               </div>
             )}
 
-            {error && <ErrorNote error={error} />}
+            {error && (
+              <ErrorNote
+                error={error}
+                onSmarter={
+                  claudeCode || busy
+                    ? undefined
+                    : () => {
+                        clearError();
+                        void regenerate({ body: { tier: "smart" } });
+                      }
+                }
+              />
+            )}
           </div>
         </div>
 
@@ -338,8 +358,6 @@ function ChatHeader({
     onSelect("home");
   };
 
-  const defaultLabel = models?.models.find((m) => m.id === models.defaultId)?.label ?? "best available";
-
   return (
     <header className="flex min-h-16 flex-wrap items-center gap-3 border-b border-line px-4 py-3 md:px-8">
       <button
@@ -374,7 +392,7 @@ function ChatHeader({
             onChange={(e) => setModel(e.target.value)}
             className="h-9 rounded-full border border-line bg-surface-2 px-3 text-[13px] text-fg outline-none"
           >
-            <option value="">Default ({defaultLabel})</option>
+            <option value="">Auto (Light / Balanced / Smart)</option>
             {models.providers
               .filter((p) => p.ready)
               .map((p) => (
@@ -454,10 +472,12 @@ function MessageView({
   message,
   onApprove,
   onOpenAgent,
+  onSmarter,
 }: {
   message: UIMessage;
   onApprove: (approvalId: string, approved: boolean) => void;
   onOpenAgent: (id: string) => void;
+  onSmarter?: () => void;
 }) {
   if (message.role === "user") {
     const { files, text } = splitAttachments(message.parts.map((p) => (p.type === "text" ? p.text : "")).join(""));
@@ -492,6 +512,44 @@ function MessageView({
         }
         return null;
       })}
+      <ModelChip chip={message.metadata as Chip | undefined} onSmarter={onSmarter} />
+    </div>
+  );
+}
+
+const TIER_DOT: Record<string, string> = { light: "bg-sky", balanced: "bg-mint", smart: "bg-grape" };
+const TIER_NAME: Record<string, string> = { light: "Light", balanced: "Balanced", smart: "Smart" };
+
+function ModelChip({ chip, onSmarter }: { chip?: Chip; onSmarter?: () => void }) {
+  if (!chip?.modelLabel && !onSmarter) return null;
+  const tip = [
+    chip?.auto ? `Hugz Auto picked ${chip.tier ? TIER_NAME[chip.tier] : "a model"}${chip.why ? ` because ${chip.why}` : ""}` : "You pinned this model",
+    chip?.fellBack ? `${chip.fellBack} model${chip.fellBack > 1 ? "s" : ""} didn't answer, so Hugz moved on` : "",
+    chip?.model ?? "",
+  ]
+    .filter(Boolean)
+    .join(" · ");
+  return (
+    <div className="flex flex-wrap items-center gap-2 pl-1 [animation:hugz-fade_200ms_ease-out]">
+      {chip?.modelLabel && (
+        <span title={tip} className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-2.5 py-1 text-[11.5px] text-muted">
+          <span className={`size-1.5 rounded-full ${TIER_DOT[chip.tier ?? "balanced"] ?? "bg-mint"}`} />
+          {chip.auto && <span className="font-semibold text-fg">Auto</span>}
+          {chip.tier && <span>{TIER_NAME[chip.tier]}</span>}
+          <span className="text-faint">·</span>
+          <span className="max-w-[16rem] truncate">{chip.modelLabel}</span>
+          {chip.fellBack > 0 && <span className="text-sun">↻{chip.fellBack}</span>}
+        </span>
+      )}
+      {onSmarter && (
+        <button
+          type="button"
+          onClick={onSmarter}
+          className="rounded-full px-2.5 py-1 text-[11.5px] font-semibold text-muted transition-colors hover:bg-surface-2 hover:text-fg"
+        >
+          ✦ Try a smarter model
+        </button>
+      )}
     </div>
   );
 }
@@ -629,13 +687,22 @@ function Dots() {
   );
 }
 
-function ErrorNote({ error }: { error: Error }) {
+function ErrorNote({ error, onSmarter }: { error: Error; onSmarter?: () => void }) {
   let text = error.message;
   try {
     const parsed = JSON.parse(error.message);
     if (parsed?.error) text = parsed.error;
   } catch {}
-  return <div className="rounded-2xl border border-coral/40 bg-coral/10 px-4 py-3 text-sm">{text || "Something went wrong. Try again."}</div>;
+  return (
+    <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-coral/40 bg-coral/10 px-4 py-3 text-sm">
+      <span className="min-w-0 flex-1">{text || "Something went wrong. Try again."}</span>
+      {onSmarter && !/Settings → Models/.test(text) && (
+        <button type="button" onClick={onSmarter} className="rounded-full bg-fg px-3 py-1.5 text-[13px] font-semibold text-ink">
+          Try a smarter model
+        </button>
+      )}
+    </div>
+  );
 }
 
 function safeHost(url?: string) {

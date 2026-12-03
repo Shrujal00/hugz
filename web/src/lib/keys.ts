@@ -2,7 +2,7 @@ import "server-only";
 import { createCipheriv, createDecipheriv, createHash, randomBytes } from "node:crypto";
 import { and, eq } from "drizzle-orm";
 import { db, providerKeys } from "@/db";
-import { provider, type KeyInfo, type KeyRing, type ProviderDef, type ProviderId } from "./models";
+import { provider, routerSecret, type KeyInfo, type KeyRing, type ProviderDef, type ProviderId } from "./models";
 
 function secretKey() {
   const raw = process.env.HUGZ_SECRET_KEY;
@@ -24,12 +24,36 @@ function decrypt(sealed: string) {
   return Buffer.concat([decipher.update(body), decipher.final()]).toString("utf8");
 }
 
+const MAX_KEYS = 5;
+
+function openSecret(sealed: string): string[] {
+  const plain = decrypt(sealed);
+  try {
+    const v = JSON.parse(plain);
+    if (Array.isArray(v)) return v.filter((x): x is string => typeof x === "string");
+  } catch {}
+  return [plain];
+}
+
+function tail(key: string) {
+  return (routerToken(key) ?? key).slice(-4);
+}
+
+function routerToken(key: string) {
+  try {
+    const v = JSON.parse(key);
+    return typeof v?.token === "string" ? (v.token as string) : null;
+  } catch {
+    return null;
+  }
+}
+
 export async function keyInfo(userId: string): Promise<KeyInfo> {
   const rows = await db
     .select({ provider: providerKeys.provider, last4: providerKeys.last4 })
     .from(providerKeys)
     .where(eq(providerKeys.userId, userId));
-  return Object.fromEntries(rows.map((r) => [r.provider, { last4: r.last4 }]));
+  return Object.fromEntries(rows.map((r) => [r.provider, { last4: r.last4.split(",").filter(Boolean) }]));
 }
 
 export async function keyRing(userId: string): Promise<KeyRing> {
@@ -37,21 +61,49 @@ export async function keyRing(userId: string): Promise<KeyRing> {
   const ring: KeyRing = {};
   for (const r of rows) {
     try {
-      ring[r.provider] = decrypt(r.secret);
+      ring[r.provider] = openSecret(r.secret);
     } catch {}
   }
   return ring;
 }
 
-export async function saveKey(userId: string, provider: ProviderId, key: string) {
-  const values = { userId, provider, secret: encrypt(key), last4: key.slice(-4), createdAt: new Date() };
+async function keysOf(userId: string, provider: ProviderId) {
+  const row = await db.query.providerKeys.findFirst({ where: and(eq(providerKeys.userId, userId), eq(providerKeys.provider, provider)) });
+  if (!row) return [];
+  try {
+    return openSecret(row.secret);
+  } catch {
+    return [];
+  }
+}
+
+async function writeKeys(userId: string, provider: ProviderId, keys: string[]): Promise<void> {
+  if (!keys.length) return deleteKey(userId, provider);
+  const values = {
+    userId,
+    provider,
+    secret: encrypt(keys.length === 1 ? keys[0] : JSON.stringify(keys)),
+    last4: keys.map(tail).join(","),
+    createdAt: new Date(),
+  };
   await db
     .insert(providerKeys)
     .values(values)
     .onConflictDoUpdate({ target: [providerKeys.userId, providerKeys.provider], set: values });
 }
 
-export async function deleteKey(userId: string, provider: ProviderId) {
+export async function saveKey(userId: string, provider: ProviderId, key: string, opts: { add?: boolean } = {}) {
+  const existing = opts.add ? await keysOf(userId, provider) : [];
+  const keys = [key, ...existing.filter((k) => k !== key)].slice(0, MAX_KEYS);
+  await writeKeys(userId, provider, keys);
+}
+
+export async function deleteKey(userId: string, provider: ProviderId, last4?: string): Promise<void> {
+  if (last4) {
+    const keys = await keysOf(userId, provider);
+    const rest = keys.filter((k) => tail(k) !== last4);
+    if (rest.length && rest.length !== keys.length) return writeKeys(userId, provider, rest);
+  }
   await db.delete(providerKeys).where(and(eq(providerKeys.userId, userId), eq(providerKeys.provider, provider)));
 }
 
@@ -71,6 +123,11 @@ function check(def: ProviderDef, key: string) {
       return fetch("https://api.openai.com/v1/models", { headers: { Authorization: `Bearer ${key}` } });
     case "compatible":
       return fetch(`${def.baseURL}/models`, { headers: { Authorization: `Bearer ${key}` } });
+    case "router": {
+      const s = routerSecret(key);
+      if (!s) return Promise.resolve(new Response(null, { status: 400 }));
+      return fetch(`${s.url}/v1/models`, { headers: { Authorization: `Bearer ${s.token}` } });
+    }
   }
 }
 

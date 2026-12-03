@@ -12,14 +12,16 @@ import { chatContext } from "@/lib/agent/context";
 import { ALWAYS_ASK, agentTools, homeTools } from "@/lib/agent/tools";
 import { requireUser } from "@/lib/auth";
 import { keyRing } from "@/lib/keys";
-import { ModelSetupError, resolveModel } from "@/lib/models";
+import { chipFor, ModelSetupError, resolveModel } from "@/lib/models";
+import { TIERS, type Tier } from "@/lib/auto";
+import { lastUserText } from "@/lib/agent/text";
 
 export const maxDuration = 300;
 
 export async function POST(req: Request) {
   const { user, error } = await requireUser();
   if (error) return error;
-  const { id, messages }: { id: string; messages: UIMessage[] } = await req.json();
+  const { id, messages, tier }: { id: string; messages: UIMessage[]; tier?: Tier } = await req.json();
   if (!id || !Array.isArray(messages)) {
     return Response.json({ error: "Send a chat id and messages." }, { status: 400 });
   }
@@ -28,9 +30,12 @@ export async function POST(req: Request) {
   if (!context) return Response.json({ error: "This Hugz doesn't exist anymore." }, { status: 404 });
   const { isHome, agent, system } = context;
 
-  let model;
+  let resolved;
   try {
-    model = resolveModel(agent?.model, await keyRing(user.id));
+    resolved = resolveModel(agent?.model, await keyRing(user.id), {
+      text: lastUserText(messages),
+      tier: tier && TIERS.includes(tier) ? tier : undefined,
+    });
   } catch (err) {
     if (err instanceof ModelSetupError) return Response.json({ error: err.message }, { status: 400 });
     throw err;
@@ -38,8 +43,10 @@ export async function POST(req: Request) {
 
   const tools = isHome ? homeTools(user.id) : agentTools(user.id, id);
 
+  const { model, info } = resolved;
   const result = streamText({
     model,
+    maxRetries: 1,
     system,
     messages: await convertToModelMessages(messages),
     tools,
@@ -52,6 +59,7 @@ export async function POST(req: Request) {
       stream: result.stream,
       originalMessages: messages,
       generateMessageId: createIdGenerator({ prefix: "msg", size: 16 }),
+      messageMetadata: ({ part }) => (part.type === "start" || part.type === "finish" ? chipFor(info) : undefined),
       onEnd: async ({ messages: all }) => {
         await db
           .insert(chats)

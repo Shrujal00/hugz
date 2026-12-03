@@ -14,11 +14,16 @@ import { chatContext } from "@/lib/agent/context";
 import { toolsFor } from "@/lib/agent/mcp";
 import { requireUser } from "@/lib/auth";
 import { keyRing } from "@/lib/keys";
-import { ModelSetupError, resolveModel } from "@/lib/models";
+import { chipFor, ModelSetupError, resolveModel } from "@/lib/models";
+import { TIERS } from "@/lib/auto";
 
 export const maxDuration = 900;
 
-const bodySchema = z.object({ chatId: z.string().min(1).max(64), text: z.string().trim().min(1).max(20000) });
+const bodySchema = z.object({
+  chatId: z.string().min(1).max(64),
+  text: z.string().trim().min(1).max(20000),
+  tier: z.enum(TIERS).optional(),
+});
 const newId = createIdGenerator({ prefix: "msg", size: 16 });
 
 export async function POST(req: Request) {
@@ -26,14 +31,14 @@ export async function POST(req: Request) {
   if (error) return error;
   const parsed = bodySchema.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return Response.json({ error: "Send a chat and a message." }, { status: 400 });
-  const { chatId, text } = parsed.data;
+  const { chatId, text, tier } = parsed.data;
 
   const context = await chatContext(user.id, chatId);
   if (!context) return Response.json({ error: "This Hugz doesn't exist anymore." }, { status: 404 });
 
-  let model;
+  let resolved;
   try {
-    model = resolveModel(context.agent?.model, await keyRing(user.id));
+    resolved = resolveModel(context.agent?.model, await keyRing(user.id), { text, tier });
   } catch (err) {
     if (err instanceof ModelSetupError) return Response.json({ error: err.message }, { status: 400 });
     throw err;
@@ -42,8 +47,10 @@ export async function POST(req: Request) {
   const saved = await db.query.chats.findFirst({ where: and(eq(chats.userId, user.id), eq(chats.id, chatId)) });
   const messages: UIMessage[] = [...(saved?.messages ?? []), { id: newId(), role: "user", parts: [{ type: "text", text }] }];
 
+  const { model, info } = resolved;
   const result = streamText({
     model,
+    maxRetries: 1,
     system: context.system,
     messages: await convertToModelMessages(messages),
     tools: toolsFor(user.id, chatId),
@@ -55,6 +62,7 @@ export async function POST(req: Request) {
       stream: result.stream,
       originalMessages: messages,
       generateMessageId: newId,
+      messageMetadata: ({ part }) => (part.type === "start" || part.type === "finish" ? chipFor(info) : undefined),
       onEnd: async ({ messages: all }) => {
         await db
           .insert(chats)

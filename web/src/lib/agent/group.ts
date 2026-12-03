@@ -123,7 +123,8 @@ export async function runGroup(
       ];
       const tools = agent ? withApprovals(agentTools(userId, agent.id), userId, chatId, Object.keys(ALWAYS_ASK)) : undefined;
       const result = streamText({
-        model: resolveModel(agent?.model, ring),
+        model: resolveModel(agent?.model, ring, { text }).model,
+        maxRetries: 1,
         system,
         messages,
         tools,

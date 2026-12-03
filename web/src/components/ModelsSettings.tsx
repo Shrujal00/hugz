@@ -7,7 +7,7 @@ import type { ModelsInfo } from "./types";
 
 type Provider = ModelsInfo["providers"][number];
 
-const FEATURED = ["anthropic", "openai", "google", "openrouter", "xai", "deepseek", "mistral", "groq", "nous"];
+const FEATURED = ["hugz-router", "anthropic", "openai", "google", "openrouter", "xai", "deepseek", "mistral", "groq", "nous"];
 
 export function ProviderLogo({ id, size = 40 }: { id: string; size?: number }) {
   return (
@@ -187,12 +187,15 @@ function ProviderRow({
   onChange: (next: ModelsInfo) => void;
 }) {
   const [key, setKey] = useState("");
+  const [url, setUrl] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [shake, setShake] = useState(0);
   const [justSaved, setJustSaved] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const isOpenRouter = provider.id === "openrouter";
+  const isRouter = provider.id === "hugz-router";
+  const keys = provider.keys ?? (provider.last4 ? [provider.last4] : []);
 
   useEffect(() => {
     if (open && !isOpenRouter) inputRef.current?.focus();
@@ -213,7 +216,7 @@ function ProviderRow({
     const res = await api(`/api/keys/${provider.id}`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ key: key.trim() }),
+      body: JSON.stringify({ key: key.trim(), add: provider.source === "yours" && !isRouter, ...(isRouter ? { url: url.trim() } : {}) }),
     }).catch(() => null);
     const body = res ? await res.json().catch(() => ({})) : {};
     setBusy(false);
@@ -239,9 +242,9 @@ function ProviderRow({
     }
   }
 
-  async function remove() {
+  async function remove(last4?: string) {
     setBusy(true);
-    const res = await api(`/api/keys/${provider.id}`, { method: "DELETE" }).catch(() => null);
+    const res = await api(`/api/keys/${provider.id}${last4 ? `?last4=${encodeURIComponent(last4)}` : ""}`, { method: "DELETE" }).catch(() => null);
     setBusy(false);
     if (res?.ok) onChange(await res.json());
   }
@@ -291,24 +294,67 @@ function ProviderRow({
               {busy ? "Waiting for OpenRouter" : "Connect with OpenRouter"}
             </button>
           )}
+          {isRouter && (
+            <div className="mb-3 rounded-2xl bg-black/30 p-3.5 text-[13px] leading-relaxed text-muted">
+              HugzRoute is a tiny Cloudflare Worker you run on your own free account. It puts your free keys from Groq, Gemini,
+              Cerebras, Mistral and others behind one link and always picks a free model that still has quota. Deploy it with the
+              steps in <code className="text-fg">router/README.md</code>, then paste its link and token here.
+            </div>
+          )}
+          {keys.length > 0 && !isRouter && (
+            <div className="mb-3 flex flex-wrap gap-1.5">
+              {keys.map((k, i) => (
+                <span key={`${k}-${i}`} className="flex items-center gap-1.5 rounded-full bg-black/40 py-1 pl-3 pr-1 font-mono text-[12px] text-muted">
+                  ··{k}
+                  <button
+                    type="button"
+                    onClick={() => remove(k)}
+                    disabled={busy}
+                    aria-label={`Remove key ending ${k}`}
+                    className="grid size-5 place-items-center rounded-full hover:bg-coral/20 hover:text-coral"
+                  >
+                    ×
+                  </button>
+                </span>
+              ))}
+              {keys.length > 1 && <span className="self-center text-[12px] text-faint">Hugz takes turns and skips a key that hits its limit</span>}
+            </div>
+          )}
+          {isRouter && (
+            <input
+              value={url}
+              onChange={(e) => setUrl(e.target.value)}
+              placeholder="https://hugz-router.your-name.workers.dev"
+              spellCheck={false}
+              className="mb-2 h-11 w-full rounded-full border-[1.5px] border-line bg-black/40 px-5 font-mono text-[13.5px] text-fg placeholder:font-sans placeholder:text-faint focus:border-fg/60 focus:outline-none"
+            />
+          )}
           <form onSubmit={save} className="flex gap-2">
             <input
               ref={inputRef}
               type="password"
               value={key}
               onChange={(e) => setKey(e.target.value)}
-              placeholder={provider.source === "yours" ? "Paste a new key to replace it" : `Paste your ${provider.label} API key`}
+              placeholder={
+                isRouter
+                  ? "Router token (ROUTER_TOKEN)"
+                  : provider.source === "yours"
+                    ? keys.length >= 5
+                      ? "Up to 5 keys. Remove one to add another"
+                      : "Add another key"
+                    : `Paste your ${provider.label} API key`
+              }
               autoComplete="off"
               spellCheck={false}
               className="h-11 min-w-0 flex-1 rounded-full border-[1.5px] border-line bg-black/40 px-5 font-mono text-[13.5px] text-fg placeholder:font-sans placeholder:text-faint focus:border-fg/60 focus:shadow-[0_0_0_4px_rgba(246,245,248,0.07)] focus:outline-none"
             />
             <button
               type="submit"
-              disabled={busy || key.trim().length < 12}
+              disabled={busy || key.trim().length < 12 || (isRouter && !/^https?:\/\/./.test(url.trim())) || (!isRouter && keys.length >= 5)}
               className="flex h-11 shrink-0 items-center gap-2 rounded-full bg-surface-3 px-5 text-[14.5px] font-semibold transition-[background-color,opacity] hover:bg-[#2c2c33] disabled:opacity-45"
             >
               {busy && !isOpenRouter && <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-fg border-r-transparent" />}
-              {busy && !isOpenRouter ? "Checking" : "Save"}
+              {busy && !isOpenRouter ? "Checking" : provider.source === "yours" && !isRouter ? "Add" : "Save"}
             </button>
           </form>
           <div className="mt-2.5 flex items-center justify-between gap-3 px-1 text-[13px]">
@@ -326,8 +372,8 @@ function ProviderRow({
               </button>
             )}
             {provider.source === "yours" && (
-              <button type="button" onClick={remove} disabled={busy} className="shrink-0 text-muted transition-colors hover:text-coral disabled:opacity-50">
-                Remove key
+              <button type="button" onClick={() => remove()} disabled={busy} className="shrink-0 text-muted transition-colors hover:text-coral disabled:opacity-50">
+                {keys.length > 1 ? "Remove all" : "Remove key"}
               </button>
             )}
           </div>
@@ -351,6 +397,7 @@ function Status({ provider, justSaved }: { provider: Provider; justSaved: boolea
           <i className="h-1.5 w-1.5 rounded-full bg-mint shadow-[0_0_8px_var(--color-mint)]" />
         )}
         ··{provider.last4}
+        {(provider.keys?.length ?? 0) > 1 && <span className="opacity-70">+{(provider.keys?.length ?? 1) - 1}</span>}
       </span>
     );
   }

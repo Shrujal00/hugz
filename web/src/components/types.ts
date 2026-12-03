@@ -11,7 +11,7 @@ export type AgentRow = {
 
 export type ModelsInfo = {
   defaultId: string;
-  models: { id: string; label: string; provider: string; ready: boolean }[];
+  models: { id: string; label: string; provider: string; ready: boolean; tier?: "light" | "balanced" | "smart" }[];
   providers: {
     id: string;
     label: string;
@@ -20,6 +20,7 @@ export type ModelsInfo = {
     ready: boolean;
     source: "yours" | "hugz" | null;
     last4: string | null;
+    keys?: string[];
   }[];
 };
 
@@ -27,3 +28,12 @@ export type GroupRow = { id: string; name: string; memberIds: string[]; createdA
 
 export type GroupToolCall = { id: string; name: string; input: unknown; output?: unknown; state: "running" | "done" | "denied" | "error" };
 export type GroupEntry = { id: string; author: string; text: string; tools: GroupToolCall[]; at: string };
+
+export type Chip = {
+  model: string | null;
+  modelLabel: string | null;
+  tier: "light" | "balanced" | "smart" | null;
+  auto: boolean;
+  why: string | null;
+  fellBack: number;
+};
