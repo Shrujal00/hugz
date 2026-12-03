@@ -5,6 +5,7 @@ export type AgentRow = {
   color: string;
   shape: string;
   model: string | null;
+  modelMode?: "free" | "free-first" | "any" | null;
   schedule: string | null;
   createdAt: string;
 };

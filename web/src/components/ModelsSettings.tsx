@@ -106,7 +106,25 @@ export function ModelsSettings({
               ? "Your Hugz are ready to think. Add another free key any time to get more free use."
               : "Give your Hugz a brain for free. It takes three clicks."}
           </p>
-          <label className="relative mt-5 block">
+
+        </div>
+
+        <div className="min-h-0 flex-1 overflow-y-auto px-6 pb-6 sm:px-8">
+          {!query && <FreeSetup models={models} onChange={onChange} />}
+          {!query && <ModeAndFavourites models={models} />}
+          {claudeCode && !query && <ClaudeCodeCard controls={claudeCode} onEngineChange={onEngineChange} />}
+
+          {!models && <p className="py-10 text-center text-muted">Loading…</p>}
+
+          {connected.length > 0 && <SectionLabel>Connected</SectionLabel>}
+          <div className="flex flex-col gap-2">
+            {connected.map((p, i) => (
+              <ProviderRow key={p.id} provider={p} index={i} open={openId === p.id} onToggle={() => toggle(p.id)} onChange={onChange} />
+            ))}
+          </div>
+
+          {(rest.length > 0 || query) && <SectionLabel>{query ? "Results" : "More services (free and paid)"}</SectionLabel>}
+          <label className="relative mb-3 mt-1 block">
             <svg
               viewBox="0 0 20 20"
               className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-faint"
@@ -126,23 +144,6 @@ export function ModelsSettings({
               className="h-11 w-full rounded-full border-[1.5px] border-line bg-black/40 pl-11 pr-4 text-[14.5px] placeholder:text-faint focus:border-fg/50 focus:outline-none"
             />
           </label>
-        </div>
-
-        <div className="min-h-0 flex-1 overflow-y-auto px-6 pb-6 sm:px-8">
-          {!query && <FreeSetup models={models} onChange={onChange} />}
-          {!query && <ModeAndFavourites models={models} />}
-          {claudeCode && !query && <ClaudeCodeCard controls={claudeCode} onEngineChange={onEngineChange} />}
-
-          {!models && <p className="py-10 text-center text-muted">Loading…</p>}
-
-          {connected.length > 0 && <SectionLabel>Connected</SectionLabel>}
-          <div className="flex flex-col gap-2">
-            {connected.map((p, i) => (
-              <ProviderRow key={p.id} provider={p} index={i} open={openId === p.id} onToggle={() => toggle(p.id)} onChange={onChange} />
-            ))}
-          </div>
-
-          {rest.length > 0 && <SectionLabel>{query ? "Results" : "More services (free and paid)"}</SectionLabel>}
           <div className="flex flex-col gap-2">
             {rest.map((p, i) => (
               <ProviderRow

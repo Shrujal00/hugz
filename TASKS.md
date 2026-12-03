@@ -137,9 +137,9 @@ Design notes: `docs/HUGZ_ROUTER.md` (OmniRoute deep dive)
 - [ ] Host fallback: Vercel, then Render, then any Node host
 - [ ] Optional: run the router on the user's own computer
 - [x] "Hugz Router" provider in Settings → Models (paste link + token)
-- [ ] Pin favourite models (decided: yes, "auto" stays available)
+- [x] Pin favourite models (decided: yes, "auto" stays available) — star them in Settings → Models; Auto tries them first
 - [x] Check small aggregators online: include NaraRouter and BazaarLink (free-only); skip LLM7, BluesMinds, api.airforce
-- [ ] Free or paid is the user's choice, switchable anytime and anywhere (per Hugz, per chat, everything); never forced
+- [x] Free or paid is the user's choice, switchable anytime and anywhere (per Hugz, per chat, everything); never forced — Free only (default) / Free first / Any, in Settings and per Hugz in the header
 - Note: lightweight first; no borrowed logins from other apps and no "stealth" mode
 
 ## Running jobs (Hugz that work on a schedule)
@@ -154,8 +154,8 @@ Design notes: `docs/HUGZ_ROUTER.md` (OmniRoute deep dive)
 ## Data and memory
 
 - [ ] Watch Supabase limits (free: 500 MB, 50K users; Pro $25: 8 GB, 100K users)
-- [ ] Better long-term memory (facts that change over time), maybe HydraDB
-- [ ] To decide: is a memory upgrade needed for the hackathon?
+- [x] Better long-term memory (facts that change over time), maybe HydraDB — `remember` replaces an old fact when it changes; no extra service needed
+- [x] To decide: is a memory upgrade needed for the hackathon? — No. Facts that replace old facts is enough
 
 ## Website
 
@@ -181,7 +181,7 @@ Design notes: `docs/HUGZ_ROUTER.md` (OmniRoute deep dive)
 ## Hackathon submission
 
 - [ ] Demo video with made-up data only (no real names, emails or messages)
-- [ ] A test account for the demo (your real email shows in the account menu)
+- [x] A test account for the demo (your real email shows in the account menu) — Maya, maya@hugz.dev, `node scripts/demo-account.mjs`, password in `.env.local`
 - [x] Public GitHub repo (https://github.com/Shrujal00/hugz)
 - [x] README with screenshots, setup steps and what works
 - [x] Evals: scripted tasks with a success rate (`npm run eval`, `npm run eval:live`)
@@ -205,4 +205,4 @@ Design notes: `docs/HUGZ_ROUTER.md` (OmniRoute deep dive)
   - Web: one message file per language; dates and numbers through the locale
   - Generate the first drafts with a model, then have native speakers check the big ones
 - [ ] Website in your language: a version per language, picked automatically from the browser, with a switcher
-- [ ] Hugz always replies in the language you write in (works today through the model; add it to every prompt so it never slips)
+- [x] Hugz always replies in the language you write in (works today through the model; add it to every prompt so it never slips)

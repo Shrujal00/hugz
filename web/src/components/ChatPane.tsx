@@ -403,10 +403,11 @@ function ChatHeader({
   const setModel = async (model: string) => {
     if (!agent) return;
     setSaving(true);
+    const mode = model.startsWith("mode:") ? model.slice(5) : null;
     await api(`/api/agents/${agent.id}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ model: model || null }),
+      body: JSON.stringify(mode ? { model: null, modelMode: mode === "default" ? null : mode } : { model: model || null }),
     });
     await onAgentsChanged();
     setSaving(false);
@@ -472,12 +473,17 @@ function ChatHeader({
         <label className="flex items-center gap-2 text-[13px] text-muted">
           <span className="hidden sm:inline">Model</span>
           <select
-            value={agent.model ?? ""}
+            value={agent.model ?? (agent.modelMode ? `mode:${agent.modelMode}` : "mode:default")}
             disabled={saving}
             onChange={(e) => setModel(e.target.value)}
             className="h-9 rounded-full border border-line bg-surface-2 px-3 text-[13px] text-fg outline-none"
           >
-            <option value="">Auto (Light / Balanced / Smart)</option>
+            <optgroup label="Hugz Auto picks for each message">
+              <option value="mode:default">Auto (your setting)</option>
+              <option value="mode:free">Auto · free only</option>
+              <option value="mode:free-first">Auto · free first</option>
+              <option value="mode:any">Auto · any model</option>
+            </optgroup>
             {models.providers
               .filter((p) => p.ready)
               .map((p) => (
@@ -486,7 +492,7 @@ function ChatHeader({
                     .filter((m) => m.provider === p.id)
                     .map((m) => (
                       <option key={m.id} value={m.id}>
-                        {m.label}
+                        {m.free ? `${m.label} · free` : m.label}
                       </option>
                     ))}
                 </optgroup>
