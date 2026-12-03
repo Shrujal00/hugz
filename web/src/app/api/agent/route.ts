@@ -26,6 +26,7 @@ const bodySchema = z.object({
   chatId: z.string().min(1).max(64),
   text: z.string().trim().min(1).max(20000),
   tier: z.enum(TIERS).optional(),
+  retry: z.boolean().optional(),
 });
 const newId = createIdGenerator({ prefix: "msg", size: 16 });
 
@@ -34,7 +35,7 @@ export async function POST(req: Request) {
   if (error) return error;
   const parsed = bodySchema.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return Response.json({ error: "Send a chat and a message." }, { status: 400 });
-  const { chatId, text, tier } = parsed.data;
+  const { chatId, text, tier, retry } = parsed.data;
 
   const context = await chatContext(user.id, chatId);
   if (!context) return Response.json({ error: "This Hugz doesn't exist anymore." }, { status: 404 });
@@ -48,7 +49,13 @@ export async function POST(req: Request) {
   }
 
   const saved = await db.query.chats.findFirst({ where: and(eq(chats.userId, user.id), eq(chats.id, chatId)) });
-  const messages: UIMessage[] = [...(saved?.messages ?? []), { id: newId(), role: "user", parts: [{ type: "text", text }] }];
+  const history = [...(saved?.messages ?? [])];
+  if (retry) {
+    while (history.length && history[history.length - 1].role === "assistant") history.pop();
+    const last = history[history.length - 1];
+    if (last?.role === "user" && last.parts.map((p) => (p.type === "text" ? p.text : "")).join("") === text) history.pop();
+  }
+  const messages: UIMessage[] = [...history, { id: newId(), role: "user", parts: [{ type: "text", text }] }];
 
   const { model, info } = resolved;
   const apps = await appTools(user.id, new URL(req.url).origin);

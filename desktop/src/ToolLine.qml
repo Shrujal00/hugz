@@ -9,14 +9,25 @@ Column {
     signal decide(bool approved)
 
     readonly property var input: tool && tool.input ? tool.input : ({})
-    readonly property bool needsYou: tool && (tool.name === "callUser" || tool.name === "sendEmail") && tool.state === "running"
+    readonly property bool needsYou: tool && (tool.name === "callUser" || tool.name === "sendEmail" || tool.name === "browserSubmit" || tool.name.indexOf("__") > 0) && tool.state === "running"
+    readonly property string appName: tool && tool.name.indexOf("__") > 0 ? tool.name.split("__")[0] : ""
+    readonly property string appAction: tool && tool.name.indexOf("__") > 0 ? tool.name.split("__").slice(1).join(" ").replace(/[_-]+/g, " ") : ""
+    readonly property string host: { const u = (tool && tool.output && tool.output.url) || input.url || ""; const m = String(u).match(/^https?:\/\/([^/]+)/); return m ? m[1] : "" }
     readonly property string label: !tool ? "" :
         tool.name === "callUser" ? qsTr("Calling you: %1").arg(input.title || qsTr("needs you")) :
         tool.name === "sendEmail" ? qsTr("Email to %1: %2").arg(input.to || "").arg(input.subject || "") :
         tool.name === "remember" ? qsTr("Remembered: %1").arg(input.fact || "") :
         tool.name === "readWebpage" ? qsTr("Reading %1").arg(input.url || qsTr("a page")) :
         tool.name === "createAgent" ? qsTr("Created %1").arg(input.name || qsTr("a Hugz")) :
-        tool.name === "setJob" ? qsTr("Saved its job") : tool.name
+        tool.name === "setJob" ? qsTr("Saved its job") :
+        tool.name === "browserOpen" ? qsTr("Opened %1").arg(root.host || qsTr("a page")) :
+        tool.name === "browserRead" ? qsTr("Looked at %1").arg(root.host || qsTr("the page")) :
+        tool.name === "browserClick" ? qsTr("Clicked “%1”").arg(input.target || "") :
+        tool.name === "browserType" ? qsTr("Typed into “%1”").arg(input.field || "") :
+        tool.name === "browserPress" ? qsTr("Pressed %1").arg(input.key || "") :
+        tool.name === "browserSubmit" ? qsTr("Press “%1”? %2").arg(input.button || "").arg(input.what || "") :
+        tool.name === "browserClose" ? qsTr("Closed the browser") :
+        root.appName ? qsTr("%1: %2").arg(root.appName.charAt(0).toUpperCase() + root.appName.slice(1)).arg(root.appAction) : tool.name
 
     width: parent ? parent.width : 400
     spacing: 0
@@ -39,7 +50,7 @@ Column {
             }
             Text {
                 width: parent.width; wrapMode: Text.WordWrap; maximumLineCount: 5; elide: Text.ElideRight
-                text: root.tool && root.tool.name === "callUser" ? (root.input.detail || "") : (root.input.body || "")
+                text: root.tool && root.tool.name === "callUser" ? (root.input.detail || "") : root.appName ? JSON.stringify(root.input, null, 2) : (root.input.body || "")
                 visible: text.length > 0
                 color: P.muted; font.family: P.body; font.pixelSize: 13
             }
@@ -56,7 +67,7 @@ Column {
 
     readonly property string iconName: !tool ? "check" :
         tool.name === "callUser" ? "phone" : tool.name === "sendEmail" ? "mail" : tool.name === "remember" ? "memory" :
-        tool.name === "readWebpage" ? "globe" : tool.name === "createAgent" ? "plus" : tool.name === "setJob" ? "job" : "check"
+        tool.name === "readWebpage" || tool.name.indexOf("browser") === 0 ? "globe" : tool.name === "createAgent" ? "plus" : tool.name === "setJob" ? "job" : "check"
 
     Row {
         visible: !root.needsYou

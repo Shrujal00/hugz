@@ -32,7 +32,7 @@ Rectangle {
                 tools.push({ id: p.toolCallId, name: p.type.slice(5), input: p.input, output: p.output, state: state === "running" ? "done" : state })
             }
         }
-        return { mid: m.id, role: m.role, text: text, tools: JSON.stringify(tools) }
+        return { mid: m.id, role: m.role, text: text, tools: JSON.stringify(tools), chip: JSON.stringify(m.metadata && m.metadata.modelLabel ? m.metadata : null), run: m.metadata && m.metadata.run ? m.metadata.run : "" }
     }
     function denied(output) {
         return output && typeof output === "object" && (output.status === "declined" || output.handled === false)
@@ -43,6 +43,7 @@ Rectangle {
         api.call("GET", "/api/chats/" + chatId, null, (status, data) => {
             if (status !== 200) return
             for (const m of data.messages || []) if (m.role === "user" || m.role === "assistant") messages.append(toRow(m))
+            for (let i = messages.count - 1; i >= 0; i--) if (messages.get(i).role === "user" && !messages.get(i).run) { lastText = messages.get(i).text; break }
             list.positionViewAtEnd()
         })
     }
@@ -55,17 +56,42 @@ Rectangle {
         messages.setProperty(index, "tools", JSON.stringify(tools))
     }
 
-    function send(text) {
+    property string lastText: ""
+    property bool running: false
+
+    function runNow() {
+        if (!agent || running) return
+        running = true
+        error = ""
+        api.call("POST", "/api/agents/" + agent.id + "/run", null, (status, data) => {
+            running = false
+            if (status !== 200) view.error = (data && data.error) || qsTr("Couldn't start the run.")
+            load()
+        })
+    }
+
+    function smarter() {
+        if (busy || !lastText) return
+        for (let i = messages.count - 1; i >= 0 && messages.get(i).role === "assistant"; i--) messages.remove(i)
+        if (messages.count && messages.get(messages.count - 1).role === "user") messages.remove(messages.count - 1)
+        send(lastText, "smart")
+    }
+
+    function send(text, tier) {
         if (busy || !text.trim()) return
         composer.text = ""
         error = ""
-        messages.append({ mid: "u" + Date.now(), role: "user", text: text, tools: "[]" })
-        messages.append({ mid: "a" + Date.now(), role: "assistant", text: "", tools: "[]" })
+        lastText = text
+        messages.append({ mid: "u" + Date.now(), role: "user", text: text, tools: "[]", chip: "null", run: "" })
+        messages.append({ mid: "a" + Date.now(), role: "assistant", text: "", tools: "[]", chip: "null", run: "" })
         const index = messages.count - 1
         let lastWasTool = false
         busy = true
         list.positionViewAtEnd()
-        streamId = api.stream("/api/agent", { chatId: chatId, text: text }, ev => {
+        const body = { chatId: chatId, text: text }
+        if (tier) { body.tier = tier; body.retry = true }
+        streamId = api.stream("/api/agent", body, ev => {
+            if (ev.messageMetadata && ev.messageMetadata.modelLabel) messages.setProperty(index, "chip", JSON.stringify(ev.messageMetadata))
             if (ev.type === "text-start") {
                 if (lastWasTool && messages.get(index).text) messages.setProperty(index, "text", messages.get(index).text + "\n\n")
                 lastWasTool = false
@@ -137,11 +163,19 @@ Rectangle {
             anchors.verticalCenter: parent.verticalCenter
             spacing: 6
             visible: view.agent !== null
+            PillButton {
+                visible: !!(view.agent && view.agent.job)
+                tone: "soft"
+                implicitHeight: 36; leftPadding: 16; rightPadding: 16; font.pixelSize: 13
+                text: view.running ? qsTr("Working…") : qsTr("▶  Run now")
+                enabled: !view.running
+                onClicked: view.runNow()
+            }
             ComboBox {
                 id: modelPicker
                 width: 220
                 implicitHeight: 36
-                model: [{ id: "", label: qsTr("Default model") }].concat(view.models ? view.models.models : [])
+                model: [{ id: "", label: qsTr("Auto (Light / Balanced / Smart)") }].concat(view.models ? view.models.models : [])
                 textRole: "label"
                 valueRole: "id"
                 currentIndex: Math.max(0, model.findIndex(m => m.id === (view.agent && view.agent.model ? view.agent.model : "")))
@@ -190,7 +224,10 @@ Rectangle {
             required property string role
             required property string text
             required property string tools
+            required property string chip
+            required property string run
             width: list.width
+            readonly property var chipData: JSON.parse(chip || "null")
             height: bubble.height
             readonly property var toolList: JSON.parse(tools)
             readonly property real maxWidth: Math.min(760, list.width - 64)
@@ -198,11 +235,19 @@ Rectangle {
             Item {
                 id: bubble
                 x: row.role === "user" ? (list.width - width) / 2 + (row.maxWidth - width) / 2 : (list.width - row.maxWidth) / 2
-                width: row.role === "user" ? Math.min(row.maxWidth * 0.8, userText.implicitWidth + 32) : row.maxWidth
-                height: row.role === "user" ? userText.implicitHeight + 22 : assistantCol.implicitHeight
+                width: row.role === "user" ? (row.run !== "" ? row.maxWidth : Math.min(row.maxWidth * 0.8, userText.implicitWidth + 32)) : row.maxWidth
+                height: row.role === "user" ? (row.run !== "" ? 24 : userText.implicitHeight + 22) : assistantCol.implicitHeight
 
+                Row {
+                    visible: row.role === "user" && row.run !== ""
+                    anchors.centerIn: parent
+                    spacing: 10
+                    Rectangle { width: 60; height: 1; color: P.line; anchors.verticalCenter: parent.verticalCenter }
+                    Text { text: row.run === "schedule" ? qsTr("⏰ Scheduled run") : qsTr("▶ Run now"); color: P.faint; font.family: P.body; font.pixelSize: 12 }
+                    Rectangle { width: 60; height: 1; color: P.line; anchors.verticalCenter: parent.verticalCenter }
+                }
                 Rectangle {
-                    visible: row.role === "user"
+                    visible: row.role === "user" && row.run === ""
                     anchors.fill: parent
                     radius: 22
                     color: "#f2f2f3"
@@ -256,6 +301,42 @@ Rectangle {
                             tool: modelData
                             answered: !!view.answered[modelData.id]
                             onDecide: approved => view.answer(modelData, approved)
+                        }
+                    }
+                    Row {
+                        spacing: 8
+                        height: 28
+                        visible: row.chipData !== null || smarterBtn.visible
+                        Rectangle {
+                            visible: row.chipData !== null
+                            height: 24
+                            width: chipText.implicitWidth + 30
+                            radius: 12
+                            color: "transparent"
+                            border.color: P.line
+                            anchors.verticalCenter: parent.verticalCenter
+                            Rectangle {
+                                x: 10; width: 6; height: 6; radius: 3
+                                anchors.verticalCenter: parent.verticalCenter
+                                color: !row.chipData ? P.mint : row.chipData.tier === "smart" ? P.grape : row.chipData.tier === "light" ? P.sky : P.mint
+                            }
+                            Text {
+                                id: chipText
+                                x: 22
+                                anchors.verticalCenter: parent.verticalCenter
+                                text: !row.chipData ? "" : (row.chipData.auto ? qsTr("Auto · ") : "") + (row.chipData.tier ? row.chipData.tier.charAt(0).toUpperCase() + row.chipData.tier.slice(1) + " · " : "") + row.chipData.modelLabel + (row.chipData.fellBack ? "  ↻" + row.chipData.fellBack : "")
+                                color: P.muted; font.family: P.body; font.pixelSize: 11.5
+                            }
+                        }
+                        Text {
+                            id: smarterBtn
+                            visible: row.index === messages.count - 1 && !view.busy && view.lastText !== "" && (!row.chipData || row.chipData.tier !== "smart")
+                            text: qsTr("✦ Try a smarter model")
+                            color: smarterHover.hovered ? P.fg : P.muted
+                            font.family: P.body; font.pixelSize: 11.5; font.weight: Font.DemiBold
+                            anchors.verticalCenter: parent.verticalCenter
+                            HoverHandler { id: smarterHover; cursorShape: Qt.PointingHandCursor }
+                            TapHandler { onTapped: view.smarter() }
                         }
                     }
                 }

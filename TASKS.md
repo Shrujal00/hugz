@@ -10,15 +10,17 @@ Deadline: **6 Dec 2026, 11:59 pm IST** (public repo + README + demo video).
 
 | ✅ Done today | 🔨 In progress | ⏭️ Up next |
 |---|---|---|
-| Hugz Auto: Light / Balanced / Smart, fallback to the next model, model chip, "Try a smarter model" | "How Hugz compares" (Hermes, n8n, Grok Bot): README + website | Remove old Tauri app, README, make the repo public |
-| Hugz Router in Settings → Models (link + token) | | Live evals with a real model (needs a model key) |
+| Hugz Auto: Light / Balanced / Smart, fallback to the next model, model chip, "Try a smarter model" (web + desktop) | Wrapping up: make the repo public | Live evals with a real model (needs a model key) |
+| Hugz Router in Settings → Models (link + token) | | Demo video + test account |
 | Several keys per provider, used in turn | | |
-| Scheduler: plain-words schedules in your time zone, run history, `/api/cron`, Run now, next run in the header | | |
+| Scheduler: plain-words schedules in your time zone, run history, `/api/cron`, Run now (web + desktop), next run in the header | | |
 | Cloudflare cron Worker (`cron/`) + `npm run worker` for local | | |
 | Browser for Hugz: open, click, type, keys, screenshot preview, take over; spots logins / CAPTCHAs / payments and calls you; buttons that submit/buy/send ask first | | |
 | Apps through official MCP servers: one-click sign-in (Linear, Notion, Vercel, Cloudflare, Higgsfield), tokens (GitHub, Slack, ElevenLabs, fal, Replicate), your n8n, any MCP link; writes ask first | | |
 | Evals: 98 offline cases at 100% (`npm run eval`), 10 live agent tasks × 3 runs (`npm run eval:live`) | | |
 | Keploy API tests: 20 recorded, 20/20 pass (`npm run test:api`) | | |
+| Removed the old Tauri app | | |
+| "How Hugz compares" in the README and on the website | | |
 
 ---
 
