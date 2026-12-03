@@ -647,6 +647,7 @@ th .who img, th .who .face { margin-top: 1px; }
 .powered-row a { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); font-size: 14.5px; font-weight: 400; text-decoration: none; opacity: .82; transition: opacity .2s, color .2s; }
 .powered-row a:hover { opacity: 1; color: var(--fg); }
 .powered-row img { width: 22px; height: 22px; border-radius: 6px; object-fit: contain; }
+.cmp-note a { color: var(--muted); text-decoration: underline; text-underline-offset: 2px; }
 </style>
 
 <div class="progress" id="progress"></div>
@@ -711,14 +712,14 @@ th .who img, th .who .face { margin-top: 1px; }
   </section>
   <section id="compare">
     <div class="wrap">
-      <div class="head"><p class="label"><span class="cmp-dot"></span>Why Hugz</p><h2>Everyone sells AI helpers now.<br><span class="cmp-grad">Ours are free.</span></h2><p class="sub">OpenAI, Meta and xAI all charge a monthly fee for agents that work while you sleep. Hugz does the same job on free plans, and you never rent a server.</p></div>
+      <div class="head"><p class="label"><span class="cmp-dot"></span>Why Hugz</p><h2>Everyone sells AI helpers now.<br><span class="cmp-grad">Ours are free.</span></h2><p class="sub">The big AI companies want $20 to $200 a month for an agent that works while you sleep. Hugz does the job on free AI plans, and you never rent a server.</p></div>
 
       <div class="price-row">
         <div class="price us reveal-up"><span class="who"><span class="face" data-face></span>Hugz</span><b>$0</b><small>a month</small></div>
-        <div class="price reveal-up"><span class="who"><img src="/logos/compare/openai.svg" alt="">Dots</span><b>$20+</b><small>a month, on ChatGPT Plus or Pro</small></div>
+        <div class="price reveal-up"><span class="who"><img src="/logos/compare/openai.svg" alt="">Dots</span><b>$20+</b><small>a month on ChatGPT Plus, with limits. Pro for more</small></div>
         <div class="price reveal-up"><span class="who"><img src="/logos/compare/meta.svg" alt="">Muse</span><b>$20+</b><small>a month once you pass the free weekly limit</small></div>
-        <div class="price reveal-up"><span class="who"><img src="/logos/compare/grok.svg" alt="">Grok Bot</span><b>$30+</b><small>a month, Premium and up</small></div>
-        <div class="price reveal-up"><span class="who"><img src="/logos/compare/nous.svg" alt="">Hermes</span><b>$5+</b><small>a month for the server you run it on</small></div>
+        <div class="price reveal-up"><span class="who"><img src="/logos/compare/grok.svg" alt="">Grok Bot</span><b>$30+</b><small>a month on X Premium. Super $100, Ultra $200</small></div>
+        <div class="price reveal-up"><span class="who"><img src="/logos/compare/nous.svg" alt="">Hermes</span><b>$20+</b><small>a month on Nous Portal, or run your own server</small></div>
       </div>
 
       <div class="cmp reveal-up" role="region" aria-label="Hugz compared with Dots, Muse, Grok Bot and Hermes Agent" tabindex="0">
@@ -734,15 +735,15 @@ th .who img, th .who .face { margin-top: 1px; }
             </tr>
           </thead>
           <tbody>
-            <tr><td>What you pay each month</td><td class="us"><b class="y">$0</b></td><td>$20 to $100</td><td>Free up to a weekly limit, then $20 or $100</td><td>From $30</td><td>About $5 for a server, plus your AI bill</td></tr>
-            <tr><td>Keeps working with your laptop shut</td><td class="us"><b class="y">✓</b>We host it</td><td><b class="y">✓</b></td><td><b class="y">✓</b></td><td><b class="y">✓</b></td><td>Only if you keep a server running</td></tr>
-            <tr><td>Server you have to rent</td><td class="us"><b class="y">None</b></td><td>None</td><td>None</td><td>None</td><td><b class="n">Yes</b></td></tr>
+            <tr><td>What you pay each month</td><td class="us"><b class="y">$0</b></td><td>$20 on Plus (limits apply), more on Pro</td><td>Free up to a weekly limit, then $20 or $100</td><td>$30, $100 or $200</td><td>$20 to $200 on Nous Portal, or a server and AI keys of your own</td></tr>
+            <tr><td>Keeps working with your laptop shut</td><td class="us"><b class="y">✓</b>We host it</td><td><b class="y">✓</b></td><td><b class="y">✓</b></td><td><b class="y">✓</b></td><td>On a paid Portal plan, or your own server</td></tr>
+            <tr><td>Server you have to rent</td><td class="us"><b class="y">None</b></td><td>None</td><td>None</td><td>None</td><td>Only if you host it yourself</td></tr>
             <tr><td>Which AI does the thinking</td><td class="us">127 providers, 700+ models, 211 of them free</td><td>OpenAI's</td><td>Meta's</td><td>xAI's Grok</td><td>Any, with your own keys</td></tr>
             <tr><td>Open source</td><td class="us"><b class="y">✓</b></td><td><b class="n">No</b></td><td><b class="n">No</b></td><td><b class="n">No</b></td><td><b class="y">✓</b></td></tr>
           </tbody>
         </table>
       </div>
-      <p class="cmp-note">Prices are each company's published US plans as of December 2026 and may change.</p>
+      <p class="cmp-note">US prices from each company's plan pages, checked 3 December 2026: <a href="https://chatgpt.com/pricing" target="_blank" rel="noopener">ChatGPT</a>, <a href="https://docs.grok.com/x-subscription/pricing" target="_blank" rel="noopener">X Subscription</a>, <a href="https://portal.nousresearch.com" target="_blank" rel="noopener">Nous Portal</a>, Meta Muse plans. Prices change, so check before you buy.</p>
 
       <div class="partner reveal-up">
         <img class="partner-logo" src="/logos/apps/n8n.svg" alt="n8n">

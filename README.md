@@ -115,14 +115,16 @@ OpenAI, Meta and xAI all sell helpers that keep working while you're away. Hugz 
 
 | | **Hugz** | Dots (OpenAI) | Muse (Meta) | Grok Bot (xAI) | Hermes Agent (Nous Research) |
 |---|---|---|---|---|---|
-| What you pay each month | **$0** | $20 to $100, with ChatGPT Plus or Pro | Free up to a weekly limit, then $20 or $100 | From $30 | About $5 for a server, plus your AI bill |
-| Keeps working with your laptop shut | ✅ A free Cloudflare timer wakes it | ✅ | ✅ | ✅ | Only if you keep a server running |
-| Server you have to rent | None | None | None | None | Yes |
+| What you pay each month | **$0** | $20 on ChatGPT Plus (limits apply), more on Pro | Free up to a weekly limit, then $20 or $100 | $30 (X Premium), $100 (Super) or $200 (Ultra) | $20 to $200 on Nous Portal, or your own server and AI keys |
+| Keeps working with your laptop shut | ✅ A free Cloudflare timer wakes it | ✅ | ✅ | ✅ | On a paid Portal plan, or your own server |
+| Server you have to rent | None | None | None | None | Only if you host it yourself |
 | Which AI does the thinking | 127 providers and 700+ models, 211 of them free. Hugz picks Light, Balanced or Smart and switches if one fails | OpenAI's | Meta's | Grok | Any, with your own keys |
 | Set up | Describe the job in a chat | Chat | Chat | Chat | Terminal and config files |
 | Several helpers working together | ✅ Groups with `@mentions` and hand-offs | One per job | One assistant | One per job | One agent |
 | Logins, CAPTCHAs, payments | Calls you, never tries to get around them | Asks you | Asks you | Asks you | Up to you |
 | Open source | ✅ This repo | ❌ | ❌ | ❌ | ✅ MIT |
+
+US prices from [ChatGPT pricing](https://chatgpt.com/pricing), [X Subscription pricing](https://docs.grok.com/x-subscription/pricing) (Grok Bot needs Premium or higher) and [Nous Portal](https://portal.nousresearch.com), checked 3 December 2026. OpenAI moved Dots from Pro to Plus on 2 December 2026.
 
 <sub>Prices are each company's published US plans as of December 2026 and may change. Tell us if something is out of date.</sub>
 
