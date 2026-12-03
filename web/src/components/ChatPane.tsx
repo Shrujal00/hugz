@@ -13,6 +13,7 @@ import { api, platform } from "@/lib/platform";
 import { ACCEPT, DocCard, DocChip, DocViewerProvider, attachmentLine, splitAttachments, uploadFile, type DocRef } from "./Files";
 import { IncomingCall } from "./IncomingCall";
 import { Mascot } from "./Mascot";
+import { mediaIn, type Media } from "@/lib/media";
 import { ModelPicker } from "./ModelPicker";
 import type { AgentRow, Chip, ModelMode, ModelsInfo } from "./types";
 
@@ -901,8 +902,78 @@ function AppToolView({ name, part, onApprove }: { name: string; part: ToolPart; 
   }
   if (part.state === "output-denied") return <Status tone="bad">You declined {appName}: {action}</Status>;
   if (part.state === "output-error") return <Status tone="bad">{appName} couldn&apos;t {action}</Status>;
-  if (part.state === "output-available") return <Status tone="good">{appName}: {action}</Status>;
+  if (part.state === "output-available") {
+    const media = mediaIn(part.output);
+    if (!media.length) return <Status tone="good">{appName}: {action}</Status>;
+    return (
+      <div className="flex max-w-xl flex-col gap-2">
+        <Status tone="good">
+          {appName}: {action}
+        </Status>
+        <MediaGallery items={media} />
+      </div>
+    );
+  }
   return <Status tone="busy">{appName}: {action}…</Status>;
+}
+
+function MediaGallery({ items }: { items: Media[] }) {
+  const [zoom, setZoom] = useState<string | null>(null);
+  const images = items.filter((m) => m.kind === "image");
+  const rest = items.filter((m) => m.kind !== "image");
+  return (
+    <div className="flex flex-col gap-2">
+      {images.length > 0 && (
+        <div className={`grid gap-2 ${images.length === 1 ? "grid-cols-1" : "grid-cols-2"}`}>
+          {images.map((m) => (
+            <figure key={m.src} className="group relative overflow-hidden rounded-2xl border border-line bg-surface">
+              <button type="button" onClick={() => setZoom(m.src)} className="block w-full" aria-label="View full size">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={m.src} alt="" loading="lazy" className="max-h-[420px] w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]" />
+              </button>
+              <MediaDownload item={m} className="absolute bottom-2 right-2 opacity-0 transition-opacity group-hover:opacity-100" />
+            </figure>
+          ))}
+        </div>
+      )}
+      {rest.map((m) => (
+        <figure key={m.src} className="overflow-hidden rounded-2xl border border-line bg-surface p-2">
+          {m.kind === "video" ? (
+            <video src={m.src} controls playsInline preload="metadata" className="max-h-[420px] w-full rounded-xl bg-black" />
+          ) : (
+            <audio src={m.src} controls preload="metadata" className="w-full" />
+          )}
+          <figcaption className="mt-1.5 flex items-center justify-between gap-2 px-1.5 text-[12px] text-muted">
+            <span className="truncate">{m.name}</span>
+            <MediaDownload item={m} />
+          </figcaption>
+        </figure>
+      ))}
+      {zoom && (
+        <button type="button" onClick={() => setZoom(null)} className="fixed inset-0 z-50 grid cursor-zoom-out place-items-center bg-black/85 p-6 [animation:hugz-fade_150ms_ease_both]" aria-label="Close">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={zoom} alt="" className="max-h-full max-w-full rounded-2xl" />
+        </button>
+      )}
+    </div>
+  );
+}
+
+function MediaDownload({ item, className = "" }: { item: Media; className?: string }) {
+  return (
+    <a
+      href={item.src}
+      download={item.name}
+      target="_blank"
+      rel="noopener noreferrer"
+      className={`inline-flex shrink-0 items-center gap-1.5 rounded-full bg-black/70 px-3 py-1.5 text-[12px] font-semibold text-fg backdrop-blur hover:bg-black/90 ${className}`}
+    >
+      <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
+        <path d="M8 2.5v8M4.5 7.5 8 11l3.5-3.5M3 13.5h10" />
+      </svg>
+      Download
+    </a>
+  );
 }
 
 const BLOCKER_LABEL: Record<string, string> = { captcha: "Needs you: CAPTCHA", login: "Needs you: sign in", payment: "Needs you: payment" };

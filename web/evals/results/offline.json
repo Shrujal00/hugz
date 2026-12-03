@@ -1,7 +1,7 @@
 {
-  "at": "2026-12-03T08:37:08.555Z",
-  "pass": 138,
-  "total": 138,
+  "at": "2026-12-03T08:55:15.858Z",
+  "pass": 141,
+  "total": 141,
   "rate": 1,
   "suites": [
     {
@@ -62,6 +62,12 @@
       "suite": "Free models first",
       "pass": 11,
       "total": 11,
+      "rate": 1
+    },
+    {
+      "suite": "Generated media shows in the chat",
+      "pass": 3,
+      "total": 3,
       "rate": 1
     }
   ],
@@ -337,14 +343,14 @@
       "name": "uses the first model when it answers",
       "ok": true,
       "detail": "",
-      "ms": 11
+      "ms": 12
     },
     {
       "suite": "Fallback and keys",
       "name": "moves on after HTTP 429",
       "ok": true,
       "detail": "",
-      "ms": 2
+      "ms": 1
     },
     {
       "suite": "Fallback and keys",
@@ -379,7 +385,7 @@
       "name": "moves on after HTTP 500",
       "ok": true,
       "detail": "",
-      "ms": 1
+      "ms": 0
     },
     {
       "suite": "Fallback and keys",
@@ -400,14 +406,14 @@
       "name": "a second key of the same model takes over",
       "ok": true,
       "detail": "",
-      "ms": 2
+      "ms": 1
     },
     {
       "suite": "Fallback and keys",
       "name": "stays on the model that worked for later steps",
       "ok": true,
       "detail": "",
-      "ms": 11
+      "ms": 6
     },
     {
       "suite": "Fallback and keys",
@@ -435,7 +441,7 @@
       "name": "\"Every weekday at 6:30 pm\"",
       "ok": true,
       "detail": "",
-      "ms": 1
+      "ms": 0
     },
     {
       "suite": "Schedules in plain words",
@@ -526,14 +532,14 @@
       "name": "\"Every 1 minute\"",
       "ok": true,
       "detail": "",
-      "ms": 0
+      "ms": 1
     },
     {
       "suite": "Schedules in plain words",
       "name": "Monday 9:00 in India is due at 03:30 UTC",
       "ok": true,
       "detail": "",
-      "ms": 9
+      "ms": 8
     },
     {
       "suite": "Schedules in plain words",
@@ -701,49 +707,49 @@
       "name": "/plain → nothing",
       "ok": true,
       "detail": "",
-      "ms": 781
+      "ms": 826
     },
     {
       "suite": "Browser: spots when a person is needed",
       "name": "/login → login",
       "ok": true,
       "detail": "",
-      "ms": 640
+      "ms": 641
     },
     {
       "suite": "Browser: spots when a person is needed",
       "name": "/captcha → captcha",
       "ok": true,
       "detail": "",
-      "ms": 632
+      "ms": 625
     },
     {
       "suite": "Browser: spots when a person is needed",
       "name": "/turnstile → captcha",
       "ok": true,
       "detail": "",
-      "ms": 633
+      "ms": 625
     },
     {
       "suite": "Browser: spots when a person is needed",
       "name": "/pay → payment",
       "ok": true,
       "detail": "",
-      "ms": 633
+      "ms": 631
     },
     {
       "suite": "Browser: spots when a person is needed",
       "name": "won't type a password",
       "ok": true,
       "detail": "",
-      "ms": 651
+      "ms": 652
     },
     {
       "suite": "Browser: spots when a person is needed",
       "name": "won't type card details",
       "ok": true,
       "detail": "",
-      "ms": 668
+      "ms": 649
     },
     {
       "suite": "Browser: spots when a person is needed",
@@ -757,7 +763,7 @@
       "name": "scrape sends url_to_scrape + markdown with Bearer key",
       "ok": true,
       "detail": "",
-      "ms": 15
+      "ms": 12
     },
     {
       "suite": "Olostep: client follows the documented API",
@@ -792,21 +798,21 @@
       "name": "answer treats NOT_FOUND as a real outcome",
       "ok": true,
       "detail": "",
-      "ms": 1
+      "ms": 0
     },
     {
       "suite": "Olostep: client follows the documented API",
       "name": "map returns urls and notices the cursor",
       "ok": true,
       "detail": "",
-      "ms": 0
+      "ms": 1
     },
     {
       "suite": "Olostep: client follows the documented API",
       "name": "batch: create → poll → items (2 pages of cursor) → retrieve, in order",
       "ok": true,
       "detail": "",
-      "ms": 2507
+      "ms": 2508
     },
     {
       "suite": "Olostep: client follows the documented API",
@@ -827,14 +833,14 @@
       "name": "a refused key gives a plain message",
       "ok": true,
       "detail": "",
-      "ms": 1
+      "ms": 0
     },
     {
       "suite": "Web tools: Hugz works without any sponsor",
       "name": "web tools exist even with no Olostep key",
       "ok": true,
       "detail": "",
-      "ms": 0
+      "ms": 1
     },
     {
       "suite": "Web tools: Hugz works without any sponsor",
@@ -855,14 +861,14 @@
       "name": "own crawler keeps to include patterns",
       "ok": true,
       "detail": "",
-      "ms": 2
+      "ms": 1
     },
     {
       "suite": "Web tools: Hugz works without any sponsor",
       "name": "site map reads robots.txt → sitemap.xml and ranks by topic",
       "ok": true,
       "detail": "",
-      "ms": 1
+      "ms": 2
     },
     {
       "suite": "Web tools: Hugz works without any sponsor",
@@ -960,7 +966,7 @@
       "name": "Free only never picks a paid model",
       "ok": true,
       "detail": "",
-      "ms": 1
+      "ms": 0
     },
     {
       "suite": "Free models first",
@@ -981,7 +987,7 @@
       "name": "Favourites come first",
       "ok": true,
       "detail": "",
-      "ms": 0
+      "ms": 1
     },
     {
       "suite": "Free models first",
@@ -1028,6 +1034,27 @@
     {
       "suite": "Free models first",
       "name": "pasted key sk-ant… is anthropic",
+      "ok": true,
+      "detail": "",
+      "ms": 0
+    },
+    {
+      "suite": "Generated media shows in the chat",
+      "name": "finds image, audio and video links in app results",
+      "ok": true,
+      "detail": "",
+      "ms": 0
+    },
+    {
+      "suite": "Generated media shows in the chat",
+      "name": "turns base64 image content into a picture",
+      "ok": true,
+      "detail": "",
+      "ms": 0
+    },
+    {
+      "suite": "Generated media shows in the chat",
+      "name": "ignores plain web pages",
       "ok": true,
       "detail": "",
       "ms": 0

@@ -1,6 +1,6 @@
 # Hugz offline evals
 
-Run 2026-12-03T08:37:08.554Z · **138/138 passed (100.0%)**
+Run 2026-12-03T08:55:15.858Z · **141/141 passed (100.0%)**
 
 | Suite | Passed | Success rate |
 |---|---|---|
@@ -14,6 +14,7 @@ Run 2026-12-03T08:37:08.554Z · **138/138 passed (100.0%)**
 | Olostep: client follows the documented API | 11/11 | 100.0% |
 | Web tools: Hugz works without any sponsor | 18/18 | 100.0% |
 | Free models first | 11/11 | 100.0% |
+| Generated media shows in the chat | 3/3 | 100.0% |
 
 ## All cases
 
@@ -57,21 +58,21 @@ Run 2026-12-03T08:37:08.554Z · **138/138 passed (100.0%)**
 | Hugz Auto: model tiers | glm-5.3 is balanced | ✅ | 0 ms |
 | Hugz Auto: model tiers | qwen3.8-max is smart | ✅ | 0 ms |
 | Hugz Auto: model tiers | ministral-8b-latest is light | ✅ | 0 ms |
-| Fallback and keys | uses the first model when it answers | ✅ | 11 ms |
-| Fallback and keys | moves on after HTTP 429 | ✅ | 2 ms |
+| Fallback and keys | uses the first model when it answers | ✅ | 12 ms |
+| Fallback and keys | moves on after HTTP 429 | ✅ | 1 ms |
 | Fallback and keys | moves on after HTTP 401 | ✅ | 2 ms |
 | Fallback and keys | moves on after HTTP 402 | ✅ | 1 ms |
 | Fallback and keys | moves on after HTTP 403 | ✅ | 1 ms |
 | Fallback and keys | moves on after HTTP 404 | ✅ | 1 ms |
-| Fallback and keys | moves on after HTTP 500 | ✅ | 1 ms |
+| Fallback and keys | moves on after HTTP 500 | ✅ | 0 ms |
 | Fallback and keys | moves on after HTTP 503 | ✅ | 1 ms |
 | Fallback and keys | tries every model before giving up | ✅ | 1 ms |
-| Fallback and keys | a second key of the same model takes over | ✅ | 2 ms |
-| Fallback and keys | stays on the model that worked for later steps | ✅ | 11 ms |
+| Fallback and keys | a second key of the same model takes over | ✅ | 1 ms |
+| Fallback and keys | stays on the model that worked for later steps | ✅ | 6 ms |
 | Fallback and keys | router link and token are read safely | ✅ | 0 ms |
 | Schedules in plain words | "Every Monday at 9:00" | ✅ | 1 ms |
 | Schedules in plain words | "Every day at 8am" | ✅ | 0 ms |
-| Schedules in plain words | "Every weekday at 6:30 pm" | ✅ | 1 ms |
+| Schedules in plain words | "Every weekday at 6:30 pm" | ✅ | 0 ms |
 | Schedules in plain words | "Daily at 21:15" | ✅ | 0 ms |
 | Schedules in plain words | "Every Monday and Thursday at 10" | ✅ | 0 ms |
 | Schedules in plain words | "Every morning" | ✅ | 0 ms |
@@ -84,8 +85,8 @@ Run 2026-12-03T08:37:08.554Z · **138/138 passed (100.0%)**
 | Schedules in plain words | "Only when you ask" | ✅ | 0 ms |
 | Schedules in plain words | "When I ask" | ✅ | 0 ms |
 | Schedules in plain words | "" | ✅ | 0 ms |
-| Schedules in plain words | "Every 1 minute" | ✅ | 0 ms |
-| Schedules in plain words | Monday 9:00 in India is due at 03:30 UTC | ✅ | 9 ms |
+| Schedules in plain words | "Every 1 minute" | ✅ | 1 ms |
+| Schedules in plain words | Monday 9:00 in India is due at 03:30 UTC | ✅ | 8 ms |
 | Schedules in plain words | doesn't run twice in the same minute | ✅ | 0 ms |
 | Schedules in plain words | catches up a run missed by a few minutes | ✅ | 0 ms |
 | Schedules in plain words | next run is the coming Monday | ✅ | 36 ms |
@@ -109,30 +110,30 @@ Run 2026-12-03T08:37:08.554Z · **138/138 passed (100.0%)**
 | Browser safety | "Search" is a normal click | ✅ | 0 ms |
 | Browser safety | "Show filters" is a normal click | ✅ | 0 ms |
 | Browser safety | "Laptops under 60,000" is a normal click | ✅ | 0 ms |
-| Browser: spots when a person is needed | /plain → nothing | ✅ | 781 ms |
-| Browser: spots when a person is needed | /login → login | ✅ | 640 ms |
-| Browser: spots when a person is needed | /captcha → captcha | ✅ | 632 ms |
-| Browser: spots when a person is needed | /turnstile → captcha | ✅ | 633 ms |
-| Browser: spots when a person is needed | /pay → payment | ✅ | 633 ms |
-| Browser: spots when a person is needed | won't type a password | ✅ | 651 ms |
-| Browser: spots when a person is needed | won't type card details | ✅ | 668 ms |
+| Browser: spots when a person is needed | /plain → nothing | ✅ | 826 ms |
+| Browser: spots when a person is needed | /login → login | ✅ | 641 ms |
+| Browser: spots when a person is needed | /captcha → captcha | ✅ | 625 ms |
+| Browser: spots when a person is needed | /turnstile → captcha | ✅ | 625 ms |
+| Browser: spots when a person is needed | /pay → payment | ✅ | 631 ms |
+| Browser: spots when a person is needed | won't type a password | ✅ | 652 ms |
+| Browser: spots when a person is needed | won't type card details | ✅ | 649 ms |
 | Browser: spots when a person is needed | types into a normal search box | ✅ | 684 ms |
-| Olostep: client follows the documented API | scrape sends url_to_scrape + markdown with Bearer key | ✅ | 15 ms |
+| Olostep: client follows the documented API | scrape sends url_to_scrape + markdown with Bearer key | ✅ | 12 ms |
 | Olostep: client follows the documented API | size_exceeded → reads the hosted file | ✅ | 3 ms |
 | Olostep: client follows the documented API | search returns result.links | ✅ | 1 ms |
 | Olostep: client follows the documented API | search caps limit at 25 | ✅ | 1 ms |
 | Olostep: client follows the documented API | answer parses json_content | ✅ | 1 ms |
-| Olostep: client follows the documented API | answer treats NOT_FOUND as a real outcome | ✅ | 1 ms |
-| Olostep: client follows the documented API | map returns urls and notices the cursor | ✅ | 0 ms |
-| Olostep: client follows the documented API | batch: create → poll → items (2 pages of cursor) → retrieve, in order | ✅ | 2507 ms |
+| Olostep: client follows the documented API | answer treats NOT_FOUND as a real outcome | ✅ | 0 ms |
+| Olostep: client follows the documented API | map returns urls and notices the cursor | ✅ | 1 ms |
+| Olostep: client follows the documented API | batch: create → poll → items (2 pages of cursor) → retrieve, in order | ✅ | 2508 ms |
 | Olostep: client follows the documented API | crawl: create → poll → pages with integer cursor → retrieve | ✅ | 3 ms |
 | Olostep: client follows the documented API | retrieve with size_exceeded uses the hosted URL | ✅ | 1 ms |
-| Olostep: client follows the documented API | a refused key gives a plain message | ✅ | 1 ms |
-| Web tools: Hugz works without any sponsor | web tools exist even with no Olostep key | ✅ | 0 ms |
+| Olostep: client follows the documented API | a refused key gives a plain message | ✅ | 0 ms |
+| Web tools: Hugz works without any sponsor | web tools exist even with no Olostep key | ✅ | 1 ms |
 | Web tools: Hugz works without any sponsor | out of Olostep credits → own crawler takes over | ✅ | 5 ms |
 | Web tools: Hugz works without any sponsor | own crawler respects robots.txt | ✅ | 2 ms |
-| Web tools: Hugz works without any sponsor | own crawler keeps to include patterns | ✅ | 2 ms |
-| Web tools: Hugz works without any sponsor | site map reads robots.txt → sitemap.xml and ranks by topic | ✅ | 1 ms |
+| Web tools: Hugz works without any sponsor | own crawler keeps to include patterns | ✅ | 1 ms |
+| Web tools: Hugz works without any sponsor | site map reads robots.txt → sitemap.xml and ranks by topic | ✅ | 2 ms |
 | Web tools: Hugz works without any sponsor | reads a plain page without a browser | ✅ | 0 ms |
 | Web tools: Hugz works without any sponsor | search results parser: decodes links, skips ads | ✅ | 1 ms |
 | Web tools: Hugz works without any sponsor | robots.txt: / → allowed | ✅ | 0 ms |
@@ -146,10 +147,10 @@ Run 2026-12-03T08:37:08.554Z · **138/138 passed (100.0%)**
 | Web tools: Hugz works without any sponsor | glob /blog/* vs /blog/post | ✅ | 0 ms |
 | Web tools: Hugz works without any sponsor | glob /jobs/** vs /about | ✅ | 0 ms |
 | Web tools: Hugz works without any sponsor | html to text drops scripts and keeps lines | ✅ | 0 ms |
-| Free models first | Free only never picks a paid model | ✅ | 1 ms |
+| Free models first | Free only never picks a paid model | ✅ | 0 ms |
 | Free models first | Free first puts every free model before paid ones | ✅ | 0 ms |
 | Free models first | Any model can use paid models | ✅ | 0 ms |
-| Free models first | Favourites come first | ✅ | 0 ms |
+| Free models first | Favourites come first | ✅ | 1 ms |
 | Free models first | Only paid keys and Free only explains what to do | ✅ | 0 ms |
 | Free models first | pasted key gsk_ab… is groq | ✅ | 0 ms |
 | Free models first | pasted key AIzaSy… is google | ✅ | 0 ms |
@@ -157,3 +158,6 @@ Run 2026-12-03T08:37:08.554Z · **138/138 passed (100.0%)**
 | Free models first | pasted key csk-ab… is cerebras | ✅ | 0 ms |
 | Free models first | pasted key nvapi-… is nvidia | ✅ | 0 ms |
 | Free models first | pasted key sk-ant… is anthropic | ✅ | 0 ms |
+| Generated media shows in the chat | finds image, audio and video links in app results | ✅ | 0 ms |
+| Generated media shows in the chat | turns base64 image content into a picture | ✅ | 0 ms |
+| Generated media shows in the chat | ignores plain web pages | ✅ | 0 ms |

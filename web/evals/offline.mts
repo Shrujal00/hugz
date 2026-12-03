@@ -515,6 +515,16 @@ for (const [key, want] of [["gsk_abcdefghijklmnop", "groq"], ["AIzaSyA1234567890
   add(R, `pasted key ${key.slice(0, 6)}… is ${want}`, async () => eq(K.guesses(key)[0], want));
 }
 
+const MD = await import("../src/lib/media");
+const MS = "Generated media shows in the chat";
+add(MS, "finds image, audio and video links in app results", async () =>
+  eq(
+    MD.mediaIn({ content: [{ type: "text", text: 'Done: {"images":[{"url":"https://fal.media/files/a/cat.png"}],"audio":"https://x.example/voice.mp3?sig=1"} and https://cdn.example/clip.mp4.' }] }).map((m) => `${m.kind}:${m.name}`).join(","),
+    "image:cat.png,audio:voice.mp3,video:clip.mp4",
+  ));
+add(MS, "turns base64 image content into a picture", async () => eq(MD.mediaIn({ content: [{ type: "image", mimeType: "image/png", data: "A".repeat(200) }] })[0]?.src.slice(0, 22), "data:image/png;base64,"));
+add(MS, "ignores plain web pages", async () => eq(MD.mediaIn({ content: [{ type: "text", text: "See https://example.com/page and https://example.com/a.png.html" }] }).length, 0));
+
 const result = await runCases("Hugz offline evals", cases, "offline");
 await closeBrowser(U, "eval");
 server.close();

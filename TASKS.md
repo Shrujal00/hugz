@@ -111,7 +111,7 @@ Connected through each provider's hosted MCP server where one exists. The user c
 - [x] Replicate (connect in Apps): thousands of open models, hosted MCP `mcp.replicate.com`
 - [ ] Runway: video, hosted MCP reported at `mcp.runwayml.com/mcp` (sources conflict: check it still exists)
 - [ ] Also look at: Luma (no MCP found yet), Kling, Suno / Udio (music), Ideogram and Recraft (images with text), Stability, Black Forest Labs (Flux), HeyGen (talking avatars)
-- [ ] Show generated images, audio and video right in the chat, with download
+- [x] Show generated images, audio and video right in the chat, with download (images open full size)
 - [x] Spending: generations cost credits on the user's account, so every generation asks first
 - [x] Website: "Creative powers" section
 
