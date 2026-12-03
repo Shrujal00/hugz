@@ -6,6 +6,18 @@ Deadline: **6 Dec 2026, 11:59 pm IST** (public repo + README + demo video).
 
 ---
 
+## 🟢 Live board (3 Dec, Claude is working)
+
+| ✅ Done today | 🔨 In progress | ⏭️ Up next |
+|---|---|---|
+| Hugz Auto: Light / Balanced / Smart, fallback to the next model, model chip, "Try a smarter model" | Scheduler: plain-words schedules, runs history, `/api/cron`, Run now | Cloudflare cron Worker (wakes the server every minute) |
+| Hugz Router in Settings → Models (link + token) | | Browser for Hugz (watch, preview, calls you for logins / CAPTCHAs / payments) |
+| Several keys per provider, used in turn | | App connections through each app's official MCP server |
+| | | Evals with a success rate + Keploy API tests |
+| | | Remove old Tauri app, README, make the repo public |
+
+---
+
 ## Done
 
 - [x] Website landing page with waitlist that saves emails
@@ -28,7 +40,7 @@ Deadline: **6 Dec 2026, 11:59 pm IST** (public repo + README + demo video).
 
 - [x] Connect with OpenRouter in the desktop Models screen (one click, PKCE, browser loopback)
 - [ ] Claude Code mode in the desktop app
-- [ ] Pick a model per Hugz from the chat header (check it works for all providers)
+- [x] Pick a model per Hugz from the chat header (Auto by default)
 - [ ] Install into the Omarchy launcher (`desktop/bin/install`, asks for your password)
 - [ ] Windows build
 - [ ] macOS build
@@ -65,8 +77,8 @@ Deadline: **6 Dec 2026, 11:59 pm IST** (public repo + README + demo video).
 - [ ] Google Calendar
 - [ ] Google Drive / Sheets
 - [ ] Gmail (needs Google's security review for real users; up to 100 test users before that)
-- [ ] To decide: our own connections per app, or each app's official MCP server
-- [ ] To decide: which apps always ask before acting (for example posting to Slack as you)
+- [x] Decided: use each app's official MCP server (no custom code per app)
+- [x] Decided: every app, partner and browsing action that writes, posts, submits or buys asks first; reading never asks
 
 ## Local folder access (desktop)
 
@@ -107,12 +119,12 @@ Design notes: `docs/HUGZ_ROUTER.md` (OmniRoute deep dive)
 - [x] Free-tier catalog: 8 providers, tool-calling models only, built from models.dev (`npm run catalog`)
 - [x] Fallback and error handling (rate limit, bad key, out of credits, unsupported model, context too long, provider down)
 - [x] Quota tracking per provider (requests and tokens, per minute/day/month window, streams included)
-- [ ] Several keys per provider, used in turn
+- [x] Several keys per provider, used in turn
 - [ ] Keys entered only in the Hugz app, pushed to the router as secrets
 - [ ] Host: Cloudflare Workers (free) — passes locally; deploy and check the 10 ms CPU limit on a real account
 - [ ] Host fallback: Vercel, then Render, then any Node host
 - [ ] Optional: run the router on the user's own computer
-- [ ] "Hugz Router" provider in Settings → Models with guided one-click setup
+- [x] "Hugz Router" provider in Settings → Models (paste link + token)
 - [ ] Pin favourite models (decided: yes, "auto" stays available)
 - [x] Check small aggregators online: include NaraRouter and BazaarLink (free-only); skip LLM7, BluesMinds, api.airforce
 - [ ] Free or paid is the user's choice, switchable anytime and anywhere (per Hugz, per chat, everything); never forced
@@ -124,7 +136,7 @@ Design notes: `docs/HUGZ_ROUTER.md` (OmniRoute deep dive)
 - [ ] A worker that runs scheduled Hugz while your laptop is closed
 - [ ] Results and anything that needs you show up in the chat
 - [ ] Save Hugz setup as a `hugz.yaml` in the user's own GitHub (optional)
-- [ ] To decide: where the worker runs (our server, Railway, the user's own server)
+- [x] Decided: a Cloudflare Worker cron wakes the Hugz server every minute; the server runs the Hugz
 - Note: GitHub Actions is meant for building software, so running Hugz jobs there could get accounts flagged
 
 ## Data and memory

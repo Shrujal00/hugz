@@ -106,6 +106,7 @@ export const profiles = pgTable("profiles", {
   name: text("name").notNull().default(""),
   profession: text("profession"),
   about: text("about"),
+  timezone: text("timezone"),
   onboardedAt: timestamp("onboarded_at", { withTimezone: true }),
   updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
 }).enableRLS();
@@ -156,6 +157,27 @@ export const documentVersions = pgTable(
   (t) => [primaryKey({ columns: [t.documentId, t.version] })],
 ).enableRLS();
 
+export const runs = pgTable(
+  "runs",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => authUsers.id, { onDelete: "cascade" }),
+    agentId: uuid("agent_id")
+      .notNull()
+      .references(() => agents.id, { onDelete: "cascade" }),
+    trigger: text("trigger").notNull(),
+    status: text("status").notNull().default("running"),
+    summary: text("summary").notNull().default(""),
+    model: text("model"),
+    startedAt: timestamp("started_at", { withTimezone: true }).defaultNow().notNull(),
+    finishedAt: timestamp("finished_at", { withTimezone: true }),
+  },
+  (t) => [index("runs_agent_idx").on(t.agentId, t.startedAt)],
+).enableRLS();
+
+export type Run = typeof runs.$inferSelect;
 export type Agent = typeof agents.$inferSelect;
 export type Document = typeof documents.$inferSelect;
 export type Profile = typeof profiles.$inferSelect;
