@@ -1,3 +1,5 @@
+#include <QJsonObject>
+#include <QJsonDocument>
 #include <QDesktopServices>
 #include <QElapsedTimer>
 #include <QRegularExpression>
@@ -13,6 +15,7 @@
 
 #include "api.h"
 #include "localfiles.h"
+#include "claudecode.h"
 #include "openrouter.h"
 
 class UrlCatcher : public QObject {
@@ -156,6 +159,23 @@ private slots:
         files.removeFolder(files.folders().last());
         QCOMPARE(files.folders().size(), 1);
         QSettings().remove("files");
+    }
+
+    void claudeCodeOnlyGetsHugzTools() {
+        const QStringList args = ClaudeCode::argsFor("https://hugz.dev/api/mcp?chat=abc", "tok123", "You are Bills.", "");
+        QVERIFY(args.contains("--strict-mcp-config"));
+        QVERIFY(!args.contains("--model"));
+        QCOMPARE(args.at(args.indexOf("--tools") + 1), QString());
+        QCOMPARE(args.at(args.indexOf("--allowedTools") + 1), QString("mcp__hugz"));
+        QCOMPARE(args.at(args.indexOf("--system-prompt") + 1), QString("You are Bills."));
+        const QJsonObject mcp = QJsonDocument::fromJson(args.at(args.indexOf("--mcp-config") + 1).toUtf8()).object();
+        const QJsonObject hugz = mcp.value("mcpServers").toObject().value("hugz").toObject();
+        QCOMPARE(hugz.value("url").toString(), QString("https://hugz.dev/api/mcp?chat=abc"));
+        QCOMPARE(hugz.value("headers").toObject().value("Authorization").toString(), QString("Bearer tok123"));
+        QVERIFY(ClaudeCode::argsFor("u", "t", "s", "sonnet").contains("sonnet"));
+        QVERIFY(ClaudeCode::friendlyError("Error: not logged in").contains("signed in"));
+        QVERIFY(ClaudeCode::friendlyError("Claude AI usage limit reached").contains("usage limit"));
+        QCOMPARE(ClaudeCode::friendlyError("boom\nlast line"), QString("last line"));
     }
 
     void streamEventsSplit() {

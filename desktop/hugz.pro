@@ -13,7 +13,8 @@ HEADERS += \
     src/api.h \
     src/session.h \
     src/theme.h \
-    src/localfiles.h
+    src/localfiles.h \
+    src/claudecode.h
 
 SOURCES += \
     src/openrouter.cpp \
@@ -21,7 +22,8 @@ SOURCES += \
     src/api.cpp \
     src/session.cpp \
     src/theme.cpp \
-    src/localfiles.cpp
+    src/localfiles.cpp \
+    src/claudecode.cpp
 
 RESOURCES += src/resources.qrc
 

@@ -190,7 +190,7 @@ export function ModelsSettings({
             <rect x="3" y="7" width="10" height="7" rx="2" />
             <path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" />
           </svg>
-          Keys are checked with the provider, encrypted, and only used for your own Hugz.
+          {tab === "you" ? "Only your Hugz read these details. They never leave your account." : "Keys are checked with the provider, encrypted, and only used for your own Hugz."}
         </p>
       </div>
     </div>

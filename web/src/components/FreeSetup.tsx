@@ -81,7 +81,7 @@ export function FreeSetup({ models, onChange }: { models: ModelsInfo | null; onC
               <span className="min-w-0">
                 <span className="block text-[14px] font-semibold leading-tight">{p.name}</span>
                 <span className={`block truncate text-[12px] ${on ? "text-mint" : "text-faint"}`}>
-                  {on ? "✓ Connected" : p.id === "openrouter" ? "One click" : "Get free key ↗"}
+                  {on ? "✓ Connected" : p.id === "openrouter" ? "One click" : "Free key ↗"}
                 </span>
               </span>
             </button>

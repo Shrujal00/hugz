@@ -51,11 +51,11 @@ Deadline: **6 Dec 2026, 11:59 pm IST** (public repo + README + demo video).
 ## Desktop app (Qt)
 
 - [x] Connect with OpenRouter in the desktop Models screen (one click, PKCE, browser loopback)
-- [ ] Claude Code mode in the desktop app
+- [x] Claude Code mode in the desktop app — Models → "Use your Claude plan": finds the `claude` CLI, signs in, then every Hugz thinks with Claude Code on your Pro/Max plan. Only Hugz tools (over MCP), no shell or file access; approvals and memory the same; chats saved
 - [x] Pick a model per Hugz from the chat header (Auto by default)
 - [ ] Install into the Omarchy launcher (`desktop/bin/install`, asks for your password)
-- [ ] Windows build
-- [ ] macOS build
+- [x] Windows build — built and tested in CI on every push (windeployqt, download from the run)
+- [x] macOS build — built and tested in CI on every push (macdeployqt .dmg, download from the run)
 - [x] Remove the old Tauri app and the web/desktop-ui build
 
 ## First-time experience and onboarding

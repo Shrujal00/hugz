@@ -81,6 +81,45 @@ Rectangle {
         send(lastText, "smart")
     }
 
+    property bool lastWasTool: false
+    property int claudeRun: -1
+
+    function apply(index, ev) {
+        if (ev.messageMetadata && ev.messageMetadata.modelLabel) messages.setProperty(index, "chip", JSON.stringify(ev.messageMetadata))
+        if (ev.type === "text-start") {
+            if (lastWasTool && messages.get(index).text) messages.setProperty(index, "text", messages.get(index).text + "\n\n")
+            lastWasTool = false
+        } else if (ev.type === "text-delta") {
+            messages.setProperty(index, "text", messages.get(index).text + ev.delta)
+        } else if (ev.type === "tool-input-available") {
+            lastWasTool = true
+            updateTools(index, t => t.push({ id: ev.toolCallId, name: ev.toolName, input: ev.input, state: "running" }))
+            if (String(ev.toolName).indexOf("files") === 0) local(index, ev.toolCallId, ev.toolName, ev.input || {})
+        } else if (ev.type === "tool-output-available") {
+            updateTools(index, t => { const x = t.find(y => y.id === ev.toolCallId); if (x) { x.output = ev.output; x.state = denied(ev.output) ? "denied" : "done" } })
+        } else if (ev.type === "tool-output-error") {
+            updateTools(index, t => { const x = t.find(y => y.id === ev.toolCallId); if (x) x.state = "error" })
+        } else if (ev.type === "error") {
+            view.error = ev.errorText || qsTr("Something went wrong.")
+        }
+        list.positionViewAtEnd()
+    }
+
+    function finish(index, err) {
+        busy = false
+        streamId = -1
+        claudeRun = -1
+        if (err) view.error = err
+        const last = messages.get(index)
+        if (last && !last.text && last.tools === "[]") messages.remove(index)
+        if (isHome || !agent || !agent.job) view.agentsChanged()
+    }
+
+    function stop() {
+        if (claudeRun >= 0) claude.cancel(claudeRun)
+        else if (streamId >= 0) api.abort(streamId)
+    }
+
     function send(text, tier) {
         if (busy || !text.trim()) return
         composer.text = ""
@@ -89,38 +128,79 @@ Rectangle {
         messages.append({ mid: "u" + Date.now(), role: "user", text: text, tools: "[]", chip: "null", run: "" })
         messages.append({ mid: "a" + Date.now(), role: "assistant", text: "", tools: "[]", chip: "null", run: "" })
         const index = messages.count - 1
-        let lastWasTool = false
+        lastWasTool = false
         busy = true
         list.positionViewAtEnd()
+        if (claude.ready) return sendViaClaude(text, index)
         const body = { chatId: chatId, text: text }
         if (files.folders.length) body.folders = files.folders.map(f => files.pretty(f))
         if (tier) { body.tier = tier; body.retry = true }
-        streamId = api.stream("/api/agent", body, ev => {
-            if (ev.messageMetadata && ev.messageMetadata.modelLabel) messages.setProperty(index, "chip", JSON.stringify(ev.messageMetadata))
-            if (ev.type === "text-start") {
-                if (lastWasTool && messages.get(index).text) messages.setProperty(index, "text", messages.get(index).text + "\n\n")
-                lastWasTool = false
-            } else if (ev.type === "text-delta") {
-                messages.setProperty(index, "text", messages.get(index).text + ev.delta)
-            } else if (ev.type === "tool-input-available") {
-                lastWasTool = true
-                updateTools(index, t => t.push({ id: ev.toolCallId, name: ev.toolName, input: ev.input, state: "running" }))
-                if (String(ev.toolName).indexOf("files") === 0) local(index, ev.toolCallId, ev.toolName, ev.input || {})
-            } else if (ev.type === "tool-output-available") {
-                updateTools(index, t => { const x = t.find(y => y.id === ev.toolCallId); if (x) { x.output = ev.output; x.state = denied(ev.output) ? "denied" : "done" } })
-            } else if (ev.type === "tool-output-error") {
-                updateTools(index, t => { const x = t.find(y => y.id === ev.toolCallId); if (x) x.state = "error" })
-            } else if (ev.type === "error") {
-                view.error = ev.errorText || qsTr("Something went wrong.")
-            }
-            list.positionViewAtEnd()
-        }, err => {
-            busy = false
-            streamId = -1
-            if (err) view.error = err
-            const last = messages.get(index)
-            if (last && !last.text && last.tools === "[]") messages.remove(index)
-            if (isHome || !agent || !agent.job) view.agentsChanged()
+        streamId = api.stream("/api/agent", body, ev => apply(index, ev), err => finish(index, err))
+    }
+
+    function claudeModel() {
+        const m = agent && agent.model ? String(agent.model) : ""
+        if (m.indexOf("anthropic/") !== 0) return ""
+        return m.indexOf("opus") >= 0 ? "opus" : m.indexOf("haiku") >= 0 ? "haiku" : "sonnet"
+    }
+
+    function claudeOutput(content) {
+        const text = Array.isArray(content) ? content.map(c => typeof c.text === "string" ? c.text : "").join("") : typeof content === "string" ? content : ""
+        try { return JSON.parse(text) } catch (e) { return text }
+    }
+
+    function sendViaClaude(text, index) {
+        const history = []
+        for (let i = 0; i < index - 1; i++) {
+            const m = messages.get(i)
+            if (m.text) history.push((m.role === "user" ? "User: " : "You: ") + m.text)
+        }
+        const prompt = history.length ? "<conversation_so_far>\n" + history.slice(-30).join("\n\n") + "\n</conversation_so_far>\n\n" + text : text
+        const model = claudeModel()
+        messages.setProperty(index, "chip", JSON.stringify({ modelLabel: "Claude Code" + (model ? " · " + model : "") }))
+        api.call("GET", "/api/chats/" + chatId + "/context", null, (status, data) => {
+            if (status !== 200) return finish(index, (data && data.error) || qsTr("This Hugz doesn't exist anymore."))
+            const blocks = {}
+            const seen = {}
+            claudeRun = claude.run(chatId, data.system, prompt, model, line => {
+                let ev
+                try { ev = JSON.parse(line) } catch (e) { return }
+                if (ev.type === "stream_event" && ev.event) {
+                    const e = ev.event
+                    if (e.type === "content_block_start" && e.content_block && e.content_block.type === "text") { blocks[e.index] = true; apply(index, { type: "text-start" }) }
+                    else if (e.type === "content_block_delta" && e.delta && e.delta.type === "text_delta" && blocks[e.index]) apply(index, { type: "text-delta", delta: e.delta.text || "" })
+                    else if (e.type === "content_block_stop") delete blocks[e.index]
+                } else if (ev.type === "assistant" && ev.message) {
+                    for (const c of ev.message.content || [])
+                        if (c.type === "tool_use" && !seen[c.id]) { seen[c.id] = true; apply(index, { type: "tool-input-available", toolCallId: c.id, toolName: String(c.name).replace(/^mcp__hugz__/, ""), input: c.input }) }
+                } else if (ev.type === "user" && ev.message) {
+                    for (const c of ev.message.content || [])
+                        if (c.type === "tool_result") apply(index, c.is_error ? { type: "tool-output-error", toolCallId: c.tool_use_id } : { type: "tool-output-available", toolCallId: c.tool_use_id, output: claudeOutput(c.content) })
+                }
+            }, err => {
+                saveClaude(text, index)
+                finish(index, err)
+            })
+        })
+    }
+
+    function saveClaude(text, index) {
+        const row = messages.get(index)
+        if (!row) return
+        const reply = row.text
+        const chip = JSON.parse(row.chip || "null")
+        const parts = JSON.parse(row.tools).map(t => {
+            const part = { type: "tool-" + t.name, toolCallId: t.id, input: t.input || {}, state: t.state === "error" ? "output-error" : t.state === "denied" ? "output-denied" : "output-available" }
+            if (t.state === "error") part.errorText = qsTr("Failed")
+            else if (t.output !== undefined) part.output = t.output
+            return part
+        })
+        if (reply) parts.push({ type: "text", text: reply })
+        api.call("GET", "/api/chats/" + chatId, null, (status, data) => {
+            const all = status === 200 && data && data.messages ? data.messages : []
+            all.push({ id: "u" + Date.now(), role: "user", parts: [{ type: "text", text: text }] })
+            if (parts.length) all.push({ id: "a" + Date.now(), role: "assistant", parts: parts, metadata: chip })
+            api.call("PUT", "/api/chats/" + chatId, { messages: all }, () => {})
         })
     }
 
@@ -484,7 +564,7 @@ Rectangle {
             busy: view.busy
             placeholder: view.isHome ? qsTr("Describe a job for a new Hugz…") : view.agent && !view.agent.job ? qsTr("Tell %1 its job…").arg(view.hugName) : qsTr("Message %1…").arg(view.hugName)
             onSend: text => view.send(text)
-            onStop: if (view.streamId >= 0) api.abort(view.streamId)
+            onStop: view.stop()
             Component.onCompleted: area.forceActiveFocus()
         }
     }

@@ -112,6 +112,64 @@ Sheet {
             }
         }
         Item { width: 1; height: orCard.visible ? 14 : 0 }
+        Rectangle {
+            id: ccCard
+            width: parent.width
+            height: ccRow.implicitHeight + 32
+            radius: 20
+            color: P.surface2
+            border.color: claude.ready ? Qt.alpha("#d97757", 0.55) : P.line
+            Component.onCompleted: claude.refresh()
+            Row {
+                id: ccRow
+                x: 16; y: 16
+                width: parent.width - 32
+                spacing: 14
+                Rectangle {
+                    width: 44; height: 44; radius: 13
+                    color: "#d97757"
+                    Text { anchors.centerIn: parent; text: "✻"; color: "#1a0f0a"; font.pixelSize: 24; font.weight: Font.Bold }
+                }
+                Column {
+                    width: parent.width - 44 - 14 - ccButton.width - 14
+                    spacing: 2
+                    Text {
+                        text: claude.ready ? qsTr("Claude Code is doing the thinking") : qsTr("Use your Claude plan")
+                        color: P.fg; font.family: P.body; font.pixelSize: 15; font.weight: Font.DemiBold
+                    }
+                    Text {
+                        width: parent.width; wrapMode: Text.WordWrap
+                        text: claude.error ? claude.error
+                            : !claude.installed ? qsTr("Have Claude Pro or Max? Install Claude Code on this computer and your Hugz think with it, on your plan. No API key.")
+                            : claude.signingIn ? qsTr("Finish signing in to Claude in your browser, then come back here.")
+                            : !claude.loggedIn ? qsTr("Claude Code %1 is installed. Sign in once and your Hugz can use it.").arg(claude.version)
+                            : claude.enabled ? qsTr("Every Hugz on this computer thinks with Claude Code, on %1. Tools, approvals and memory work the same.").arg(claude.plan || qsTr("your Claude account"))
+                            : qsTr("Signed in. Turn it on and your Hugz on this computer think with Claude Code instead of the models below.")
+                        color: claude.error ? P.coral : P.muted; font.family: P.body; font.pixelSize: 13
+                    }
+                    Text {
+                        visible: !claude.installed
+                        text: "curl -fsSL https://claude.ai/install.sh | bash"
+                        color: P.faint; font.family: P.mono; font.pixelSize: 12
+                    }
+                }
+                PillButton {
+                    id: ccButton
+                    anchors.verticalCenter: parent.verticalCenter
+                    implicitHeight: 40
+                    tone: claude.enabled && claude.loggedIn ? "soft" : "solid"
+                    loading: claude.checking || claude.signingIn
+                    enabled: !claude.checking && !claude.signingIn
+                    text: !claude.installed ? qsTr("How to install") : !claude.loggedIn ? qsTr("Sign in") : claude.enabled ? qsTr("Turn off") : qsTr("Turn on")
+                    onClicked: {
+                        if (!claude.installed) Qt.openUrlExternally("https://code.claude.com/docs/en/setup")
+                        else if (!claude.loggedIn) claude.login()
+                        else claude.enabled = !claude.enabled
+                    }
+                }
+            }
+        }
+        Item { width: 1; height: 14 }
         Field {
             id: search
             width: parent.width; implicitHeight: 44

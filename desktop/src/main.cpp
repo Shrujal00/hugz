@@ -12,6 +12,7 @@
 #include "openrouter.h"
 #include "theme.h"
 #include "localfiles.h"
+#include "claudecode.h"
 
 static QString setting(const char *env, const char *builtIn, const QString &fallback = {}) {
     const QString fromEnv = qEnvironmentVariable(env);
@@ -46,15 +47,18 @@ int main(int argc, char *argv[]) {
     Theme theme;
     OpenRouterConnect openrouter;
     LocalFiles files;
+    ClaudeCode claude(&api, &session);
 
     QQmlApplicationEngine engine;
     api.setEngine(&engine);
+    claude.setEngine(&engine);
     engine.rootContext()->setContextProperty("glass", glass);
     engine.rootContext()->setContextProperty("session", &session);
     engine.rootContext()->setContextProperty("api", &api);
     engine.rootContext()->setContextProperty("theme", &theme);
     engine.rootContext()->setContextProperty("openrouter", &openrouter);
     engine.rootContext()->setContextProperty("files", &files);
+    engine.rootContext()->setContextProperty("claude", &claude);
     engine.load(QUrl("qrc:/Main.qml"));
     if (engine.rootObjects().isEmpty())
         return 1;
