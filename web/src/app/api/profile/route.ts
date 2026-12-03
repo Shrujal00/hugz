@@ -8,6 +8,7 @@ const patchSchema = z.object({
   name: z.string().trim().max(40).optional(),
   profession: z.string().max(40).nullable().optional(),
   about: z.string().trim().max(400).nullable().optional(),
+  timezone: z.string().max(64).optional(),
 });
 
 export async function GET() {

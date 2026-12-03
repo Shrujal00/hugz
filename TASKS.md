@@ -10,11 +10,11 @@ Deadline: **6 Dec 2026, 11:59 pm IST** (public repo + README + demo video).
 
 | ✅ Done today | 🔨 In progress | ⏭️ Up next |
 |---|---|---|
-| Hugz Auto: Light / Balanced / Smart, fallback to the next model, model chip, "Try a smarter model" | Scheduler: plain-words schedules, runs history, `/api/cron`, Run now | Cloudflare cron Worker (wakes the server every minute) |
-| Hugz Router in Settings → Models (link + token) | | Browser for Hugz (watch, preview, calls you for logins / CAPTCHAs / payments) |
-| Several keys per provider, used in turn | | App connections through each app's official MCP server |
-| | | Evals with a success rate + Keploy API tests |
-| | | Remove old Tauri app, README, make the repo public |
+| Hugz Auto: Light / Balanced / Smart, fallback to the next model, model chip, "Try a smarter model" | Browser for Hugz: open, click, type, read, screenshot preview; calls you for logins / CAPTCHAs / payments | App connections through each app's official MCP server |
+| Hugz Router in Settings → Models (link + token) | | Evals with a success rate + Keploy API tests |
+| Several keys per provider, used in turn | | Remove old Tauri app, README, make the repo public |
+| Scheduler: plain-words schedules in your time zone, run history, `/api/cron`, Run now button, next run in the header | | |
+| Cloudflare cron Worker (`cron/`) + `npm run worker` for local | | |
 
 ---
 
@@ -132,9 +132,9 @@ Design notes: `docs/HUGZ_ROUTER.md` (OmniRoute deep dive)
 
 ## Running jobs (Hugz that work on a schedule)
 
-- [ ] Scheduler: run Hugz at their set times (for example every Monday 9:00)
-- [ ] A worker that runs scheduled Hugz while your laptop is closed
-- [ ] Results and anything that needs you show up in the chat
+- [x] Scheduler: run Hugz at their set times (for example every Monday 9:00)
+- [x] A worker that runs scheduled Hugz while your laptop is closed (Cloudflare cron Worker in `cron/`)
+- [x] Results and anything that needs you show up in the chat
 - [ ] Save Hugz setup as a `hugz.yaml` in the user's own GitHub (optional)
 - [x] Decided: a Cloudflare Worker cron wakes the Hugz server every minute; the server runs the Hugz
 - Note: GitHub Actions is meant for building software, so running Hugz jobs there could get accounts flagged

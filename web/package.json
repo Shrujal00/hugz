@@ -15,7 +15,8 @@
     "providers:sync": "node scripts/sync-providers.mjs",
     "landing:build": "node scripts/build-landing.mjs",
     "test:docs": "tsx scripts/test-docs.ts",
-    "e2e:files": "node scripts/e2e-files.mjs"
+    "e2e:files": "node scripts/e2e-files.mjs",
+    "worker": "node scripts/worker.mjs"
   },
   "dependencies": {
     "@ai-sdk/anthropic": "^4.0.107",

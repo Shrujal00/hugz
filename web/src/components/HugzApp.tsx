@@ -90,8 +90,12 @@ export function HugzApp() {
       .catch(() => [] as GroupRow[]);
     api("/api/profile")
       .then((r) => (r.ok ? r.json() : null))
-      .then((d: { profile: { name: string; onboardedAt: string | null } | null; professions: Profession[] } | null) => {
+      .then((d: { profile: { name: string; onboardedAt: string | null; timezone?: string | null } | null; professions: Profession[] } | null) => {
         if (d && !d.profile?.onboardedAt) setOnboarding({ name: d.profile?.name ?? "", professions: d.professions });
+        const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+        if (d && timezone && d.profile?.timezone !== timezone) {
+          void api("/api/profile", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ timezone }) });
+        }
       })
       .catch(() => {});
     Promise.all([fetchAgents(), loadGroups])

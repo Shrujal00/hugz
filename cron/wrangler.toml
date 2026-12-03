@@ -1,0 +1,9 @@
+name = "hugz-cron"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+
+[triggers]
+crons = ["* * * * *"]
+
+[vars]
+HUGZ_URL = "https://your-hugz-server.example.com"

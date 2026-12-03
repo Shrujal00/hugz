@@ -73,7 +73,7 @@ function Conversation({ chatId, agent, models, onAgentsChanged, onSelect, onEdit
     const p = platform();
     return new DefaultChatTransport({ api: `${p.apiBase}/api/chat`, headers: () => p.authHeaders() });
   }, [claudeCode]);
-  const { messages, sendMessage, status, error, clearError, addToolApprovalResponse, stop, regenerate } = useChat({
+  const { messages, sendMessage, status, error, clearError, addToolApprovalResponse, stop, regenerate, setMessages } = useChat({
     id: chatId,
     messages: initial,
     transport,
@@ -167,7 +167,18 @@ function Conversation({ chatId, agent, models, onAgentsChanged, onSelect, onEdit
             <p className="font-display text-2xl font-bold">Drop files for {agent?.name ?? "Hugz"}</p>
           </div>
         )}
-        <ChatHeader agent={agent} models={models} onAgentsChanged={onAgentsChanged} onSelect={onSelect} onEdit={onEdit} />
+        <ChatHeader
+          agent={agent}
+          models={models}
+          onAgentsChanged={onAgentsChanged}
+          onSelect={onSelect}
+          onEdit={onEdit}
+          onRan={async () => {
+            const r = await api(`/api/chats/${chatId}`);
+            const d = (await r.json()) as { messages: UIMessage[] };
+            if (d.messages) setMessages(d.messages);
+          }}
+        />
 
         <div ref={scrollRef} className="min-h-0 flex-1 overflow-y-auto">
           <div className="mx-auto flex max-w-3xl flex-col gap-3 px-4 py-6 md:px-8">
@@ -323,21 +334,71 @@ function findPendingCall(messages: UIMessage[]) {
   return null;
 }
 
+type RunsInfo = {
+  runs: { id: string; status: string; summary: string; startedAt: string; trigger: string }[];
+  understood: boolean;
+  next: string | null;
+  automatic: boolean;
+};
+
+function whenLabel(iso: string) {
+  const d = new Date(iso);
+  const days = Math.round((new Date(d).setHours(0, 0, 0, 0) - new Date().setHours(0, 0, 0, 0)) / 86_400_000);
+  const time = d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+  if (days === 0) return `today ${time}`;
+  if (days === 1) return `tomorrow ${time}`;
+  return `${d.toLocaleDateString([], { weekday: "short", day: "numeric", month: "short" })} ${time}`;
+}
+
 function ChatHeader({
   agent,
   models,
   onAgentsChanged,
   onSelect,
   onEdit,
+  onRan,
 }: {
   agent: AgentRow | null;
   models: ModelsInfo | null;
   onAgentsChanged: () => Promise<AgentRow[]>;
   onSelect: (id: string) => void;
   onEdit?: () => void;
+  onRan: () => Promise<void>;
 }) {
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [runs, setRuns] = useState<RunsInfo | null>(null);
+  const [running, setRunning] = useState(false);
+  const [runError, setRunError] = useState<string | null>(null);
+
+  const agentId = agent?.id;
+  const schedule = agent?.schedule;
+  useEffect(() => {
+    if (!agentId) return;
+    let cancelled = false;
+    api(`/api/agents/${agentId}/runs`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d: RunsInfo | null) => !cancelled && setRuns(d))
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [agentId, schedule, running]);
+
+  const runNow = async () => {
+    if (!agent || running) return;
+    setRunning(true);
+    setRunError(null);
+    const res = await api(`/api/agents/${agent.id}/run`, { method: "POST" }).catch(() => null);
+    if (!res?.ok) {
+      const body = res ? await res.json().catch(() => ({})) : {};
+      setRunError(body.error ?? "Couldn't start the run.");
+    }
+    await onRan();
+    setRunning(false);
+  };
+
+  const lastRun = runs?.runs[0];
 
   const setModel = async (model: string) => {
     if (!agent) return;
@@ -379,9 +440,33 @@ function ChatHeader({
           </span>
           <span className="block truncate text-[13px] text-muted">
             {agent ? (agent.job ? (agent.schedule ?? "Works when you ask") : "New — tell me my job") : "Tell me a job and I'll set up a Hugz for it"}
+            {agent?.schedule && runs && (runs.understood ? (runs.next ? ` · next ${whenLabel(runs.next)}` : "") : " · I couldn't read this schedule")}
+            {lastRun && lastRun.status === "needs-you" && <span className="text-sun"> · needs you</span>}
+            {lastRun && lastRun.status === "failed" && <span className="text-coral" title={lastRun.summary}> · last run failed</span>}
           </span>
         </span>
       </button>
+
+      {agent?.job && (
+        <button
+          type="button"
+          onClick={runNow}
+          disabled={running}
+          title={runError ?? "Do the job now, like a scheduled run"}
+          className={`flex h-9 items-center gap-2 rounded-full border px-3.5 text-[13px] font-semibold transition-colors ${
+            runError ? "border-coral/50 text-coral" : "border-line text-fg hover:bg-surface-2"
+          } disabled:opacity-70`}
+        >
+          {running ? (
+            <span className="size-3 animate-spin rounded-full border-2 border-fg border-r-transparent" />
+          ) : (
+            <svg viewBox="0 0 16 16" className="size-3" fill="currentColor">
+              <path d="M4 2.8v10.4a.6.6 0 00.9.5l8.4-5.2a.6.6 0 000-1L4.9 2.3a.6.6 0 00-.9.5z" />
+            </svg>
+          )}
+          {running ? "Working…" : "Run now"}
+        </button>
+      )}
 
       {agent && models && (
         <label className="flex items-center gap-2 text-[13px] text-muted">
@@ -479,6 +564,16 @@ function MessageView({
   onOpenAgent: (id: string) => void;
   onSmarter?: () => void;
 }) {
+  if (message.role === "user" && (message.metadata as { run?: string } | undefined)?.run) {
+    const run = (message.metadata as { run: string }).run;
+    return (
+      <div className="my-1 flex items-center gap-3 text-[12px] text-faint">
+        <span className="h-px flex-1 bg-line" />
+        <span>{run === "schedule" ? "⏰ Scheduled run" : "▶ Run now"}</span>
+        <span className="h-px flex-1 bg-line" />
+      </div>
+    );
+  }
   if (message.role === "user") {
     const { files, text } = splitAttachments(message.parts.map((p) => (p.type === "text" ? p.text : "")).join(""));
     return (
