@@ -9,7 +9,8 @@ import {
 } from "ai";
 import { chats, db } from "@/db";
 import { chatContext } from "@/lib/agent/context";
-import { ALWAYS_ASK, agentTools, homeTools } from "@/lib/agent/tools";
+import { agentTools, appsNote, approvalMap, homeTools } from "@/lib/agent/tools";
+import { appTools } from "@/lib/connections";
 import { requireUser } from "@/lib/auth";
 import { keyRing } from "@/lib/keys";
 import { chipFor, ModelSetupError, resolveModel } from "@/lib/models";
@@ -41,16 +42,17 @@ export async function POST(req: Request) {
     throw err;
   }
 
-  const tools = isHome ? homeTools(user.id) : agentTools(user.id, id);
+  const apps = await appTools(user.id, new URL(req.url).origin);
+  const tools = { ...(isHome ? homeTools(user.id) : agentTools(user.id, id)), ...apps.tools };
 
   const { model, info } = resolved;
   const result = streamText({
     model,
     maxRetries: 1,
-    system,
+    system: system + appsNote(Object.keys(apps.tools), apps.notes),
     messages: await convertToModelMessages(messages),
     tools,
-    toolApproval: ALWAYS_ASK,
+    toolApproval: approvalMap(apps.ask),
     stopWhen: isStepCount(12),
   });
 
@@ -61,6 +63,7 @@ export async function POST(req: Request) {
       generateMessageId: createIdGenerator({ prefix: "msg", size: 16 }),
       messageMetadata: ({ part }) => (part.type === "start" || part.type === "finish" ? chipFor(info) : undefined),
       onEnd: async ({ messages: all }) => {
+        await apps.close();
         await db
           .insert(chats)
           .values({ userId: user.id, id, messages: all })

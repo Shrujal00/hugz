@@ -10,14 +10,14 @@ function secretKey() {
   return createHash("sha256").update(raw).digest();
 }
 
-function encrypt(plain: string) {
+export function encrypt(plain: string) {
   const iv = randomBytes(12);
   const cipher = createCipheriv("aes-256-gcm", secretKey(), iv);
   const body = Buffer.concat([cipher.update(plain, "utf8"), cipher.final()]);
   return [iv, cipher.getAuthTag(), body].map((b) => b.toString("base64")).join(".");
 }
 
-function decrypt(sealed: string) {
+export function decrypt(sealed: string) {
   const [iv, tag, body] = sealed.split(".").map((p) => Buffer.from(p, "base64"));
   const decipher = createDecipheriv("aes-256-gcm", secretKey(), iv);
   decipher.setAuthTag(tag);

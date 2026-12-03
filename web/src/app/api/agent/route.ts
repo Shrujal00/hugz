@@ -12,6 +12,9 @@ import { z } from "zod";
 import { chats, db } from "@/db";
 import { chatContext } from "@/lib/agent/context";
 import { toolsFor } from "@/lib/agent/mcp";
+import { withApprovals } from "@/lib/agent/approvals";
+import { appsNote } from "@/lib/agent/tools";
+import { appTools } from "@/lib/connections";
 import { requireUser } from "@/lib/auth";
 import { keyRing } from "@/lib/keys";
 import { chipFor, ModelSetupError, resolveModel } from "@/lib/models";
@@ -48,12 +51,13 @@ export async function POST(req: Request) {
   const messages: UIMessage[] = [...(saved?.messages ?? []), { id: newId(), role: "user", parts: [{ type: "text", text }] }];
 
   const { model, info } = resolved;
+  const apps = await appTools(user.id, new URL(req.url).origin);
   const result = streamText({
     model,
     maxRetries: 1,
-    system: context.system,
+    system: context.system + appsNote(Object.keys(apps.tools), apps.notes),
     messages: await convertToModelMessages(messages),
-    tools: toolsFor(user.id, chatId),
+    tools: { ...toolsFor(user.id, chatId), ...withApprovals(apps.tools, user.id, chatId, apps.ask) },
     stopWhen: isStepCount(12),
   });
 
@@ -64,6 +68,7 @@ export async function POST(req: Request) {
       generateMessageId: newId,
       messageMetadata: ({ part }) => (part.type === "start" || part.type === "finish" ? chipFor(info) : undefined),
       onEnd: async ({ messages: all }) => {
+        await apps.close();
         await db
           .insert(chats)
           .values({ userId: user.id, id: chatId, messages: all })

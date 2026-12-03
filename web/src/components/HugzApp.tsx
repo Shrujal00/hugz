@@ -8,6 +8,7 @@ import { GroupPane } from "./GroupPane";
 import { GroupSheet } from "./GroupSheet";
 import { HugzSheet } from "./HugzSheet";
 import { ModelsSettings } from "./ModelsSettings";
+import { AppsSheet } from "./AppsSheet";
 import { Onboarding } from "./Onboarding";
 import type { Profession } from "@/lib/professions";
 import { Mascot } from "./Mascot";
@@ -37,6 +38,7 @@ export function HugzApp() {
   const [loadError, setLoadError] = useState<string | null>(null);
   const [me, setMe] = useState<{ name: string; email: string } | null>(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [appsOpen, setAppsOpen] = useState<{ ok: boolean; text: string } | null | false>(false);
   const [engine, setEngine] = useState(0);
   const [groups, setGroups] = useState<GroupRow[]>([]);
   const [hugzSheet, setHugzSheet] = useState<"new" | AgentRow | null>(null);
@@ -73,6 +75,16 @@ export function HugzApp() {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search);
+    if (q.has("app_connected") || q.has("app_error")) {
+      const ok = q.has("app_connected");
+      const text = ok ? `${q.get("app_connected")} is connected. Every Hugz can use it now.` : (q.get("app_error") ?? "The sign-in didn't finish.");
+      window.history.replaceState(null, "", "/app");
+      queueMicrotask(() => setAppsOpen({ ok, text }));
+    }
   }, []);
 
   useEffect(() => {
@@ -286,6 +298,20 @@ export function HugzApp() {
             </span>
             <button
               type="button"
+              onClick={() => setAppsOpen(null)}
+              aria-label="Apps"
+              title="Apps"
+              className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-muted transition-colors hover:bg-surface-2 hover:text-fg"
+            >
+              <svg viewBox="0 0 20 20" className="h-[17px] w-[17px]" fill="none" stroke="currentColor" strokeWidth={1.6}>
+                <rect x="3" y="3" width="5.5" height="5.5" rx="1.6" />
+                <rect x="11.5" y="3" width="5.5" height="5.5" rx="1.6" />
+                <rect x="3" y="11.5" width="5.5" height="5.5" rx="1.6" />
+                <rect x="11.5" y="11.5" width="5.5" height="5.5" rx="2.75" />
+              </svg>
+            </button>
+            <button
+              type="button"
               onClick={() => setSettingsOpen(true)}
               aria-label="Settings"
               title="Settings"
@@ -365,6 +391,8 @@ export function HugzApp() {
           }}
         />
       )}
+
+      {appsOpen !== false && <AppsSheet flash={appsOpen} onClose={() => setAppsOpen(false)} />}
 
       {settingsOpen && (
         <ModelsSettings

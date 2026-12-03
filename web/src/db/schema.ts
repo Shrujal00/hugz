@@ -178,6 +178,25 @@ export const runs = pgTable(
 ).enableRLS();
 
 export type Run = typeof runs.$inferSelect;
+
+export const connections = pgTable(
+  "connections",
+  {
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => authUsers.id, { onDelete: "cascade" }),
+    app: text("app").notNull(),
+    url: text("url").notNull(),
+    status: text("status").notNull().default("pending"),
+    secret: text("secret").notNull(),
+    oauthState: text("oauth_state"),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.app] }), index("connections_state_idx").on(t.oauthState)],
+).enableRLS();
+
+export type Connection = typeof connections.$inferSelect;
 export type Agent = typeof agents.$inferSelect;
 export type Document = typeof documents.$inferSelect;
 export type Profile = typeof profiles.$inferSelect;

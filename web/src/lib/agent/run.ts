@@ -6,7 +6,8 @@ import { keyRing } from "@/lib/keys";
 import { chipFor, ModelSetupError, resolveModel } from "@/lib/models";
 import { isDue, parseSchedule } from "@/lib/schedule";
 import { chatContext } from "./context";
-import { ALWAYS_ASK, agentTools } from "./tools";
+import { agentTools, appsNote, approvalMap } from "./tools";
+import { appTools } from "@/lib/connections";
 
 const newId = createIdGenerator({ prefix: "msg", size: 16 });
 
@@ -44,13 +45,14 @@ export async function runAgent(userId: string, agent: Agent, trigger: RunTrigger
     const messages: UIMessage[] = [...(saved?.messages ?? []).slice(-30), prompt];
     const { model, info } = resolveModel(agent.model, await keyRing(userId), { text: agent.job, tier: "balanced" });
 
+    const apps = await appTools(userId);
     const result = streamText({
       model,
       maxRetries: 1,
-      system: `${context.system}\n\nThis is a background run: the user isn't watching. Don't ask questions in text; finish the job or use callUser.`,
+      system: `${context.system}${appsNote(Object.keys(apps.tools), apps.notes)}\n\nThis is a background run: the user isn't watching. Don't ask questions in text; finish the job or use callUser.`,
       messages: await convertToModelMessages(messages),
-      tools: agentTools(userId, agent.id),
-      toolApproval: ALWAYS_ASK,
+      tools: { ...agentTools(userId, agent.id), ...apps.tools },
+      toolApproval: approvalMap(apps.ask),
       stopWhen: isStepCount(14),
     });
 
@@ -66,6 +68,7 @@ export async function runAgent(userId: string, agent: Agent, trigger: RunTrigger
     });
     const reader = stream.getReader();
     while (!(await reader.read()).done) {}
+    await apps.close();
 
     await db
       .insert(chats)

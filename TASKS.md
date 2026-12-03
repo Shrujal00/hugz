@@ -10,12 +10,13 @@ Deadline: **6 Dec 2026, 11:59 pm IST** (public repo + README + demo video).
 
 | ✅ Done today | 🔨 In progress | ⏭️ Up next |
 |---|---|---|
-| Hugz Auto: Light / Balanced / Smart, fallback to the next model, model chip, "Try a smarter model" | App connections through each app's official MCP server | Evals with a success rate + Keploy API tests |
-| Hugz Router in Settings → Models (link + token) | | "How Hugz compares" (Hermes, n8n, Grok Bot): README + website |
-| Several keys per provider, used in turn | | Remove old Tauri app, README, make the repo public |
+| Hugz Auto: Light / Balanced / Smart, fallback to the next model, model chip, "Try a smarter model" | Evals with a success rate + Keploy API tests | "How Hugz compares" (Hermes, n8n, Grok Bot): README + website |
+| Hugz Router in Settings → Models (link + token) | | Remove old Tauri app, README, make the repo public |
+| Several keys per provider, used in turn | | |
 | Scheduler: plain-words schedules in your time zone, run history, `/api/cron`, Run now, next run in the header | | |
 | Cloudflare cron Worker (`cron/`) + `npm run worker` for local | | |
 | Browser for Hugz: open, click, type, keys, screenshot preview, take over; spots logins / CAPTCHAs / payments and calls you; buttons that submit/buy/send ask first | | |
+| Apps through official MCP servers: one-click sign-in (Linear, Notion, Vercel, Cloudflare, Higgsfield), tokens (GitHub, Slack, ElevenLabs, fal, Replicate), your n8n, any MCP link; writes ask first | | |
 
 ---
 
@@ -71,10 +72,10 @@ Deadline: **6 Dec 2026, 11:59 pm IST** (public repo + README + demo video).
 
 ## Connections (one click for everyone)
 
-- [ ] Slack
-- [ ] Linear
-- [ ] Notion
-- [ ] GitHub
+- [x] Slack (official MCP, token from your Slack app)
+- [x] Linear (official MCP, one-click sign-in)
+- [x] Notion (official MCP, one-click sign-in)
+- [x] GitHub (official MCP, token)
 - [ ] Google Calendar
 - [ ] Google Drive / Sheets
 - [ ] Gmail (needs Google's security review for real users; up to 100 test users before that)
@@ -93,15 +94,15 @@ Deadline: **6 Dec 2026, 11:59 pm IST** (public repo + README + demo video).
 
 Connected through each provider's hosted MCP server where one exists. The user connects their own account in one click.
 
-- [ ] ElevenLabs: voice (read replies aloud, voice notes, calls with a real voice), sound effects, music
+- [x] ElevenLabs (connect in Apps): voice (read replies aloud, voice notes, calls with a real voice), sound effects, music
   - Hosted MCP: `api.elevenlabs.io/v1/mcp` (their local server was retired in Aug 2026). Check which tools it really exposes: the docs mainly list agent tools
-- [ ] Higgsfield: image and video generation (Sora, Veo, Kling and 30+ models), hosted MCP `mcp.higgsfield.ai/mcp`
-- [ ] fal.ai: image, video and audio models, hosted MCP `mcp.fal.ai/mcp` (check which endpoint is current)
-- [ ] Replicate: thousands of open models, hosted MCP `mcp.replicate.com`
+- [x] Higgsfield (connect in Apps, one-click sign-in): image and video generation (Sora, Veo, Kling and 30+ models), hosted MCP `mcp.higgsfield.ai/mcp`
+- [x] fal.ai (connect in Apps): image, video and audio models, hosted MCP `mcp.fal.ai/mcp` (check which endpoint is current)
+- [x] Replicate (connect in Apps): thousands of open models, hosted MCP `mcp.replicate.com`
 - [ ] Runway: video, hosted MCP reported at `mcp.runwayml.com/mcp` (sources conflict: check it still exists)
 - [ ] Also look at: Luma (no MCP found yet), Kling, Suno / Udio (music), Ideogram and Recraft (images with text), Stability, Black Forest Labs (Flux), HeyGen (talking avatars)
 - [ ] Show generated images, audio and video right in the chat, with download
-- [ ] Spending: generations cost credits on the user's account, so ask before big or expensive ones
+- [x] Spending: generations cost credits on the user's account, so every generation asks first
 - [ ] Website: "Creative powers" section
 
 ## Browsing

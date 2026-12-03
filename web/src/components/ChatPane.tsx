@@ -719,6 +719,10 @@ function ToolView({
     return <Status tone="busy">Reading {host}…</Status>;
   }
 
+  if (name.includes("__")) {
+    return <AppToolView name={name} part={part} onApprove={onApprove} />;
+  }
+
   if (name.startsWith("browser")) {
     return <BrowserView name={name} part={part} input={input} output={output} onApprove={onApprove} />;
   }
@@ -764,6 +768,36 @@ function ToolView({
   }
 
   return <Status tone="busy">{name}</Status>;
+}
+
+function AppToolView({ name, part, onApprove }: { name: string; part: ToolPart; onApprove: (approvalId: string, approved: boolean) => void }) {
+  const [app, ...rest] = name.split("__");
+  const action = rest.join("__").replace(/[_-]+/g, " ");
+  const appName = app.charAt(0).toUpperCase() + app.slice(1);
+  if (part.state === "approval-requested" && !part.approval.isAutomatic) {
+    return (
+      <div className="max-w-xl rounded-2xl border border-sun/30 bg-surface p-4">
+        <p className="text-xs font-semibold uppercase tracking-wide text-sun">
+          {appName}: {action}?
+        </p>
+        <pre className="mt-3 max-h-56 overflow-auto whitespace-pre-wrap break-words rounded-xl bg-surface-2 p-3 font-mono text-[12.5px] leading-relaxed text-muted">
+          {JSON.stringify(part.input ?? {}, null, 2)}
+        </pre>
+        <div className="mt-3 flex gap-2">
+          <button type="button" onClick={() => onApprove(part.approval.id, true)} className="rounded-full bg-mint px-4 py-2 text-sm font-semibold text-ink">
+            Approve
+          </button>
+          <button type="button" onClick={() => onApprove(part.approval.id, false)} className="rounded-full bg-surface-3 px-4 py-2 text-sm font-semibold">
+            Decline
+          </button>
+        </div>
+      </div>
+    );
+  }
+  if (part.state === "output-denied") return <Status tone="bad">You declined {appName}: {action}</Status>;
+  if (part.state === "output-error") return <Status tone="bad">{appName} couldn&apos;t {action}</Status>;
+  if (part.state === "output-available") return <Status tone="good">{appName}: {action}</Status>;
+  return <Status tone="busy">{appName}: {action}…</Status>;
 }
 
 const BLOCKER_LABEL: Record<string, string> = { captcha: "Needs you: CAPTCHA", login: "Needs you: sign in", payment: "Needs you: payment" };

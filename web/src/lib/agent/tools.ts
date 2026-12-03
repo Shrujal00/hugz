@@ -174,3 +174,13 @@ export function homeTools(userId: string) {
 }
 
 export const ALWAYS_ASK = { callUser: "user-approval", sendEmail: "user-approval", browserSubmit: "user-approval" } as const;
+
+export function approvalMap(extra: string[] = []) {
+  return { ...ALWAYS_ASK, ...Object.fromEntries(extra.map((n) => [n, "user-approval" as const])) };
+}
+
+export function appsNote(names: string[], notes: string[]) {
+  if (!names.length && !notes.length) return "";
+  const apps = [...new Set(names.map((n) => n.split("__")[0]))];
+  return `\n\nConnected apps: ${apps.join(", ") || "none answering"}. Their tools start with the app name. Reading is free; anything that writes, posts, sends or deletes asks the user first.${notes.length ? `\n${notes.join("\n")}` : ""}`;
+}
