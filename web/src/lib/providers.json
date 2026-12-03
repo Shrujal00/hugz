@@ -3219,5 +3219,1681 @@
     "name": "Step-1o Turbo Vision"
    }
   ]
+ },
+ {
+  "id": "sambanova",
+  "name": "SambaNova",
+  "kind": "compatible",
+  "baseURL": "https://api.sambanova.ai/v1",
+  "env": [
+   "SAMBANOVA_API_KEY"
+  ],
+  "blurb": "Free tier · 2 free models",
+  "keysUrl": "https://cloud.sambanova.ai/apis",
+  "freeTier": true,
+  "models": [
+   {
+    "id": "gpt-oss-120b",
+    "name": "gpt-oss-120b",
+    "free": true
+   },
+   {
+    "id": "gemma-4-31B-it",
+    "name": "gemma-4-31B-it",
+    "free": true
+   }
+  ]
+ },
+ {
+  "id": "cohere",
+  "name": "Cohere",
+  "kind": "compatible",
+  "baseURL": "https://api.cohere.ai/compatibility/v1",
+  "env": [
+   "COHERE_API_KEY"
+  ],
+  "blurb": "Free tier · 5 free models",
+  "keysUrl": "https://dashboard.cohere.com/api-keys",
+  "freeTier": true,
+  "models": [
+   {
+    "id": "command-a-reasoning-08-2025",
+    "name": "command-a-reasoning-08-2025",
+    "free": true
+   },
+   {
+    "id": "command-a-03-2025",
+    "name": "command-a-03-2025",
+    "free": true
+   },
+   {
+    "id": "command-r7b-12-2024",
+    "name": "command-r7b-12-2024",
+    "free": true
+   },
+   {
+    "id": "command-r-plus-08-2024",
+    "name": "command-r-plus-08-2024",
+    "free": true
+   },
+   {
+    "id": "command-r-08-2024",
+    "name": "command-r-08-2024",
+    "free": true
+   },
+   {
+    "id": "command-a-plus-05-2026",
+    "name": "command-a-plus-05-2026"
+   }
+  ]
+ },
+ {
+  "id": "pollinations",
+  "name": "Pollinations",
+  "kind": "compatible",
+  "baseURL": "https://text.pollinations.ai/openai",
+  "env": [
+   "POLLINATIONS_API_KEY"
+  ],
+  "blurb": "Free tier · 24 free models",
+  "keysUrl": "https://auth.pollinations.ai",
+  "freeTier": true,
+  "models": [
+   {
+    "id": "openai",
+    "name": "openai",
+    "free": true
+   },
+   {
+    "id": "openai-fast",
+    "name": "openai-fast",
+    "free": true
+   },
+   {
+    "id": "openai-large",
+    "name": "openai-large",
+    "free": true
+   },
+   {
+    "id": "qwen-coder",
+    "name": "qwen-coder",
+    "free": true
+   },
+   {
+    "id": "mistral",
+    "name": "mistral",
+    "free": true
+   },
+   {
+    "id": "gemini-flash-lite-3.1",
+    "name": "gemini-flash-lite-3.1",
+    "free": true
+   },
+   {
+    "id": "deepseek",
+    "name": "deepseek",
+    "free": true
+   },
+   {
+    "id": "grok",
+    "name": "grok",
+    "free": true
+   },
+   {
+    "id": "grok-large",
+    "name": "grok-large",
+    "free": true
+   },
+   {
+    "id": "gemini-search",
+    "name": "gemini-search",
+    "free": true
+   },
+   {
+    "id": "perplexity-fast",
+    "name": "perplexity-fast",
+    "free": true
+   },
+   {
+    "id": "perplexity-reasoning",
+    "name": "perplexity-reasoning",
+    "free": true
+   },
+   {
+    "id": "kimi",
+    "name": "kimi",
+    "free": true
+   },
+   {
+    "id": "gemini-large",
+    "name": "gemini-large",
+    "free": true
+   },
+   {
+    "id": "nova-fast",
+    "name": "nova-fast",
+    "free": true
+   },
+   {
+    "id": "nova",
+    "name": "nova",
+    "free": true
+   },
+   {
+    "id": "glm",
+    "name": "glm",
+    "free": true
+   },
+   {
+    "id": "minimax",
+    "name": "minimax",
+    "free": true
+   },
+   {
+    "id": "mistral-large",
+    "name": "mistral-large",
+    "free": true
+   },
+   {
+    "id": "polly",
+    "name": "polly",
+    "free": true
+   },
+   {
+    "id": "qwen-coder-large",
+    "name": "qwen-coder-large",
+    "free": true
+   },
+   {
+    "id": "qwen-large",
+    "name": "qwen-large",
+    "free": true
+   },
+   {
+    "id": "qwen-vision",
+    "name": "qwen-vision",
+    "free": true
+   },
+   {
+    "id": "qwen-safety",
+    "name": "qwen-safety",
+    "free": true
+   },
+   {
+    "id": "gemini",
+    "name": "gemini"
+   },
+   {
+    "id": "gemini-fast",
+    "name": "gemini-fast"
+   },
+   {
+    "id": "midijourney",
+    "name": "midijourney"
+   },
+   {
+    "id": "midijourney-large",
+    "name": "midijourney-large"
+   },
+   {
+    "id": "claude-fast",
+    "name": "claude-fast"
+   },
+   {
+    "id": "claude",
+    "name": "claude"
+   },
+   {
+    "id": "claude-large",
+    "name": "claude-large"
+   }
+  ]
+ },
+ {
+  "id": "agnes",
+  "name": "Agnes AI",
+  "kind": "compatible",
+  "baseURL": "https://apihub.agnes-ai.com/v1",
+  "env": [
+   "AGNES_API_KEY"
+  ],
+  "blurb": "Free tier · 3 free models",
+  "keysUrl": "https://apihub.agnes-ai.com",
+  "freeTier": true,
+  "models": [
+   {
+    "id": "agnes-2.0-flash",
+    "name": "agnes-2.0-flash",
+    "free": true
+   },
+   {
+    "id": "agnes-2.5-flash",
+    "name": "agnes-2.5-flash",
+    "free": true
+   },
+   {
+    "id": "agnes-3.0-flash",
+    "name": "agnes-3.0-flash",
+    "free": true
+   }
+  ]
+ },
+ {
+  "id": "aion",
+  "name": "Aion",
+  "kind": "compatible",
+  "baseURL": "https://api.aionlabs.ai/v1",
+  "env": [
+   "AION_API_KEY"
+  ],
+  "blurb": "Free tier · 5 free models",
+  "keysUrl": "https://api.aionlabs.ai",
+  "freeTier": true,
+  "models": [
+   {
+    "id": "aion-labs/aion-3.0",
+    "name": "aion-3.0",
+    "free": true
+   },
+   {
+    "id": "aion-labs/aion-3.0-mini",
+    "name": "aion-3.0-mini",
+    "free": true
+   },
+   {
+    "id": "aion-labs/aion-2.0",
+    "name": "aion-2.0",
+    "free": true
+   },
+   {
+    "id": "aion-labs/aion-3.5",
+    "name": "aion-3.5",
+    "free": true
+   },
+   {
+    "id": "aion-labs/aion-3.5-mini",
+    "name": "aion-3.5-mini",
+    "free": true
+   },
+   {
+    "id": "aion-labs/aion-2.5",
+    "name": "aion-2.5"
+   }
+  ]
+ },
+ {
+  "id": "baichuan",
+  "name": "Baichuan",
+  "kind": "compatible",
+  "baseURL": "https://api.baichuan-ai.com/v1",
+  "env": [
+   "BAICHUAN_API_KEY"
+  ],
+  "blurb": "Free tier · 1 free models",
+  "keysUrl": "https://api.baichuan-ai.com",
+  "freeTier": true,
+  "models": [
+   {
+    "id": "Baichuan4",
+    "name": "Baichuan4",
+    "free": true
+   },
+   {
+    "id": "Baichuan4-Turbo",
+    "name": "Baichuan4-Turbo"
+   },
+   {
+    "id": "Baichuan4-Air",
+    "name": "Baichuan4-Air"
+   },
+   {
+    "id": "Baichuan3-Turbo",
+    "name": "Baichuan3-Turbo"
+   },
+   {
+    "id": "Baichuan3-Turbo-128k",
+    "name": "Baichuan3-Turbo-128k"
+   }
+  ]
+ },
+ {
+  "id": "baidu",
+  "name": "Baidu",
+  "kind": "compatible",
+  "baseURL": "https://qianfan.baidubce.com/v2",
+  "env": [
+   "BAIDU_API_KEY"
+  ],
+  "blurb": "Free tier · 1 free models",
+  "keysUrl": "https://qianfan.baidubce.com",
+  "freeTier": true,
+  "models": [
+   {
+    "id": "ernie-4.0-8k",
+    "name": "ernie-4.0-8k",
+    "free": true
+   },
+   {
+    "id": "ernie-5.1",
+    "name": "ernie-5.1"
+   },
+   {
+    "id": "ernie-5.0",
+    "name": "ernie-5.0"
+   },
+   {
+    "id": "ernie-x1.1",
+    "name": "ernie-x1.1"
+   },
+   {
+    "id": "ernie-4.5-turbo-128k",
+    "name": "ernie-4.5-turbo-128k"
+   },
+   {
+    "id": "ernie-4.5-turbo-32k",
+    "name": "ernie-4.5-turbo-32k"
+   },
+   {
+    "id": "ernie-4.5-turbo-vl",
+    "name": "ernie-4.5-turbo-vl"
+   },
+   {
+    "id": "ernie-4.5-21b-a3b",
+    "name": "ernie-4.5-21b-a3b"
+   },
+   {
+    "id": "ernie-4.5-0.3b",
+    "name": "ernie-4.5-0.3b"
+   },
+   {
+    "id": "ernie-4.0-turbo-128k",
+    "name": "ernie-4.0-turbo-128k"
+   },
+   {
+    "id": "ernie-4.0-turbo-8k",
+    "name": "ernie-4.0-turbo-8k"
+   },
+   {
+    "id": "ernie-3.5-8k",
+    "name": "ernie-3.5-8k"
+   },
+   {
+    "id": "ernie-speed-128k",
+    "name": "ernie-speed-128k"
+   },
+   {
+    "id": "ernie-speed-8k",
+    "name": "ernie-speed-8k"
+   },
+   {
+    "id": "ernie-lite-8k",
+    "name": "ernie-lite-8k"
+   },
+   {
+    "id": "ernie-tiny-8k",
+    "name": "ernie-tiny-8k"
+   }
+  ]
+ },
+ {
+  "id": "bazaarlink",
+  "name": "BazaarLink",
+  "kind": "compatible",
+  "baseURL": "https://bazaarlink.ai/api/v1",
+  "env": [
+   "BAZAARLINK_API_KEY"
+  ],
+  "blurb": "Free tier · 1 free models",
+  "keysUrl": "https://bazaarlink.ai",
+  "freeTier": true,
+  "models": [
+   {
+    "id": "auto:free",
+    "name": "auto",
+    "free": true
+   },
+   {
+    "id": "claude-opus-4.7",
+    "name": "claude-opus-4.7"
+   },
+   {
+    "id": "claude-sonnet-4.6",
+    "name": "claude-sonnet-4.6"
+   },
+   {
+    "id": "claude-haiku-4.5",
+    "name": "claude-haiku-4.5"
+   },
+   {
+    "id": "gpt-5.5",
+    "name": "gpt-5.5"
+   },
+   {
+    "id": "gpt-5.4",
+    "name": "gpt-5.4"
+   },
+   {
+    "id": "gpt-5.4-mini",
+    "name": "gpt-5.4-mini"
+   },
+   {
+    "id": "gpt-5.4-nano",
+    "name": "gpt-5.4-nano"
+   },
+   {
+    "id": "grok-4.3",
+    "name": "grok-4.3"
+   },
+   {
+    "id": "grok-4.20",
+    "name": "grok-4.20"
+   },
+   {
+    "id": "gemini-3.1-pro-preview",
+    "name": "gemini-3.1-pro-preview"
+   },
+   {
+    "id": "gemini-3-flash-preview",
+    "name": "gemini-3-flash-preview"
+   },
+   {
+    "id": "gemini-3.1-flash-lite-preview",
+    "name": "gemini-3.1-flash-lite-preview"
+   },
+   {
+    "id": "gemma-4-31b-it",
+    "name": "gemma-4-31b-it"
+   },
+   {
+    "id": "gemma-4-26b-a4b-it",
+    "name": "gemma-4-26b-a4b-it"
+   },
+   {
+    "id": "deepseek-v3.2",
+    "name": "deepseek-v3.2"
+   },
+   {
+    "id": "kimi-k2.6",
+    "name": "kimi-k2.6"
+   },
+   {
+    "id": "kimi-k2.5",
+    "name": "kimi-k2.5"
+   },
+   {
+    "id": "glm-5.1",
+    "name": "glm-5.1"
+   },
+   {
+    "id": "glm-5",
+    "name": "glm-5"
+   },
+   {
+    "id": "mimo-v2.5-pro",
+    "name": "mimo-v2.5-pro"
+   },
+   {
+    "id": "mimo-v2.5",
+    "name": "mimo-v2.5"
+   },
+   {
+    "id": "minimax-m3",
+    "name": "minimax-m3"
+   },
+   {
+    "id": "minimax-m2.7",
+    "name": "minimax-m2.7"
+   },
+   {
+    "id": "minimax-m2.5",
+    "name": "minimax-m2.5"
+   },
+   {
+    "id": "llama-4-maverick",
+    "name": "llama-4-maverick"
+   },
+   {
+    "id": "llama-4-scout",
+    "name": "llama-4-scout"
+   },
+   {
+    "id": "llama-3.3-70b-instruct",
+    "name": "llama-3.3-70b-instruct"
+   },
+   {
+    "id": "qwen3.6-plus",
+    "name": "qwen3.6-plus"
+   },
+   {
+    "id": "mistral-large-2512",
+    "name": "mistral-large-2512"
+   },
+   {
+    "id": "mistral-medium-3.1",
+    "name": "mistral-medium-3.1"
+   },
+   {
+    "id": "mistral-small-2603",
+    "name": "mistral-small-2603"
+   },
+   {
+    "id": "nemotron-3-super-120b-a12b",
+    "name": "nemotron-3-super-120b-a12b"
+   }
+  ]
+ },
+ {
+  "id": "byteplus",
+  "name": "BytePlus",
+  "kind": "compatible",
+  "baseURL": "https://ark.ap-southeast.bytepluses.com/api/v3",
+  "env": [
+   "BYTEPLUS_API_KEY"
+  ],
+  "blurb": "Free tier · 14 free models",
+  "keysUrl": "https://ark.ap-southeast.bytepluses.com",
+  "freeTier": true,
+  "models": [
+   {
+    "id": "dola-seed-2-1-turbo-260628",
+    "name": "dola-seed-2-1-turbo-260628",
+    "free": true
+   },
+   {
+    "id": "seed-2-0-lite-260428",
+    "name": "seed-2-0-lite-260428",
+    "free": true
+   },
+   {
+    "id": "seed-2-0-mini-260428",
+    "name": "seed-2-0-mini-260428",
+    "free": true
+   },
+   {
+    "id": "seed-2-0-code-preview-260328",
+    "name": "seed-2-0-code-preview-260328",
+    "free": true
+   },
+   {
+    "id": "seed-2-0-pro-260328",
+    "name": "seed-2-0-pro-260328",
+    "free": true
+   },
+   {
+    "id": "deepseek-v4-1-flash-economy-261017",
+    "name": "deepseek-v4-1-flash-economy-261017",
+    "free": true
+   },
+   {
+    "id": "deepseek-v4-1-flash-261017",
+    "name": "deepseek-v4-1-flash-261017",
+    "free": true
+   },
+   {
+    "id": "deepseek-v4-1-flash-260910",
+    "name": "deepseek-v4-1-flash-260910",
+    "free": true
+   },
+   {
+    "id": "deepseek-v4-pro-ga-260813",
+    "name": "deepseek-v4-pro-ga-260813",
+    "free": true
+   },
+   {
+    "id": "deepseek-v4-flash-ga-260731",
+    "name": "deepseek-v4-flash-ga-260731",
+    "free": true
+   },
+   {
+    "id": "deepseek-v4-flash-260425",
+    "name": "deepseek-v4-flash-260425",
+    "free": true
+   },
+   {
+    "id": "deepseek-v4-pro-260425",
+    "name": "deepseek-v4-pro-260425",
+    "free": true
+   },
+   {
+    "id": "glm-5-3-flash-260828",
+    "name": "glm-5-3-flash-260828",
+    "free": true
+   },
+   {
+    "id": "glm-5-2-260617",
+    "name": "glm-5-2-260617",
+    "free": true
+   },
+   {
+    "id": "seed-2.0",
+    "name": "seed-2.0"
+   },
+   {
+    "id": "kimi-k2-thinking",
+    "name": "kimi-k2-thinking"
+   },
+   {
+    "id": "glm-4.7",
+    "name": "glm-4.7"
+   },
+   {
+    "id": "gpt-oss-120b",
+    "name": "gpt-oss-120b"
+   }
+  ]
+ },
+ {
+  "id": "bytez",
+  "name": "Bytez",
+  "kind": "compatible",
+  "baseURL": "https://api.bytez.com/models/v2/openai/v1",
+  "env": [
+   "BYTEZ_API_KEY"
+  ],
+  "blurb": "Free tier · 1 free models",
+  "keysUrl": "https://api.bytez.com",
+  "freeTier": true,
+  "models": [
+   {
+    "id": "mistralai/Mistral-7B-Instruct-v0.3",
+    "name": "Mistral-7B-Instruct-v0.3",
+    "free": true
+   }
+  ]
+ },
+ {
+  "id": "dgrid",
+  "name": "DGrid",
+  "kind": "compatible",
+  "baseURL": "https://api.dgrid.ai/v1",
+  "env": [
+   "DGRID_API_KEY"
+  ],
+  "blurb": "Free tier · 1 free models",
+  "keysUrl": "https://api.dgrid.ai",
+  "freeTier": true,
+  "models": [
+   {
+    "id": "dgridai/free",
+    "name": "free",
+    "free": true
+   }
+  ]
+ },
+ {
+  "id": "doubao",
+  "name": "Doubao (Volcengine)",
+  "kind": "compatible",
+  "baseURL": "https://ark.cn-beijing.volces.com/api/v3",
+  "env": [
+   "DOUBAO_API_KEY"
+  ],
+  "blurb": "Free tier · 3 free models",
+  "keysUrl": "https://ark.cn-beijing.volces.com",
+  "freeTier": true,
+  "models": [
+   {
+    "id": "doubao-seed-2-1-pro-260915",
+    "name": "doubao-seed-2-1-pro-260915",
+    "free": true
+   },
+   {
+    "id": "doubao-seed-2-1-lite-260915",
+    "name": "doubao-seed-2-1-lite-260915",
+    "free": true
+   },
+   {
+    "id": "doubao-seed-2-1-turbo-260628",
+    "name": "doubao-seed-2-1-turbo-260628",
+    "free": true
+   },
+   {
+    "id": "doubao-seed-1-8-251228",
+    "name": "doubao-seed-1-8-251228"
+   },
+   {
+    "id": "doubao-seed-1-6-251015",
+    "name": "doubao-seed-1-6-251015"
+   },
+   {
+    "id": "doubao-seed-1-6-flash-250828",
+    "name": "doubao-seed-1-6-flash-250828"
+   },
+   {
+    "id": "doubao-1-5-pro-32k-250115",
+    "name": "doubao-1-5-pro-32k-250115"
+   },
+   {
+    "id": "doubao-pro-32k",
+    "name": "doubao-pro-32k"
+   }
+  ]
+ },
+ {
+  "id": "free-ai",
+  "name": "Free AI",
+  "kind": "compatible",
+  "baseURL": "https://api.free.ai/v1",
+  "env": [
+   "FREE_AI_API_KEY"
+  ],
+  "blurb": "Free tier · 9 free models",
+  "keysUrl": "https://api.free.ai",
+  "freeTier": true,
+  "models": [
+   {
+    "id": "qwen7b",
+    "name": "qwen7b",
+    "free": true
+   },
+   {
+    "id": "qwen-coder",
+    "name": "qwen-coder",
+    "free": true
+   },
+   {
+    "id": "qwen3-coder",
+    "name": "qwen3-coder",
+    "free": true
+   },
+   {
+    "id": "mistral",
+    "name": "mistral",
+    "free": true
+   },
+   {
+    "id": "qwen3-8b",
+    "name": "qwen3-8b",
+    "free": true
+   },
+   {
+    "id": "deepseek-r1-7b",
+    "name": "deepseek-r1-7b",
+    "free": true
+   },
+   {
+    "id": "qwen-vl",
+    "name": "qwen-vl",
+    "free": true
+   },
+   {
+    "id": "qwen25-vl",
+    "name": "qwen25-vl",
+    "free": true
+   },
+   {
+    "id": "moondream2",
+    "name": "moondream2",
+    "free": true
+   }
+  ]
+ },
+ {
+  "id": "freemodel-dev",
+  "name": "Freemodel",
+  "kind": "compatible",
+  "baseURL": "https://api.freemodel.dev/v1",
+  "env": [
+   "FREEMODEL_DEV_API_KEY"
+  ],
+  "blurb": "Free tier · 4 free models",
+  "keysUrl": "https://api.freemodel.dev",
+  "freeTier": true,
+  "models": [
+   {
+    "id": "gpt-5.5",
+    "name": "gpt-5.5",
+    "free": true
+   },
+   {
+    "id": "gpt-5.4",
+    "name": "gpt-5.4",
+    "free": true
+   },
+   {
+    "id": "gpt-5.4-mini",
+    "name": "gpt-5.4-mini",
+    "free": true
+   },
+   {
+    "id": "gpt-5.3-codex",
+    "name": "gpt-5.3-codex",
+    "free": true
+   }
+  ]
+ },
+ {
+  "id": "inference-net",
+  "name": "Inference.net",
+  "kind": "compatible",
+  "baseURL": "https://api.inference.net/v1",
+  "env": [
+   "INFERENCE_NET_API_KEY"
+  ],
+  "blurb": "Free tier · 3 free models",
+  "keysUrl": "https://api.inference.net",
+  "freeTier": true,
+  "models": [
+   {
+    "id": "meta-llama/Llama-3.3-70B-Instruct",
+    "name": "Llama-3.3-70B-Instruct",
+    "free": true
+   },
+   {
+    "id": "deepseek-ai/DeepSeek-R1",
+    "name": "DeepSeek-R1",
+    "free": true
+   },
+   {
+    "id": "Qwen/Qwen2.5-72B-Instruct",
+    "name": "Qwen2.5-72B-Instruct",
+    "free": true
+   }
+  ]
+ },
+ {
+  "id": "kenari",
+  "name": "Kenari",
+  "kind": "compatible",
+  "baseURL": "https://kenari.id/v1",
+  "env": [
+   "KENARI_API_KEY"
+  ],
+  "blurb": "Free tier · 15 free models",
+  "keysUrl": "https://kenari.id",
+  "freeTier": true,
+  "models": [
+   {
+    "id": "beam-1-0:free",
+    "name": "beam-1-0",
+    "free": true
+   },
+   {
+    "id": "ernie-5-5-flash-preview:free",
+    "name": "ernie-5-5-flash-preview",
+    "free": true
+   },
+   {
+    "id": "flint-v1-0:free",
+    "name": "flint-v1-0",
+    "free": true
+   },
+   {
+    "id": "glm-4-6v-flash:free",
+    "name": "glm-4-6v-flash",
+    "free": true
+   },
+   {
+    "id": "glm-4-7-flash:free",
+    "name": "glm-4-7-flash",
+    "free": true
+   },
+   {
+    "id": "hy4-flash:free",
+    "name": "hy4-flash",
+    "free": true
+   },
+   {
+    "id": "laguna-xs-2-1:free",
+    "name": "laguna-xs-2-1",
+    "free": true
+   },
+   {
+    "id": "lfm-3-1-7b:free",
+    "name": "lfm-3-1-7b",
+    "free": true
+   },
+   {
+    "id": "longcat-2-5:free",
+    "name": "longcat-2-5",
+    "free": true
+   },
+   {
+    "id": "nemotron-3-5-lightning:free",
+    "name": "nemotron-3-5-lightning",
+    "free": true
+   },
+   {
+    "id": "nemotron-3-5-super-vl:free",
+    "name": "nemotron-3-5-super-vl",
+    "free": true
+   },
+   {
+    "id": "nemotron-3-nano-omni-30b-a3b-reasoning:free",
+    "name": "nemotron-3-nano-omni-30b-a3b-reasoning",
+    "free": true
+   },
+   {
+    "id": "nemotron-3-ultra-550b-a55b:free",
+    "name": "nemotron-3-ultra-550b-a55b",
+    "free": true
+   },
+   {
+    "id": "particle-1:free",
+    "name": "particle-1",
+    "free": true
+   },
+   {
+    "id": "solar-mini4:free",
+    "name": "solar-mini4",
+    "free": true
+   }
+  ]
+ },
+ {
+  "id": "liquid",
+  "name": "Liquid",
+  "kind": "compatible",
+  "baseURL": "https://inference.liquid.ai/v1",
+  "env": [
+   "LIQUID_API_KEY"
+  ],
+  "blurb": "Free tier · 1 free models",
+  "keysUrl": "https://inference.liquid.ai",
+  "freeTier": true,
+  "models": [
+   {
+    "id": "liquid-lfm-40b",
+    "name": "liquid-lfm-40b",
+    "free": true
+   }
+  ]
+ },
+ {
+  "id": "meganova-ai",
+  "name": "MegaNova AI",
+  "kind": "compatible",
+  "baseURL": "https://api.meganova.ai/v1",
+  "env": [
+   "MEGANOVA_AI_API_KEY"
+  ],
+  "blurb": "Free tier · 5 free models",
+  "keysUrl": "https://api.meganova.ai",
+  "freeTier": true,
+  "models": [
+   {
+    "id": "mistralai/Mistral-Small-3.2-24B-Instruct-2506",
+    "name": "Mistral-Small-3.2-24B-Instruct-2506",
+    "free": true
+   },
+   {
+    "id": "Sao10K/L3-70B-Euryale-v2.1",
+    "name": "L3-70B-Euryale-v2.1",
+    "free": true
+   },
+   {
+    "id": "Sao10K/L3-8B-Stheno-v3.2",
+    "name": "L3-8B-Stheno-v3.2",
+    "free": true
+   },
+   {
+    "id": "BruhzWater/Sapphira-L3.3-70b-0.1",
+    "name": "Sapphira-L3.3-70b-0.1",
+    "free": true
+   },
+   {
+    "id": "FallenMerick/MN-Violet-Lotus-12B",
+    "name": "MN-Violet-Lotus-12B",
+    "free": true
+   }
+  ]
+ },
+ {
+  "id": "modelscope",
+  "name": "ModelScope",
+  "kind": "compatible",
+  "baseURL": "https://api-inference.modelscope.cn/v1",
+  "env": [
+   "MODELSCOPE_API_KEY"
+  ],
+  "blurb": "Free tier · 2 free models",
+  "keysUrl": "https://api-inference.modelscope.cn",
+  "freeTier": true,
+  "models": [
+   {
+    "id": "Qwen/Qwen3.5-397B-A17B",
+    "name": "Qwen3.5-397B-A17B",
+    "free": true
+   },
+   {
+    "id": "deepseek-ai/DeepSeek-V4-Pro",
+    "name": "DeepSeek-V4-Pro",
+    "free": true
+   }
+  ]
+ },
+ {
+  "id": "monsterapi",
+  "name": "MonsterAPI",
+  "kind": "compatible",
+  "baseURL": "https://api.monsterapi.ai/v1",
+  "env": [
+   "MONSTERAPI_API_KEY"
+  ],
+  "blurb": "Free tier · 1 free models",
+  "keysUrl": "https://api.monsterapi.ai",
+  "freeTier": true,
+  "models": [
+   {
+    "id": "llama-3-8b-fuse",
+    "name": "llama-3-8b-fuse",
+    "free": true
+   },
+   {
+    "id": "meta-llama/Meta-Llama-3.1-8B-Instruct",
+    "name": "Meta-Llama-3.1-8B-Instruct"
+   },
+   {
+    "id": "meta-llama/Llama-3.3-70B-Instruct",
+    "name": "Llama-3.3-70B-Instruct"
+   }
+  ]
+ },
+ {
+  "id": "naga-ac",
+  "name": "NagaAI",
+  "kind": "compatible",
+  "baseURL": "https://api.naga.ac/v1",
+  "env": [
+   "NAGA_AC_API_KEY"
+  ],
+  "blurb": "Free tier · 13 free models",
+  "keysUrl": "https://api.naga.ac",
+  "freeTier": true,
+  "models": [
+   {
+    "id": "inclusionai/ling-3.2-flash:free",
+    "name": "ling-3.2-flash",
+    "free": true
+   },
+   {
+    "id": "baidu/ernie-5.5-flash-preview:free",
+    "name": "ernie-5.5-flash-preview",
+    "free": true
+   },
+   {
+    "id": "liquid/lfm-3-1.7b:free",
+    "name": "lfm-3-1.7b",
+    "free": true
+   },
+   {
+    "id": "particle-ai/particle-1:free",
+    "name": "particle-1",
+    "free": true
+   },
+   {
+    "id": "recursive/flint-v1.0:free",
+    "name": "flint-v1.0",
+    "free": true
+   },
+   {
+    "id": "nvidia/nemotron-3.5-super-vl:free",
+    "name": "nemotron-3.5-super-vl",
+    "free": true
+   },
+   {
+    "id": "dots-studio/dots-3-note-preview:free",
+    "name": "dots-3-note-preview",
+    "free": true
+   },
+   {
+    "id": "nvidia/nemotron-3.5-lightning:free",
+    "name": "nemotron-3.5-lightning",
+    "free": true
+   },
+   {
+    "id": "nvidia/nemotron-3-ultra-550b-a55b:free",
+    "name": "nemotron-3-ultra-550b-a55b",
+    "free": true
+   },
+   {
+    "id": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+    "name": "nemotron-3-nano-omni-30b-a3b-reasoning",
+    "free": true
+   },
+   {
+    "id": "google/gemma-4-26b-a4b-it:free",
+    "name": "gemma-4-26b-a4b-it",
+    "free": true
+   },
+   {
+    "id": "google/gemma-4-31b-it:free",
+    "name": "gemma-4-31b-it",
+    "free": true
+   },
+   {
+    "id": "google/gemini-2.5-flash:free",
+    "name": "gemini-2.5-flash",
+    "free": true
+   }
+  ]
+ },
+ {
+  "id": "nara",
+  "name": "Nara",
+  "kind": "compatible",
+  "baseURL": "https://router.bynara.id/v1",
+  "env": [
+   "NARA_API_KEY"
+  ],
+  "blurb": "Free tier · 1 free models",
+  "keysUrl": "https://router.bynara.id",
+  "freeTier": true,
+  "models": [
+   {
+    "id": "agnes-2.5-flash",
+    "name": "agnes-2.5-flash",
+    "free": true
+   },
+   {
+    "id": "agnes-2.0-flash",
+    "name": "agnes-2.0-flash"
+   },
+   {
+    "id": "laguna-s-2.1",
+    "name": "laguna-s-2.1"
+   },
+   {
+    "id": "minimax-m3-free",
+    "name": "minimax-m3-free"
+   },
+   {
+    "id": "mistral-large",
+    "name": "mistral-large"
+   },
+   {
+    "id": "mistral-medium-3-5",
+    "name": "mistral-medium-3-5"
+   },
+   {
+    "id": "qwen3.8-27b",
+    "name": "qwen3.8-27b"
+   },
+   {
+    "id": "stepfun-3.7-flash",
+    "name": "stepfun-3.7-flash"
+   }
+  ]
+ },
+ {
+  "id": "onomeo",
+  "name": "Onomeo",
+  "kind": "compatible",
+  "baseURL": "https://onomeo.com/v1",
+  "env": [
+   "ONOMEO_API_KEY"
+  ],
+  "blurb": "Free tier · 6 free models",
+  "keysUrl": "https://onomeo.com",
+  "freeTier": true,
+  "models": [
+   {
+    "id": "auto",
+    "name": "auto",
+    "free": true
+   },
+   {
+    "id": "gemma-4-31b",
+    "name": "gemma-4-31b",
+    "free": true
+   },
+   {
+    "id": "llama-4-scout",
+    "name": "llama-4-scout",
+    "free": true
+   },
+   {
+    "id": "mistral-small-3.1",
+    "name": "mistral-small-3.1",
+    "free": true
+   },
+   {
+    "id": "glm-4.7-flash",
+    "name": "glm-4.7-flash",
+    "free": true
+   },
+   {
+    "id": "glm-5.3",
+    "name": "glm-5.3",
+    "free": true
+   }
+  ]
+ },
+ {
+  "id": "ovhcloud",
+  "name": "OVHcloud",
+  "kind": "compatible",
+  "baseURL": "https://oai.endpoints.kepler.ai.cloud.ovh.net/v1",
+  "env": [
+   "OVHCLOUD_API_KEY"
+  ],
+  "blurb": "Free tier · 5 free models",
+  "keysUrl": "https://oai.endpoints.kepler.ai.cloud.ovh.net",
+  "freeTier": true,
+  "models": [
+   {
+    "id": "gpt-oss-120b",
+    "name": "gpt-oss-120b",
+    "free": true
+   },
+   {
+    "id": "gpt-oss-20b",
+    "name": "gpt-oss-20b",
+    "free": true
+   },
+   {
+    "id": "Qwen3.6-27B",
+    "name": "Qwen3.6-27B",
+    "free": true
+   },
+   {
+    "id": "Mistral-Small-3.2-24B-Instruct-2506",
+    "name": "Mistral-Small-3.2-24B-Instruct-2506",
+    "free": true
+   },
+   {
+    "id": "Qwen2.5-VL-72B-Instruct",
+    "name": "Qwen2.5-VL-72B-Instruct",
+    "free": true
+   }
+  ]
+ },
+ {
+  "id": "publicai",
+  "name": "PublicAI",
+  "kind": "compatible",
+  "baseURL": "https://api.publicai.co/v1",
+  "env": [
+   "PUBLICAI_API_KEY"
+  ],
+  "blurb": "Free tier · 3 free models",
+  "keysUrl": "https://api.publicai.co",
+  "freeTier": true,
+  "models": [
+   {
+    "id": "swiss-ai/apertus-70b-instruct",
+    "name": "apertus-70b-instruct",
+    "free": true
+   },
+   {
+    "id": "aisingapore/Qwen-SEA-LION-v4-32B-IT",
+    "name": "Qwen-SEA-LION-v4-32B-IT",
+    "free": true
+   },
+   {
+    "id": "allenai/Olmo-3-32B-Think",
+    "name": "Olmo-3-32B-Think",
+    "free": true
+   }
+  ]
+ },
+ {
+  "id": "reka",
+  "name": "Reka",
+  "kind": "compatible",
+  "baseURL": "https://api.reka.ai/v1",
+  "env": [
+   "REKA_API_KEY"
+  ],
+  "blurb": "Free tier · 2 free models",
+  "keysUrl": "https://api.reka.ai",
+  "freeTier": true,
+  "models": [
+   {
+    "id": "reka-flash-3",
+    "name": "reka-flash-3",
+    "free": true
+   },
+   {
+    "id": "reka-edge-2603",
+    "name": "reka-edge-2603",
+    "free": true
+   },
+   {
+    "id": "reka-flash",
+    "name": "reka-flash"
+   }
+  ]
+ },
+ {
+  "id": "requesty",
+  "name": "Requesty",
+  "kind": "compatible",
+  "baseURL": "https://router.requesty.ai/v1",
+  "env": [
+   "REQUESTY_API_KEY"
+  ],
+  "blurb": "Free tier · 5 free models",
+  "keysUrl": "https://router.requesty.ai",
+  "freeTier": true,
+  "models": [
+   {
+    "id": "nvidia/nemotron-3.5-lightning-30b-a3b",
+    "name": "nemotron-3.5-lightning-30b-a3b",
+    "free": true
+   },
+   {
+    "id": "nvidia/muse-glimmer-30b",
+    "name": "muse-glimmer-30b",
+    "free": true
+   },
+   {
+    "id": "nvidia/nemotron-3-ultra-550b-a55b",
+    "name": "nemotron-3-ultra-550b-a55b",
+    "free": true
+   },
+   {
+    "id": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+    "name": "nemotron-3-nano-omni-30b-a3b-reasoning",
+    "free": true
+   },
+   {
+    "id": "google/gemma-4-31b-it",
+    "name": "gemma-4-31b-it",
+    "free": true
+   }
+  ]
+ },
+ {
+  "id": "routeway",
+  "name": "Routeway",
+  "kind": "compatible",
+  "baseURL": "https://api.routeway.ai/v1",
+  "env": [
+   "ROUTEWAY_API_KEY"
+  ],
+  "blurb": "Free tier · 6 free models",
+  "keysUrl": "https://api.routeway.ai",
+  "freeTier": true,
+  "models": [
+   {
+    "id": "gemma-4-26b-a4b-it-chimerax:free",
+    "name": "gemma-4-26b-a4b-it-chimerax",
+    "free": true
+   },
+   {
+    "id": "gemma-4-26b-a4b-it-darksoul:free",
+    "name": "gemma-4-26b-a4b-it-darksoul",
+    "free": true
+   },
+   {
+    "id": "gemma-4-26b-a4b-it-luminous:free",
+    "name": "gemma-4-26b-a4b-it-luminous",
+    "free": true
+   },
+   {
+    "id": "gemma-4-26b-a4b-it-moonlight:free",
+    "name": "gemma-4-26b-a4b-it-moonlight",
+    "free": true
+   },
+   {
+    "id": "minimax-m3.1-flash:free",
+    "name": "minimax-m3.1-flash",
+    "free": true
+   },
+   {
+    "id": "gemma-4-26b-a4b-it-meromero:free",
+    "name": "gemma-4-26b-a4b-it-meromero",
+    "free": true
+   },
+   {
+    "id": "llama-3.3-70b-instruct:free",
+    "name": "llama-3.3-70b-instruct"
+   },
+   {
+    "id": "nemotron-3-nano-30b-a3b:free",
+    "name": "nemotron-3-nano-30b-a3b"
+   },
+   {
+    "id": "nemotron-nano-9b-v2:free",
+    "name": "nemotron-nano-9b-v2"
+   },
+   {
+    "id": "step-3.7-flash:free",
+    "name": "step-3.7-flash"
+   },
+   {
+    "id": "step-3.5-flash:free",
+    "name": "step-3.5-flash"
+   },
+   {
+    "id": "laguna-m.1:free",
+    "name": "laguna-m.1"
+   },
+   {
+    "id": "laguna-xs.2:free",
+    "name": "laguna-xs.2"
+   },
+   {
+    "id": "llama-3.2-3b-instruct:free",
+    "name": "llama-3.2-3b-instruct"
+   }
+  ]
+ },
+ {
+  "id": "scaleway",
+  "name": "Scaleway",
+  "kind": "compatible",
+  "baseURL": "https://api.scaleway.ai/v1",
+  "env": [
+   "SCALEWAY_API_KEY"
+  ],
+  "blurb": "Free tier · 3 free models",
+  "keysUrl": "https://api.scaleway.ai",
+  "freeTier": true,
+  "models": [
+   {
+    "id": "qwen3-235b-a22b-instruct-2507",
+    "name": "qwen3-235b-a22b-instruct-2507",
+    "free": true
+   },
+   {
+    "id": "mistral-small-3.2-24b-instruct-2506",
+    "name": "mistral-small-3.2-24b-instruct-2506",
+    "free": true
+   },
+   {
+    "id": "gpt-oss-120b",
+    "name": "gpt-oss-120b",
+    "free": true
+   },
+   {
+    "id": "llama-3.1-8b-instruct",
+    "name": "llama-3.1-8b-instruct"
+   },
+   {
+    "id": "deepseek-v3-0324",
+    "name": "deepseek-v3-0324"
+   }
+  ]
+ },
+ {
+  "id": "sealion",
+  "name": "SEA-LION",
+  "kind": "compatible",
+  "baseURL": "https://api.sea-lion.ai/v1",
+  "env": [
+   "SEALION_API_KEY"
+  ],
+  "blurb": "Free tier · 5 free models",
+  "keysUrl": "https://api.sea-lion.ai",
+  "freeTier": true,
+  "models": [
+   {
+    "id": "aisingapore/Llama-SEA-LION-v3.5-70B-R",
+    "name": "Llama-SEA-LION-v3.5-70B-R",
+    "free": true
+   },
+   {
+    "id": "aisingapore/Llama-SEA-LION-v3-70B-IT",
+    "name": "Llama-SEA-LION-v3-70B-IT",
+    "free": true
+   },
+   {
+    "id": "aisingapore/Gemma-SEA-LION-v4-27B-IT",
+    "name": "Gemma-SEA-LION-v4-27B-IT",
+    "free": true
+   },
+   {
+    "id": "aisingapore/Qwen-SEA-LION-v4.5-27B-IT",
+    "name": "Qwen-SEA-LION-v4.5-27B-IT",
+    "free": true
+   },
+   {
+    "id": "aisingapore/Qwen-SEA-LION-v4-32B-IT",
+    "name": "Qwen-SEA-LION-v4-32B-IT",
+    "free": true
+   }
+  ]
+ },
+ {
+  "id": "sensenova",
+  "name": "SenseNova",
+  "kind": "compatible",
+  "baseURL": "https://token.sensenova.cn/v1",
+  "env": [
+   "SENSENOVA_API_KEY"
+  ],
+  "blurb": "Free tier · 1 free models",
+  "keysUrl": "https://token.sensenova.cn",
+  "freeTier": true,
+  "models": [
+   {
+    "id": "sensechat",
+    "name": "sensechat",
+    "free": true
+   },
+   {
+    "id": "sensenova-6.7-flash-lite",
+    "name": "sensenova-6.7-flash-lite"
+   },
+   {
+    "id": "deepseek-v4-flash",
+    "name": "deepseek-v4-flash"
+   },
+   {
+    "id": "glm-5.2",
+    "name": "glm-5.2"
+   }
+  ]
+ },
+ {
+  "id": "sparkdesk",
+  "name": "iFlytek Spark",
+  "kind": "compatible",
+  "baseURL": "https://spark-api-open.xf-yun.com/v1",
+  "env": [
+   "SPARKDESK_API_KEY"
+  ],
+  "blurb": "Free tier · 1 free models",
+  "keysUrl": "https://spark-api-open.xf-yun.com",
+  "freeTier": true,
+  "models": [
+   {
+    "id": "lite",
+    "name": "lite",
+    "free": true
+   },
+   {
+    "id": "4.0Ultra",
+    "name": "4.0Ultra"
+   },
+   {
+    "id": "generalv3",
+    "name": "generalv3"
+   },
+   {
+    "id": "pro-128k",
+    "name": "pro-128k"
+   }
+  ]
+ },
+ {
+  "id": "tokenharbor",
+  "name": "TokenHarbor",
+  "kind": "compatible",
+  "baseURL": "https://tokenharbor.ai/v1",
+  "env": [
+   "TOKENHARBOR_API_KEY"
+  ],
+  "blurb": "Free tier · 2 free models",
+  "keysUrl": "https://tokenharbor.ai",
+  "freeTier": true,
+  "models": [
+   {
+    "id": "deepseek-v4.1-flash:free",
+    "name": "deepseek-v4.1-flash",
+    "free": true
+   },
+   {
+    "id": "mimo-v2.6-flash:free",
+    "name": "mimo-v2.6-flash",
+    "free": true
+   }
+  ]
+ },
+ {
+  "id": "zylo-api",
+  "name": "Zylo AI",
+  "kind": "compatible",
+  "baseURL": "https://api.zyloai.net/v1",
+  "env": [
+   "ZYLO_API_API_KEY"
+  ],
+  "blurb": "Free tier · 10 free models",
+  "keysUrl": "https://api.zyloai.net",
+  "freeTier": true,
+  "models": [
+   {
+    "id": "nemotron-3.5-lightning",
+    "name": "nemotron-3.5-lightning",
+    "free": true
+   },
+   {
+    "id": "nemotron-3-omni",
+    "name": "nemotron-3-omni",
+    "free": true
+   },
+   {
+    "id": "laguna-xs-2.1",
+    "name": "laguna-xs-2.1",
+    "free": true
+   },
+   {
+    "id": "nemotron-3.5-bolt",
+    "name": "nemotron-3.5-bolt",
+    "free": true
+   },
+   {
+    "id": "nemotron-3.5-super-vl",
+    "name": "nemotron-3.5-super-vl",
+    "free": true
+   },
+   {
+    "id": "step-5-preview",
+    "name": "step-5-preview",
+    "free": true
+   },
+   {
+    "id": "nemotron-3-ultra",
+    "name": "nemotron-3-ultra",
+    "free": true
+   },
+   {
+    "id": "glm-5.3-flash",
+    "name": "glm-5.3-flash",
+    "free": true
+   },
+   {
+    "id": "minimax-m3.1-flash",
+    "name": "minimax-m3.1-flash",
+    "free": true
+   },
+   {
+    "id": "kimi-k3.1-pro",
+    "name": "kimi-k3.1-pro",
+    "free": true
+   }
+  ]
  }
 ]

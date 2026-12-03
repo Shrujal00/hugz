@@ -1,5 +1,5 @@
 {
-  "at": "2026-12-03T08:59:47.840Z",
+  "at": "2026-12-03T09:01:06.758Z",
   "pass": 144,
   "total": 144,
   "rate": 1,
@@ -258,7 +258,7 @@
       "name": "claude-haiku-5-5 is light",
       "ok": true,
       "detail": "",
-      "ms": 1
+      "ms": 0
     },
     {
       "suite": "Hugz Auto: model tiers",
@@ -391,7 +391,7 @@
       "name": "moves on after HTTP 500",
       "ok": true,
       "detail": "",
-      "ms": 1
+      "ms": 0
     },
     {
       "suite": "Fallback and keys",
@@ -440,7 +440,7 @@
       "name": "\"Every day at 8am\"",
       "ok": true,
       "detail": "",
-      "ms": 1
+      "ms": 0
     },
     {
       "suite": "Schedules in plain words",
@@ -461,7 +461,7 @@
       "name": "\"Every Monday and Thursday at 10\"",
       "ok": true,
       "detail": "",
-      "ms": 0
+      "ms": 1
     },
     {
       "suite": "Schedules in plain words",
@@ -559,7 +559,7 @@
       "name": "catches up a run missed by a few minutes",
       "ok": true,
       "detail": "",
-      "ms": 1
+      "ms": 0
     },
     {
       "suite": "Schedules in plain words",
@@ -573,7 +573,7 @@
       "name": "sendEmail waits for a yes and doesn't run",
       "ok": true,
       "detail": "",
-      "ms": 20
+      "ms": 18
     },
     {
       "suite": "Asks before acting",
@@ -713,21 +713,21 @@
       "name": "/plain → nothing",
       "ok": true,
       "detail": "",
-      "ms": 793
+      "ms": 792
     },
     {
       "suite": "Browser: spots when a person is needed",
       "name": "/login → login",
       "ok": true,
       "detail": "",
-      "ms": 633
+      "ms": 632
     },
     {
       "suite": "Browser: spots when a person is needed",
       "name": "/captcha → captcha",
       "ok": true,
       "detail": "",
-      "ms": 630
+      "ms": 633
     },
     {
       "suite": "Browser: spots when a person is needed",
@@ -741,35 +741,35 @@
       "name": "/pay → payment",
       "ok": true,
       "detail": "",
-      "ms": 633
+      "ms": 634
     },
     {
       "suite": "Browser: spots when a person is needed",
       "name": "won't type a password",
       "ok": true,
       "detail": "",
-      "ms": 651
+      "ms": 648
     },
     {
       "suite": "Browser: spots when a person is needed",
       "name": "won't type card details",
       "ok": true,
       "detail": "",
-      "ms": 649
+      "ms": 652
     },
     {
       "suite": "Browser: spots when a person is needed",
       "name": "types into a normal search box",
       "ok": true,
       "detail": "",
-      "ms": 666
+      "ms": 684
     },
     {
       "suite": "Olostep: client follows the documented API",
       "name": "scrape sends url_to_scrape + markdown with Bearer key",
       "ok": true,
       "detail": "",
-      "ms": 13
+      "ms": 12
     },
     {
       "suite": "Olostep: client follows the documented API",
@@ -797,7 +797,7 @@
       "name": "answer parses json_content",
       "ok": true,
       "detail": "",
-      "ms": 0
+      "ms": 1
     },
     {
       "suite": "Olostep: client follows the documented API",
@@ -818,7 +818,7 @@
       "name": "batch: create → poll → items (2 pages of cursor) → retrieve, in order",
       "ok": true,
       "detail": "",
-      "ms": 2506
+      "ms": 2509
     },
     {
       "suite": "Olostep: client follows the documented API",
@@ -839,7 +839,7 @@
       "name": "a refused key gives a plain message",
       "ok": true,
       "detail": "",
-      "ms": 1
+      "ms": 0
     },
     {
       "suite": "Web tools: Hugz works without any sponsor",
@@ -853,7 +853,7 @@
       "name": "out of Olostep credits → own crawler takes over",
       "ok": true,
       "detail": "",
-      "ms": 5
+      "ms": 6
     },
     {
       "suite": "Web tools: Hugz works without any sponsor",
@@ -874,14 +874,14 @@
       "name": "site map reads robots.txt → sitemap.xml and ranks by topic",
       "ok": true,
       "detail": "",
-      "ms": 2
+      "ms": 1
     },
     {
       "suite": "Web tools: Hugz works without any sponsor",
       "name": "reads a plain page without a browser",
       "ok": true,
       "detail": "",
-      "ms": 0
+      "ms": 1
     },
     {
       "suite": "Web tools: Hugz works without any sponsor",
@@ -895,7 +895,7 @@
       "name": "robots.txt: / → allowed",
       "ok": true,
       "detail": "",
-      "ms": 1
+      "ms": 0
     },
     {
       "suite": "Web tools: Hugz works without any sponsor",
@@ -972,7 +972,7 @@
       "name": "Free only never picks a paid model",
       "ok": true,
       "detail": "",
-      "ms": 0
+      "ms": 1
     },
     {
       "suite": "Free models first",
@@ -1000,7 +1000,7 @@
       "name": "Only paid keys and Free only explains what to do",
       "ok": true,
       "detail": "",
-      "ms": 0
+      "ms": 1
     },
     {
       "suite": "Free models first",
@@ -1063,14 +1063,14 @@
       "name": "ignores plain web pages",
       "ok": true,
       "detail": "",
-      "ms": 1
+      "ms": 0
     },
     {
       "suite": "Local folders (desktop)",
       "name": "file tools wait for the desktop app and return its answer",
       "ok": true,
       "detail": "",
-      "ms": 4
+      "ms": 6
     },
     {
       "suite": "Local folders (desktop)",
@@ -1084,7 +1084,7 @@
       "name": "no folders, no file tools in the prompt",
       "ok": true,
       "detail": "",
-      "ms": 1
+      "ms": 0
     }
   ]
 }

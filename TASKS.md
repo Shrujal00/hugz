@@ -132,7 +132,7 @@ Design notes: `docs/HUGZ_ROUTER.md` (OmniRoute deep dive)
 - [x] Fallback and error handling (rate limit, bad key, out of credits, unsupported model, context too long, provider down)
 - [x] Quota tracking per provider (requests and tokens, per minute/day/month window, streams included)
 - [x] Several keys per provider, used in turn
-- [ ] Keys entered only in the Hugz app, pushed to the router as secrets
+- [x] Keys entered only in the Hugz app, pushed to the router as secrets — done another way: every free provider from the router catalog is now in the Hugz app itself (68 providers, 44 free, 255 free models), so keys go in the app and Hugz routes them. Deploying the router stays optional
 - [ ] Host: Cloudflare Workers (free) — passes locally; deploy and check the 10 ms CPU limit on a real account
 - [ ] Host fallback: Vercel, then Render, then any Node host
 - [ ] Optional: run the router on the user's own computer

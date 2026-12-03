@@ -69,7 +69,9 @@ export function ModelsSettings({
       const i = FEATURED.indexOf(p.id);
       return i === -1 ? FEATURED.length : i;
     };
-    const sorted = providers.filter(match).sort((a, b) => rank(a) - rank(b) || a.label.localeCompare(b.label));
+    const sorted = providers
+      .filter(match)
+      .sort((a, b) => Number(Boolean(b.freeTier)) - Number(Boolean(a.freeTier)) || rank(a) - rank(b) || (b.freeModels ?? 0) - (a.freeModels ?? 0) || a.label.localeCompare(b.label));
     return { connected: sorted.filter((p) => p.ready), rest: sorted.filter((p) => !p.ready) };
   }, [providers, query]);
 
@@ -287,7 +289,10 @@ function ProviderRow({
           <ProviderLogo id={provider.id} />
         </span>
         <span className="min-w-0 flex-1">
-          <span className="block text-[15px] font-semibold">{provider.label}</span>
+          <span className="flex items-center gap-2 text-[15px] font-semibold">
+            {provider.label}
+            {provider.freeTier && <span className="rounded-full bg-mint/12 px-1.5 py-px text-[10.5px] font-semibold text-mint">Free</span>}
+          </span>
           <span className="block truncate text-[12.5px] text-muted">{provider.blurb}</span>
         </span>
         <Status provider={provider} justSaved={justSaved} />

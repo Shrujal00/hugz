@@ -75,6 +75,43 @@ const out = PROVIDERS.map((p) => {
   };
 });
 
+const ROUTER_SAME = { glm: "zai", "kilo-gateway": "kilo", gemini: "google", google: "google", moonshot: "moonshotai" };
+const ROUTER_NAMES = { agnes: "Agnes AI", nara: "Nara", byteplus: "BytePlus", doubao: "Doubao (Volcengine)", sensenova: "SenseNova", ovhcloud: "OVHcloud", "free-ai": "Free AI", "freemodel-dev": "Freemodel", "inference-net": "Inference.net", "meganova-ai": "MegaNova AI", "naga-ac": "NagaAI", publicai: "PublicAI", "zylo-api": "Zylo AI", sealion: "SEA-LION", monsterapi: "MonsterAPI", modelscope: "ModelScope", sparkdesk: "iFlytek Spark", tokenharbor: "TokenHarbor", bazaarlink: "BazaarLink", dgrid: "DGrid" };
+const routerCatalog = JSON.parse(readFileSync(new URL("../../router/src/catalog.json", import.meta.url), "utf8"));
+const have = new Set(out.map((p) => p.id));
+const added = [];
+for (const r of routerCatalog.providers) {
+  if (!r.free || r.keyless || have.has(r.id) || have.has(ROUTER_SAME[r.id])) continue;
+  const name = ROUTER_NAMES[r.id] ?? r.name;
+  const models = r.models
+    .filter((m) => !/(embed|rerank|whisper|tts|image|vision-only)/i.test(m.id))
+    .slice(0, MAX_MODELS)
+    .map((m) => ({ id: m.id, name: (m.id.split("/").pop() ?? m.id).replace(/:free$/, ""), ...(m.free ? { free: true } : {}) }));
+  if (!models.some((m) => m.free)) continue;
+  out.push({
+    id: r.id,
+    name,
+    kind: "compatible",
+    baseURL: r.baseUrl.replace(/\/+$/, ""),
+    env: [`${r.id.toUpperCase().replace(/[^A-Z0-9]/g, "_")}_API_KEY`],
+    blurb: `Free tier · ${models.filter((m) => m.free).length} free models`,
+    keysUrl: r.keysUrl,
+    freeTier: true,
+    models,
+  });
+  added.push(r.id);
+}
+
+const logoDir = new URL("../public/logos/providers/", import.meta.url);
+const TILE = ["#2ee6a6", "#3da9ff", "#9b7bff", "#ff6fcf", "#ffc53d", "#ff8a3d", "#ff5e57"];
+for (const [i, id] of added.entries()) {
+  const file = new URL(`${id}.svg`, logoDir);
+  if (existsSync(file)) continue;
+  const p = out.find((x) => x.id === id);
+  const letters = p.name.replace(/[^A-Za-z0-9 ]/g, "").split(/\s+/).filter(Boolean).map((w) => w[0]).join("").slice(0, 2).toUpperCase() || "AI";
+  writeFileSync(file, `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><rect width="24" height="24" rx="7" fill="${TILE[i % TILE.length]}"/><text x="12" y="16.2" text-anchor="middle" font-family="Figtree,Arial,sans-serif" font-size="${letters.length > 1 ? 10 : 12}" font-weight="700" fill="#0a0a0a">${letters}</text></svg>\n`);
+}
+
 writeFileSync(new URL("../src/lib/providers.json", import.meta.url), JSON.stringify(out, null, 1) + "\n");
 
 if (lobeDir) {
