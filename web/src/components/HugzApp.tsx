@@ -401,6 +401,7 @@ export function HugzApp() {
             onOpenSettings={() => setSettingsOpen("models")}
             defaultMode={defaultMode}
             onBusy={onBusy}
+            onOpenApps={() => setAppsOpen(null)}
           />
         )}
       </main>

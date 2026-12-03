@@ -75,7 +75,7 @@ Deadline: **6 Dec 2026, 11:59 pm IST** (public repo + README + demo video).
   - [x] Office worker: Inbox, Meetings, Expenses, Reports
   - [x] Freelancer: Invoices, Clients, Taxes, Portfolio
   - [x] Parent: School, Family calendar, Bills, Groceries
-- [ ] Make each starter Hugz really do its job (needs connections, scheduler, browser)
+- [x] Make each starter Hugz really do its job (needs connections, scheduler, browser) — schedule, web, browser and files work today; each Hugz shows "How I'll do this" with optional apps to connect and what's still coming (Gmail, Calendar)
 - [x] Suggest connections for each profession ("Picked for you" at the top of Apps, with why)
 - [x] Edit your name, profession and "about you" later in Settings — click your name at the bottom of the sidebar (You tab, with defaults)
 - [x] To decide: which personal details we ask for, and which can be skipped — only a first name; profession and "about you" are optional; never phone, address or ID. All editable in Settings → You

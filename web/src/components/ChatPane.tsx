@@ -13,6 +13,7 @@ import { api, platform } from "@/lib/platform";
 import { ACCEPT, DocCard, DocChip, DocViewerProvider, attachmentLine, splitAttachments, uploadFile, type DocRef } from "./Files";
 import { IncomingCall } from "./IncomingCall";
 import { Mascot } from "./Mascot";
+import { planFor } from "@/lib/capabilities";
 import { mediaIn, type Media } from "@/lib/media";
 import { ModelPicker } from "./ModelPicker";
 import type { AgentRow, Chip, ModelMode, ModelsInfo } from "./types";
@@ -27,6 +28,7 @@ type Props = {
   onOpenSettings?: () => void;
   defaultMode?: ModelMode;
   onBusy?: (busy: boolean) => void;
+  onOpenApps?: () => void;
 };
 
 export function ChatPane(props: Props) {
@@ -59,7 +61,7 @@ const HOME_STARTERS = [
   "Draft polite replies to emails from my landlord and ask me before sending",
 ];
 
-function Conversation({ chatId, agent, models, onAgentsChanged, onSelect, onEdit, onOpenSettings, defaultMode, onBusy, initial }: Props & { initial: UIMessage[] }) {
+function Conversation({ chatId, agent, models, onAgentsChanged, onSelect, onEdit, onOpenSettings, defaultMode, onBusy, onOpenApps, initial }: Props & { initial: UIMessage[] }) {
   const isHome = chatId === "home";
   const [input, setInput] = useState("");
   const [attached, setAttached] = useState<DocRef[]>([]);
@@ -194,7 +196,7 @@ function Conversation({ chatId, agent, models, onAgentsChanged, onSelect, onEdit
         <div ref={scrollRef} className="min-h-0 flex-1 overflow-y-auto">
           <div className="mx-auto flex max-w-3xl flex-col gap-3 px-4 py-6 md:px-8">
             {messages.length === 0 && (
-              <EmptyState isHome={isHome} agent={agent} onPick={(t) => send(t)} />
+              <EmptyState isHome={isHome} agent={agent} onPick={(t) => send(t)} onOpenApps={onOpenApps} />
             )}
 
             {messages.map((m, i) => (
@@ -519,7 +521,7 @@ function ChatHeader({
   );
 }
 
-function EmptyState({ isHome, agent, onPick }: { isHome: boolean; agent: AgentRow | null; onPick: (t: string) => void }) {
+function EmptyState({ isHome, agent, onPick, onOpenApps }: { isHome: boolean; agent: AgentRow | null; onPick: (t: string) => void; onOpenApps?: () => void }) {
   const starters = isHome
     ? HOME_STARTERS
     : ["What can you do for me?", "Do your job now and show me the result", "What do you remember about me?"];
@@ -548,6 +550,71 @@ function EmptyState({ isHome, agent, onPick }: { isHome: boolean; agent: AgentRo
           </button>
         ))}
       </div>
+      {agent?.job && <JobPlan agent={agent} onOpenApps={onOpenApps} />}
+    </div>
+  );
+}
+
+function JobPlan({ agent, onOpenApps }: { agent: AgentRow; onOpenApps?: () => void }) {
+  const plan = planFor(agent.job, agent.schedule);
+  const [connected, setConnected] = useState<Set<string>>(new Set());
+  const [logos, setLogos] = useState<Record<string, string>>({});
+  useEffect(() => {
+    if (!plan.better.length) return;
+    let live = true;
+    api("/api/connections")
+      .then((r) => r.json())
+      .then((d: { connected?: { app: string }[]; apps?: { id: string; logo: string }[] }) => {
+        if (!live) return;
+        setConnected(new Set((d.connected ?? []).map((c) => c.app)));
+        setLogos(Object.fromEntries((d.apps ?? []).map((a) => [a.id, a.logo])));
+      })
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, [plan.better.length]);
+  return (
+    <div className="w-full max-w-xl rounded-[22px] border border-line bg-surface p-5 text-left">
+      <p className="font-mono text-[11px] uppercase tracking-[0.1em] text-faint">How I&apos;ll do this</p>
+      <ul className="mt-3 flex flex-col gap-2">
+        {plan.can.map((c) => (
+          <li key={c} className="flex items-start gap-2.5 text-[14px]">
+            <span className="mt-[3px] grid h-4 w-4 shrink-0 place-items-center rounded-full bg-mint/15 text-[10px] text-mint">✓</span>
+            {c}
+          </li>
+        ))}
+        {plan.later.map((c) => (
+          <li key={c} className="flex items-start gap-2.5 text-[13.5px] text-muted">
+            <span className="mt-[3px] grid h-4 w-4 shrink-0 place-items-center rounded-full bg-surface-3 text-[10px]">…</span>
+            {c}
+          </li>
+        ))}
+      </ul>
+      {plan.better.length > 0 && (
+        <>
+          <p className="mt-4 font-mono text-[11px] uppercase tracking-[0.1em] text-faint">Even better with (optional)</p>
+          <div className="mt-2 flex flex-wrap gap-2">
+            {plan.better.map((b) => {
+              const on = connected.has(b.app);
+              return (
+                <button
+                  key={b.app}
+                  type="button"
+                  disabled={on || !onOpenApps}
+                  onClick={onOpenApps}
+                  title={`${b.name}: ${b.why}`}
+                  className={`flex items-center gap-2 rounded-full border py-1.5 pl-1.5 pr-3 text-[13px] transition-colors ${on ? "border-mint/30 text-mint" : "border-line text-muted hover:border-fg/25 hover:text-fg"}`}
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  {logos[b.app] ? <img src={logos[b.app]} alt="" className="h-5 w-5 rounded-md object-contain" /> : <span className="h-5 w-5 rounded-md bg-surface-3" />}
+                  {on ? `${b.name} connected` : `${b.name}: ${b.why}`}
+                </button>
+              );
+            })}
+          </div>
+        </>
+      )}
     </div>
   );
 }
