@@ -82,11 +82,22 @@ export function agentTools(userId: string, chatId: string) {
 
     remember: tool({
       description:
-        "Save one short fact about the user or this job that will matter in future conversations (a preference, an account name, a recurring detail). Not for temporary details.",
-      inputSchema: z.object({ fact: z.string().min(3).max(300) }),
-      execute: async ({ fact }) => {
+        "Save one short fact about the user or this job that will matter in future conversations (a preference, an account name, a recurring detail). Not for temporary details. When a fact changed, pass the old fact as replaces so it's forgotten.",
+      inputSchema: z.object({
+        fact: z.string().min(3).max(300),
+        replaces: z.string().max(300).optional().describe("The old fact this one replaces, word for word as you remember it"),
+      }),
+      execute: async ({ fact, replaces }) => {
+        let forgot = 0;
+        if (replaces) {
+          const gone = await db
+            .delete(memories)
+            .where(and(eq(memories.userId, userId), eq(memories.chatId, chatId), eq(memories.fact, replaces)))
+            .returning({ id: memories.id });
+          forgot = gone.length;
+        }
         await db.insert(memories).values({ userId, chatId, fact });
-        return { saved: fact };
+        return { saved: fact, ...(replaces ? { replaced: forgot > 0 ? replaces : null } : {}) };
       },
     }),
 

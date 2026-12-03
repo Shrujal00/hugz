@@ -62,11 +62,12 @@ async function runTask(opts: { home?: boolean; job?: string; prompt: string; fix
     color: "mint",
     shape: "circle",
     model: null,
+    modelMode: null,
     schedule: null,
     createdAt: new Date(),
   };
   const system = opts.home ? homePrompt([], []) : agentPrompt(agent, []);
-  const { model, info } = resolveModel(MODEL, {}, { text: opts.prompt });
+  const { model, info } = resolveModel(MODEL, {}, { text: opts.prompt, mode: "any" });
   const r = streamText({
     model,
     system: system + "\n\nThe user's name is Asha.",
@@ -211,7 +212,7 @@ const TASKS: Task[] = [
 
 let available = true;
 try {
-  resolveModel(MODEL, {}, { text: "hi" });
+  resolveModel(MODEL, {}, { text: "hi", mode: "any" });
 } catch (err) {
   if (err instanceof ModelSetupError) available = false;
   else throw err;

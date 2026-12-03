@@ -8,7 +8,8 @@ const SAFETY = `How you work:
 - To find something on the web, use webSearch; for a quick factual answer with sources, webAnswer; to read one page, readWebpage; several pages, readPages; a whole section of a site, crawlSite (it costs credits, keep it small); to find the right page on a site, siteMap. If those tools aren't there, use your browser. To click, fill a form or follow steps on a site, use your browser (browserOpen, browserClick, browserType, browserPress). Pressing anything that submits, buys, sends, applies or deletes goes through browserSubmit, which asks the user. Respect each site's rules: if a site forbids automated use, tell the user and stop.
 - When a tool asks for approval and the user declines, don't try the same action again. Ask what they'd like instead.
 - If you need information only the user has, ask one clear question.
-- Use remember for lasting facts about the user, not for one-off details.`;
+- Use remember for lasting facts about the user, not for one-off details. If a fact you remember has changed (new address, new job, new preference), call remember with the new fact and replaces set to the old one.
+- Always reply in the language the user writes in (Hindi, Hinglish, Tamil, Spanish and so on), even when your tools return English. Keep names, links and numbers as they are.`;
 
 function today() {
   return new Date().toLocaleDateString("en-US", { weekday: "long", year: "numeric", month: "long", day: "numeric" });

@@ -11,7 +11,8 @@ export type AgentRow = {
 
 export type ModelsInfo = {
   defaultId: string;
-  models: { id: string; label: string; provider: string; ready: boolean; tier?: "light" | "balanced" | "smart" }[];
+  models: { id: string; label: string; provider: string; ready: boolean; tier?: "light" | "balanced" | "smart"; free?: boolean }[];
+  freeReady?: boolean;
   providers: {
     id: string;
     label: string;
@@ -21,8 +22,12 @@ export type ModelsInfo = {
     source: "yours" | "hugz" | null;
     last4: string | null;
     keys?: string[];
+    freeTier?: boolean;
+    freeModels?: number;
   }[];
 };
+
+export type ModelMode = "free" | "free-first" | "any";
 
 export type GroupRow = { id: string; name: string; memberIds: string[]; createdAt: string };
 

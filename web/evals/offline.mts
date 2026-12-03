@@ -54,7 +54,7 @@ const failing = (status: number, id = "bad") =>
   });
 
 function cand(id: string, m: LanguageModelV4, tier: Tier = "balanced"): Candidate {
-  return { id, label: id, tier, provider: id.split("/")[0], keyIndex: 0, make: () => m };
+  return { id, label: id, tier, provider: id.split("/")[0], keyIndex: 0, free: true, make: () => m };
 }
 
 function info(): RunInfo {
@@ -484,6 +484,36 @@ for (const [glob, path, ok] of [["/blog/**", "/blog/2026/post", true], ["/blog/*
   add(F, `glob ${glob} vs ${path}`, async () => eq(E.globToRegExp(glob).test(path), ok));
 }
 add(F, "html to text drops scripts and keeps lines", async () => eq(E.htmlToText("<p>Hi&nbsp;there</p><script>x()</script><li>A &amp; B</li>"), "Hi there\nA & B"));
+
+const M = await import("../src/lib/models");
+const K = await import("../src/lib/key-detect");
+const R = "Free models first";
+const ring = { groq: ["gsk_test"], openai: ["sk-proj-test"] };
+add(R, "Free only never picks a paid model", async () => {
+  const c = M.autoCandidates("smart", ring, { mode: "free" });
+  return c.length > 0 && c.every((x) => x.free && x.provider === "groq") ? true : c.map((x) => x.id).join(",");
+});
+add(R, "Free first puts every free model before paid ones", async () => {
+  const c = M.autoCandidates("balanced", ring, { mode: "free-first" });
+  const firstPaid = c.findIndex((x) => !x.free);
+  return firstPaid > 0 && c.slice(firstPaid).every((x) => !x.free) ? true : c.map((x) => `${x.id}:${x.free}`).join(",");
+});
+add(R, "Any model can use paid models", async () => eq(M.autoCandidates("smart", ring, { mode: "any" }).some((x) => x.provider === "openai"), true));
+add(R, "Favourites come first", async () => {
+  const fav = M.PROVIDERS.find((p) => p.id === "groq")!.models.at(-1)!.id;
+  return eq(M.autoCandidates("light", ring, { mode: "free", favourites: [`groq/${fav}`] })[0]?.id, `groq/${fav}`);
+});
+add(R, "Only paid keys and Free only explains what to do", async () => {
+  try {
+    M.resolveModel(null, { openai: ["sk-proj-test"] }, { text: "hi", mode: "free" });
+    return "no error";
+  } catch (e) {
+    return /free key/.test(String(e)) ? true : String(e);
+  }
+});
+for (const [key, want] of [["gsk_abcdefghijklmnop", "groq"], ["AIzaSyA1234567890abcdefghijklmnop", "google"], ["sk-or-v1-abcdef123456", "openrouter"], ["csk-abcdefghijklmnop", "cerebras"], ["nvapi-abcdefghijklmnop", "nvidia"], ["sk-ant-api03-abcdefgh", "anthropic"]] as const) {
+  add(R, `pasted key ${key.slice(0, 6)}… is ${want}`, async () => eq(K.guesses(key)[0], want));
+}
 
 const result = await runCases("Hugz offline evals", cases, "offline");
 await closeBrowser(U, "eval");

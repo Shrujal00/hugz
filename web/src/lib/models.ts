@@ -18,8 +18,13 @@ export type ProviderDef = {
   env: string[];
   blurb: string;
   keysUrl: string;
-  models: { id: string; name: string }[];
+  freeTier?: boolean;
+  models: { id: string; name: string; free?: boolean }[];
 };
+
+export type ModelMode = "free" | "free-first" | "any";
+export const MODEL_MODES: ModelMode[] = ["free", "free-first", "any"];
+export type ModelPrefs = { mode?: ModelMode; favourites?: string[] };
 
 export type ProviderId = string;
 export type KeyRing = Record<ProviderId, string[]>;
@@ -33,9 +38,13 @@ const ROUTER: ProviderDef = {
   kind: "router",
   baseURL: "",
   env: ["HUGZ_ROUTER_URL"],
-  blurb: "Your own free model accounts behind one link. Picks the best free model that has quota left.",
+  blurb: "Your own model accounts behind one link: 114 providers, 786 models, 211 free. Picks the best free model that has quota left.",
   keysUrl: "https://github.com/Shrujal00/hugz/tree/main/router",
-  models: [{ id: "auto", name: "Router auto (free models)" }],
+  freeTier: true,
+  models: [
+    { id: "auto", name: "Router auto (free models)", free: true },
+    { id: "auto-any", name: "Router auto (free first, then paid)" },
+  ],
 };
 
 export const PROVIDERS = [ROUTER, ...(catalog as ProviderDef[])];
@@ -73,6 +82,11 @@ export function defaultModelId() {
   return process.env.HUGZ_DEFAULT_MODEL || "";
 }
 
+export function isFreeModel(id: string) {
+  const p = parse(id);
+  return Boolean(p?.def.models.find((m) => m.id === p.model)?.free);
+}
+
 export function labelFor(id: string) {
   const p = parse(id);
   if (!p) return id;
@@ -92,13 +106,15 @@ export function listModels(info: KeyInfo = {}) {
       source: mine.length ? ("yours" as const) : server ? ("hugz" as const) : null,
       last4: mine[0] ?? null,
       keys: mine,
+      freeTier: Boolean(p.freeTier),
+      freeModels: p.models.filter((m) => m.free).length,
     };
   });
   const ready = new Set(providers.filter((p) => p.ready).map((p) => p.id));
   const models = PROVIDERS.filter((p) => ready.has(p.id)).flatMap((p) =>
-    p.models.map((m) => ({ id: `${p.id}/${m.id}`, label: m.name, provider: p.id, ready: true, tier: modelTier(m.id, m.name) })),
+    p.models.map((m) => ({ id: `${p.id}/${m.id}`, label: m.name, provider: p.id, ready: true, tier: modelTier(m.id, m.name), free: Boolean(m.free) })),
   );
-  return { defaultId: AUTO_ID, models, providers };
+  return { defaultId: AUTO_ID, models, providers, freeReady: models.some((m) => m.free) };
 }
 
 export class ModelSetupError extends Error {}
@@ -133,7 +149,7 @@ function build(def: ProviderDef, model: string, apiKey: string): LanguageModelV4
   }
 }
 
-export type Candidate = { id: string; label: string; tier: Tier; provider: string; keyIndex: number; make: () => LanguageModelV4 };
+export type Candidate = { id: string; label: string; tier: Tier; provider: string; keyIndex: number; free: boolean; make: () => LanguageModelV4 };
 
 export type RunInfo = {
   auto: boolean;
@@ -155,17 +171,21 @@ function keysFor(def: ProviderDef, ring: KeyRing) {
 }
 
 function expand(def: ProviderDef, model: string, name: string, tier: Tier, ring: KeyRing): Candidate[] {
+  const free = Boolean(def.models.find((m) => m.id === model)?.free);
   return keysFor(def, ring).map((key, keyIndex) => ({
     id: `${def.id}/${model}`,
     label: name,
     tier,
     provider: def.id,
     keyIndex,
+    free,
     make: () => build(def, model, key),
   }));
 }
 
-export function autoCandidates(tier: Tier, ring: KeyRing): Candidate[] {
+export function autoCandidates(tier: Tier, ring: KeyRing, prefs: ModelPrefs = {}): Candidate[] {
+  const mode = prefs.mode ?? "free";
+  const favourites = prefs.favourites ?? [];
   const ready = PROVIDERS.filter((p) => keysFor(p, ring).length && p.models.length);
   const preferred = defaultModelId().split("/")[0];
   ready.sort((a, b) => {
@@ -173,21 +193,38 @@ export function autoCandidates(tier: Tier, ring: KeyRing): Candidate[] {
     return score(a) - score(b);
   });
   const order = [tier, ...TIERS.filter((t) => TIERS.indexOf(t) > TIERS.indexOf(tier)), ...TIERS.filter((t) => TIERS.indexOf(t) < TIERS.indexOf(tier)).reverse()];
+  const passes: boolean[] = mode === "free" ? [true] : mode === "free-first" ? [true, false] : [true, false];
   const out: Candidate[] = [];
-  for (const t of order) {
-    for (const p of ready) {
-      const m = p.kind === "router" ? p.models[0] : p.models.find((x) => modelTier(x.id, x.name) === t);
-      if (!m) continue;
-      if (p.kind === "router" && t !== tier) continue;
-      const tierOf = p.kind === "router" ? t : modelTier(m.id, m.name);
-      if (out.some((c) => c.id === `${p.id}/${m.id}`)) continue;
-      out.push(...expand(p, m.id, m.name, tierOf, ring).slice(0, 2));
+  const push = (p: ProviderDef, m: { id: string; name: string }, tierOf: Tier) => {
+    if (out.some((c) => c.id === `${p.id}/${m.id}`)) return;
+    out.push(...expand(p, m.id, m.name, tierOf, ring).slice(0, 2));
+  };
+  for (const free of passes) {
+    const allowed = (m: { free?: boolean }) => (mode === "any" ? true : Boolean(m.free) === free);
+    for (const id of favourites) {
+      const hit = parse(id);
+      if (!hit || !keysFor(hit.def, ring).length) continue;
+      const m = hit.def.models.find((x) => x.id === hit.model);
+      if (m && allowed(m) && hit.def.kind !== "router") push(hit.def, m, modelTier(m.id, m.name));
     }
+    for (const t of order) {
+      for (const p of ready) {
+        if (p.kind === "router") {
+          if (t !== tier) continue;
+          const m = p.models.find((x) => allowed(x));
+          if (m) push(p, m, t);
+          continue;
+        }
+        const m = p.models.find((x) => allowed(x) && modelTier(x.id, x.name) === t);
+        if (m) push(p, m, modelTier(m.id, m.name));
+      }
+    }
+    if (mode === "any") break;
   }
   return out.slice(0, 8);
 }
 
-export type ResolveOptions = { text?: string; tier?: Tier; failures?: number };
+export type ResolveOptions = { text?: string; tier?: Tier; failures?: number } & ModelPrefs;
 
 export function resolveModel(id: string | null | undefined, ring: KeyRing = {}, opts: ResolveOptions = {}) {
   const pinned = id && id !== AUTO_ID ? parse(id) : null;
@@ -204,8 +241,15 @@ export function resolveModel(id: string | null | undefined, ring: KeyRing = {}, 
     const picked = opts.tier ? { tier: opts.tier, why: "you asked for it" } : classify(opts.text ?? "", { failures: opts.failures });
     info.tier = picked.tier;
     info.why = picked.why;
-    candidates = autoCandidates(picked.tier, ring);
-    if (!candidates.length) throw new ModelSetupError("Connect an AI model to start. Open Settings → Models and add a key.");
+    candidates = autoCandidates(picked.tier, ring, { mode: opts.mode, favourites: opts.favourites });
+    if (!candidates.length) {
+      const anyReady = autoCandidates(picked.tier, ring, { mode: "any" }).length > 0;
+      throw new ModelSetupError(
+        anyReady && (opts.mode ?? "free") === "free"
+          ? "None of your connected models are free. Add a free key (Groq, Gemini, Cerebras, Mistral or OpenRouter) in Settings → Models, or allow paid models there."
+          : "Connect an AI model to start. Open Settings → Models and add a free key (Groq, Gemini, Cerebras, Mistral or OpenRouter take a minute).",
+      );
+    }
   }
   return { model: new FallbackModel(candidates, info), info };
 }

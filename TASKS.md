@@ -6,6 +6,13 @@ Deadline: **6 Dec 2026, 11:59 pm IST** (public repo + README + demo video).
 
 ---
 
+## Hugz principles (every change follows these)
+
+1. **Free models first.** Get the best out of free models. Hugz gives people a new level of freedom: no bill, no server.
+2. **Setup takes 2–3 clicks.** Get a key, paste it, done. Hugz works out the rest. Nothing confusing (not like OmniRoute).
+3. **Hugz does it all on its own.** Sponsors and partners are optional extras. Nothing depends on them.
+4. **Beautiful and simple.** Every screen is clear, calm and delightful. If it could confuse someone, it's not done.
+
 ## 🟢 Live board (3 Dec, Claude is working)
 
 | ✅ Done today | 🔨 In progress | ⏭️ Up next |

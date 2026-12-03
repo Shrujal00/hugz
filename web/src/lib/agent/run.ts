@@ -3,6 +3,7 @@ import { convertToModelMessages, createIdGenerator, isStepCount, isToolUIPart, s
 import { and, desc, eq, isNotNull } from "drizzle-orm";
 import { agents, chats, db, profiles, runs, type Agent } from "@/db";
 import { keyRing } from "@/lib/keys";
+import { prefsFor } from "@/lib/model-prefs";
 import { chipFor, ModelSetupError, resolveModel } from "@/lib/models";
 import { isDue, parseSchedule } from "@/lib/schedule";
 import { chatContext } from "./context";
@@ -43,7 +44,7 @@ export async function runAgent(userId: string, agent: Agent, trigger: RunTrigger
       ],
     };
     const messages: UIMessage[] = [...(saved?.messages ?? []).slice(-30), prompt];
-    const { model, info } = resolveModel(agent.model, await keyRing(userId), { text: agent.job, tier: "balanced" });
+    const { model, info } = resolveModel(agent.model, await keyRing(userId), { text: agent.job, tier: "balanced", ...(await prefsFor(userId, agent)) });
 
     const apps = await appTools(userId);
     const result = streamText({

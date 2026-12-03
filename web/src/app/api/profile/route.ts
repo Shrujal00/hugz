@@ -9,6 +9,8 @@ const patchSchema = z.object({
   profession: z.string().max(40).nullable().optional(),
   about: z.string().trim().max(400).nullable().optional(),
   timezone: z.string().max(64).optional(),
+  modelMode: z.enum(["free", "free-first", "any"]).optional(),
+  favouriteModels: z.array(z.string().regex(/^[a-z0-9-]+\/.+/).max(200)).max(30).optional(),
 });
 
 export async function GET() {

@@ -16,6 +16,7 @@ import { withApprovals } from "@/lib/agent/approvals";
 import { appsNote } from "@/lib/agent/tools";
 import { appTools } from "@/lib/connections";
 import { requireUser } from "@/lib/auth";
+import { prefsFor } from "@/lib/model-prefs";
 import { keyRing } from "@/lib/keys";
 import { chipFor, ModelSetupError, resolveModel } from "@/lib/models";
 import { TIERS } from "@/lib/auto";
@@ -42,7 +43,7 @@ export async function POST(req: Request) {
 
   let resolved;
   try {
-    resolved = resolveModel(context.agent?.model, await keyRing(user.id), { text, tier });
+    resolved = resolveModel(context.agent?.model, await keyRing(user.id), { text, tier, ...(await prefsFor(user.id, context.agent)) });
   } catch (err) {
     if (err instanceof ModelSetupError) return Response.json({ error: err.message }, { status: 400 });
     throw err;

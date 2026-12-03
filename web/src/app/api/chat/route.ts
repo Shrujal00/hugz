@@ -12,6 +12,7 @@ import { chatContext } from "@/lib/agent/context";
 import { agentTools, appsNote, approvalMap, homeTools } from "@/lib/agent/tools";
 import { appTools } from "@/lib/connections";
 import { requireUser } from "@/lib/auth";
+import { prefsFor } from "@/lib/model-prefs";
 import { keyRing } from "@/lib/keys";
 import { chipFor, ModelSetupError, resolveModel } from "@/lib/models";
 import { TIERS, type Tier } from "@/lib/auto";
@@ -34,6 +35,7 @@ export async function POST(req: Request) {
   let resolved;
   try {
     resolved = resolveModel(agent?.model, await keyRing(user.id), {
+      ...(await prefsFor(user.id, agent)),
       text: lastUserText(messages),
       tier: tier && TIERS.includes(tier) ? tier : undefined,
     });

@@ -40,6 +40,17 @@ const PROVIDERS = [
 ];
 
 const MAX_MODELS = 40;
+
+const FREE_TIER = {
+  groq: () => true,
+  cerebras: () => true,
+  google: (id) => /flash|gemma/.test(id) && !/image|tts|live|audio/.test(id),
+  mistral: () => true,
+  nvidia: () => true,
+  zai: (id) => /flash/i.test(id),
+};
+
+const isFree = (providerId, m) => (m.cost && Number(m.cost.input ?? 1) === 0 && Number(m.cost.output ?? 1) === 0) || /:free$/.test(m.id) || Boolean(FREE_TIER[providerId]?.(m.id));
 const catalog = await (await fetch("https://models.dev/api.json")).json();
 
 const out = PROVIDERS.map((p) => {
@@ -47,8 +58,9 @@ const out = PROVIDERS.map((p) => {
   const fromCatalog = Object.values(source.models ?? {})
     .filter((m) => m.tool_call && !m.status?.includes?.("deprecated"))
     .sort((a, b) => String(b.release_date ?? "").localeCompare(String(a.release_date ?? "")))
+    .sort((a, b) => Number(isFree(p.id, b)) - Number(isFree(p.id, a)))
     .slice(0, MAX_MODELS)
-    .map((m) => ({ id: m.id, name: m.name ?? m.id }));
+    .map((m) => ({ id: m.id, name: m.name ?? m.id, ...(isFree(p.id, m) ? { free: true } : {}) }));
   const models = p.models ? p.models.map(([id, name]) => ({ id, name })) : fromCatalog;
   return {
     id: p.id,
@@ -58,6 +70,7 @@ const out = PROVIDERS.map((p) => {
     env: source.env?.length ? source.env : [`${p.id.toUpperCase().replace(/[^A-Z0-9]/g, "_")}_API_KEY`],
     blurb: p.blurb,
     keysUrl: p.keys,
+    ...(FREE_TIER[p.id] || models.some((m) => m.free) ? { freeTier: true } : {}),
     models,
   };
 });
@@ -76,4 +89,4 @@ if (lobeDir) {
   }
 }
 
-console.log(out.map((p) => `${p.id}: ${p.models.length} models`).join("\n"));
+console.log(out.map((p) => `${p.id}: ${p.models.length} models, ${p.models.filter((m) => m.free).length} free`).join("\n"));

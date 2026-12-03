@@ -107,7 +107,7 @@ export async function deleteKey(userId: string, provider: ProviderId, last4?: st
   await db.delete(providerKeys).where(and(eq(providerKeys.userId, userId), eq(providerKeys.provider, provider)));
 }
 
-function check(def: ProviderDef, key: string) {
+export function probeKey(def: ProviderDef, key: string) {
   switch (def.kind) {
     case "anthropic":
       return fetch("https://api.anthropic.com/v1/models?limit=1", {
@@ -135,7 +135,7 @@ export async function verifyKey(id: ProviderId, key: string): Promise<{ ok: true
   const def = provider(id);
   if (!def) return { ok: false, error: "Hugz doesn't support that provider." };
   try {
-    const res = await check(def, key);
+    const res = await probeKey(def, key);
     if (res.ok || res.status === 404 || res.status === 405) return { ok: true };
     if (res.status === 401 || res.status === 403 || res.status === 400) {
       return { ok: false, error: `${def.name} didn't accept that key. Check you copied all of it.` };

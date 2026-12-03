@@ -10,6 +10,7 @@ const patchSchema = z.object({
   color: z.enum(HUG_COLOR_NAMES).optional(),
   shape: z.enum(HUG_SHAPES).optional(),
   model: z.string().regex(/^[a-z0-9-]+\/.+/).nullable().optional(),
+  modelMode: z.enum(["free", "free-first", "any"]).nullable().optional(),
   schedule: z.string().max(120).nullable().optional(),
 });
 

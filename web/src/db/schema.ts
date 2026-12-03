@@ -15,6 +15,7 @@ export const agents = pgTable(
     color: text("color").notNull(),
     shape: text("shape").notNull(),
     model: text("model"),
+    modelMode: text("model_mode"),
     schedule: text("schedule"),
     createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
   },
@@ -107,6 +108,8 @@ export const profiles = pgTable("profiles", {
   profession: text("profession"),
   about: text("about"),
   timezone: text("timezone"),
+  modelMode: text("model_mode").notNull().default("free"),
+  favouriteModels: jsonb("favourite_models").$type<string[]>().notNull().default([]),
   onboardedAt: timestamp("onboarded_at", { withTimezone: true }),
   updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
 }).enableRLS();

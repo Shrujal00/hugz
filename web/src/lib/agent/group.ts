@@ -1,4 +1,5 @@
 import "server-only";
+import { prefsFor } from "@/lib/model-prefs";
 import { isStepCount, streamText, type ModelMessage } from "ai";
 import { and, asc, eq, inArray } from "drizzle-orm";
 import { agents, chats, db, memories, type Agent, type Group } from "@/db";
@@ -123,7 +124,7 @@ export async function runGroup(
       ];
       const tools = agent ? withApprovals(agentTools(userId, agent.id), userId, chatId, Object.keys(ALWAYS_ASK)) : undefined;
       const result = streamText({
-        model: resolveModel(agent?.model, ring, { text }).model,
+        model: resolveModel(agent?.model, ring, { text, ...(await prefsFor(userId, agent)) }).model,
         maxRetries: 1,
         system,
         messages,
