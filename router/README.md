@@ -1,8 +1,10 @@
 # HugzRoute
 
-One OpenAI-compatible endpoint in front of your own free model accounts. Written in Rust, runs as a Cloudflare Worker on the free plan.
+One OpenAI-compatible endpoint in front of your own model accounts. Written in Rust, runs as a Cloudflare Worker on the free plan.
 
-- `POST /v1/chat/completions` with `"model": "auto"` (best free model available right now) or `"provider/model"` (pinned, no fallback). Streaming passes straight through.
+It knows every provider from [OmniRoute](https://github.com/diegosouzapw/OmniRoute) (MIT) that can be called with a normal API key over an OpenAI-style link: **114 providers and 786 models, 211 of them free across 42 providers**.
+
+- `POST /v1/chat/completions` with `"model": "auto"` (free models only), `"auto-any"` (free first, then paid ones you have keys for) or `"provider/model"` (pinned, no fallback). Streaming passes straight through.
 - `GET /v1/models` lists `auto` plus every model of the providers you connected.
 - `GET /v1/status` shows each provider's free quota used, rest time and last problem.
 - `GET /health` is public and says only that the router is up.
@@ -10,8 +12,8 @@ One OpenAI-compatible endpoint in front of your own free model accounts. Written
 
 ## How "auto" picks
 
-1. Providers you have a key for, in catalog order (fastest first), skipping any that are resting, switched off or out of free quota. Providers with under 10% of their free quota left go last.
-2. One model per provider: the newest tool-capable model whose context window fits the request.
+1. Providers you have a key for, free ones first, in catalog order (fastest first), skipping any that are resting, switched off or out of free quota. Providers with under 10% of their free quota left go last.
+2. One model per provider: the first model whose context window fits the request. With `auto` it must be a free model; HugzRoute never moves you from free to paid on its own.
 3. Tries up to 5. It only falls back **before** any text has streamed, so a reply is never stitched from two models.
 4. Upstream errors are read and remembered:
 
@@ -27,15 +29,31 @@ One OpenAI-compatible endpoint in front of your own free model accounts. Written
 
 The response says who answered: `x-hugz-provider`, `x-hugz-model`, `x-hugz-attempts`.
 
-## Free providers
+## Providers and models
 
-`src/catalog.json` is built by `npm run catalog` from [models.dev](https://models.dev) (tool-capable models only) and the free tiers listed in `scripts/catalog.mjs`: Cerebras, Groq, Gemini (AI Studio), Mistral, SambaNova, NVIDIA NIM, OpenRouter free models and Cohere. Free limits are each provider's own published numbers and change often; they only decide the order, and real 429s always win.
+`src/catalog.json` is built from OmniRoute's provider registry and its hand-checked free-tier catalog, plus [models.dev](https://models.dev) for context sizes:
+
+```bash
+git clone --depth 1 --filter=blob:none --sparse https://github.com/diegosouzapw/OmniRoute.git /tmp/omniroute
+git -C /tmp/omniroute sparse-checkout set open-sse/config
+npm run catalog -- /tmp/omniroute
+```
+
+The script only reads OmniRoute's files as text; it never runs their code.
+
+- **Kept:** providers that take an API key (or none) and speak the OpenAI chat format.
+- **Left out:** providers OmniRoute reaches by signing in as another app or a web page (Copilot, Cursor, Kiro, ChatGPT web and similar). That breaks those services' terms.
+- **Left out:** free offers OmniRoute marks `avoid` or `discontinued`, embedding, image, audio and video models, and models.dev marks as unable to call tools.
+- **Each provider carries** `free` (it has a free offer), `terms` (`ok`, `caution`, `ambiguous` or `paid`) and per-model `free`.
+- **Keyless providers** (`"keyless": true`) are off until you set their secret to `none`, so nothing is sent anywhere you didn't choose.
+
+Free limits change often; they only decide the order, and real 429s always win. Secrets are named `KEY_<PROVIDER>` with the id in capitals and `-` as `_`, for example `KEY_KILO_GATEWAY`.
 
 ## Develop
 
 ```bash
 npm install
-npm test        # cargo test: routing, windows, error reading, usage counting
+npm test        # cargo test: routing, free vs paid, windows, error reading, usage counting
 npm run e2e     # runs the Worker locally against a fake provider and checks 23 scenarios
 ```
 

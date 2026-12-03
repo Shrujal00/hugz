@@ -8,6 +8,8 @@ pub const CATALOG_JSON: &str = include_str!("catalog.json");
 #[derive(Deserialize, Clone, Debug)]
 pub struct Catalog {
     pub generated: String,
+    #[serde(default)]
+    pub counts: Option<Value>,
     pub providers: Vec<Provider>,
 }
 
@@ -23,6 +25,12 @@ pub struct Provider {
     pub requests: Option<u64>,
     pub tokens: Option<u64>,
     pub stream_usage: bool,
+    #[serde(default)]
+    pub keyless: bool,
+    #[serde(default)]
+    pub free: bool,
+    #[serde(default)]
+    pub terms: Option<String>,
     pub models: Vec<Model>,
 }
 
@@ -30,6 +38,8 @@ pub struct Provider {
 pub struct Model {
     pub id: String,
     pub context: u64,
+    #[serde(default)]
+    pub free: bool,
 }
 
 #[derive(Deserialize, Serialize, Clone, Copy, Debug, PartialEq)]
@@ -161,7 +171,7 @@ impl PlanError {
     pub fn message(&self) -> String {
         match self {
             PlanError::NoProviders => "HugzRoute has no provider keys yet. Add a free key for at least one provider in Hugz.".into(),
-            PlanError::AllBusy => "Every free model is resting or out of free quota right now. Try again in a minute.".into(),
+            PlanError::AllBusy => "Every free model is resting or out of free quota right now. Try again in a minute, add another free provider, or allow paid models.".into(),
             PlanError::UnknownModel(m) => format!("HugzRoute doesn't know the model \"{m}\". Use \"auto\" or \"provider/model\"."),
         }
     }
@@ -169,6 +179,10 @@ impl PlanError {
 
 pub fn is_auto(model: &str) -> bool {
     matches!(model, "" | "auto" | "hugz/auto" | "hugzroute/auto")
+}
+
+pub fn is_auto_any(model: &str) -> bool {
+    matches!(model, "auto-any" | "hugz/auto-any" | "hugzroute/auto-any")
 }
 
 pub fn plan(
@@ -183,7 +197,8 @@ pub fn plan(
     if ready.is_empty() {
         return Err(PlanError::NoProviders);
     }
-    if !is_auto(requested) {
+    let paid_ok = is_auto_any(requested);
+    if !is_auto(requested) && !paid_ok {
         let (pid, model) = requested.split_once('/').ok_or_else(|| PlanError::UnknownModel(requested.into()))?;
         if !ready.iter().any(|p| p.id == pid) {
             return Err(PlanError::UnknownModel(requested.into()));
@@ -202,7 +217,7 @@ pub fn plan(
         .collect();
     ranked.sort_by(|a, b| {
         let low = |x: f64| x < 0.1;
-        low(a.1).cmp(&low(b.1)).then(a.0.cmp(&b.0))
+        b.2.free.cmp(&a.2.free).then(low(a.1).cmp(&low(b.1))).then(a.0.cmp(&b.0))
     });
     let attempts: Vec<Attempt> = ranked
         .iter()
@@ -210,7 +225,7 @@ pub fn plan(
             let skip = states.get(&p.id).map(|s| &s.skip_models);
             p.models
                 .iter()
-                .find(|m| m.context >= estimate && skip.is_none_or(|s| !s.get(&m.id).is_some_and(|u| *u > now)))
+                .find(|m| (paid_ok || m.free) && m.context >= estimate && skip.is_none_or(|s| !s.get(&m.id).is_some_and(|u| *u > now)))
                 .map(|m| Attempt { provider: p.id.clone(), model: m.id.clone() })
         })
         .take(MAX_ATTEMPTS)
@@ -534,5 +549,30 @@ mod tests {
         assert!(!token_matches("abcdefghijklmnopqrstuvwX", "abcdefghijklmnopqrstuvwx"));
         assert!(!token_matches("short", "short"));
         assert!(!token_matches("", "abcdefghijklmnopqrstuvwx"));
+    }
+
+    #[test]
+    fn auto_uses_only_free_models_unless_paid_is_allowed() {
+        let cat = catalog();
+        let paid = cat.providers.iter().find(|p| !p.free).unwrap().id.clone();
+        assert_eq!(plan(&cat, &keys(&[&paid]), &HashMap::new(), "auto", 1, NOW), Err(PlanError::AllBusy));
+        let a = plan(&cat, &keys(&[&paid, "groq"]), &HashMap::new(), "auto", 1, NOW).unwrap();
+        assert!(a.iter().all(|x| x.provider == "groq"));
+        let b = plan(&cat, &keys(&[&paid, "groq"]), &HashMap::new(), "auto-any", 1, NOW).unwrap();
+        assert_eq!(b[0].provider, "groq");
+        assert_eq!(b.last().unwrap().provider, paid);
+        let pinned = plan(&cat, &keys(&[&paid]), &HashMap::new(), &format!("{paid}/x"), 1, NOW).unwrap();
+        assert_eq!(pinned[0].provider, paid);
+    }
+
+    #[test]
+    fn catalog_has_every_omniroute_provider_we_can_call() {
+        let cat = catalog();
+        assert!(cat.providers.len() >= 100);
+        assert!(cat.providers.iter().filter(|p| p.free).count() >= 30);
+        let ids: HashSet<&str> = cat.providers.iter().map(|p| p.id.as_str()).collect();
+        assert_eq!(ids.len(), cat.providers.len());
+        let secrets: HashSet<&str> = cat.providers.iter().map(|p| p.secret.as_str()).collect();
+        assert_eq!(secrets.len(), cat.providers.len());
     }
 }

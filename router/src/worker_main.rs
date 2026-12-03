@@ -85,10 +85,13 @@ async fn fetch(req: Request, env: Env, ctx: Context) -> Result<Response> {
 
 fn models(env: &Env) -> Result<Response> {
     let cat = catalog();
-    let mut data = vec![json!({ "id": "auto", "object": "model", "owned_by": "hugzroute" })];
+    let mut data = vec![
+        json!({ "id": "auto", "object": "model", "owned_by": "hugzroute", "free": true }),
+        json!({ "id": "auto-any", "object": "model", "owned_by": "hugzroute", "free": false }),
+    ];
     for p in cat.providers.iter().filter(|p| key_for(env, p).is_some()) {
         for m in &p.models {
-            data.push(json!({ "id": format!("{}/{}", p.id, m.id), "object": "model", "owned_by": p.id, "context_length": m.context }));
+            data.push(json!({ "id": format!("{}/{}", p.id, m.id), "object": "model", "owned_by": p.id, "context_length": m.context, "free": m.free }));
         }
     }
     Response::from_json(&json!({ "object": "list", "data": data }))
@@ -105,7 +108,7 @@ async fn status(env: &Env) -> Result<Response> {
             let mut s = states.get(&p.id).cloned().unwrap_or_default();
             s.refresh(p.window, t);
             json!({
-                "id": p.id, "name": p.name, "connected": key_for(env, p).is_some(), "window": p.window,
+                "id": p.id, "name": p.name, "connected": key_for(env, p).is_some(), "window": p.window, "free": p.free, "terms": p.terms, "models": p.models.len(),
                 "requests": { "used": s.used_requests, "limit": p.requests }, "tokens": { "used": s.used_tokens, "limit": p.tokens },
                 "left": s.left(p), "resting_until": (s.cooldown_until > t).then_some(s.cooldown_until), "disabled": s.disabled, "last_error": s.last_error,
             })
@@ -116,7 +119,9 @@ async fn status(env: &Env) -> Result<Response> {
 
 async fn send(env: &Env, p: &Provider, key: &str, body: &Value) -> Result<Response> {
     let headers = Headers::new();
-    headers.set("Authorization", &format!("Bearer {key}"))?;
+    if !(p.keyless && key.trim() == "none") {
+        headers.set("Authorization", &format!("Bearer {key}"))?;
+    }
     headers.set("Content-Type", "application/json")?;
     if p.id == "openrouter" {
         headers.set("HTTP-Referer", "https://hugz.app")?;

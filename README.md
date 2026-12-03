@@ -58,7 +58,8 @@ call, waits, then carries on. It never tries to get around a security check.
 <td valign="top">
 
 ### 🧠 Any model, your choice
-34 providers with official logos, one-click OpenRouter, or your own Claude Code. Keys are
+127 providers and 700+ models: 34 built in with official logos, plus every OmniRoute provider
+HugzRoute can call (211 free models). One-click OpenRouter, or your own Claude Code. Keys are
 checked live and stored encrypted. Free or paid is always your call.
 
 </td>
@@ -95,7 +96,7 @@ checked live and stored encrypted. Free or paid is always your call.
 | ✅ | **Apps through their official MCP servers**: one-click sign-in for Linear, Notion, Vercel, Cloudflare and Higgsfield; tokens for GitHub, Slack, ElevenLabs, fal and Replicate; your own n8n; any MCP link | Web |
 | ✅ | Approvals that wait for you: emails, calls, app writes, purchases and form submits never happen without a yes | Web, desktop |
 | ✅ | 34 model providers, several keys per provider used in turn, keys checked live and encrypted (AES-256-GCM) | Web, desktop |
-| ✅ | **HugzRoute**: a Rust Cloudflare Worker that puts your free model accounts behind one link and picks a free model that still has quota | [router/](router/) |
+| ✅ | **HugzRoute**: a Rust Cloudflare Worker with every provider from OmniRoute it can call: 114 providers, 786 models, 211 free across 42 providers. `auto` uses only free models; `auto-any` may use paid ones after the free ones | [router/](router/) |
 | ✅ | Connect with OpenRouter in one click (OAuth with PKCE) | Web, desktop |
 | ✅ | Word, Excel, PowerPoint, PDF, Markdown and HTML files: create, read, edit, with versions | Web |
 | ✅ | Claude Code on your computer (experimental, opt-in) through an MCP bridge | Desktop |
@@ -116,7 +117,7 @@ OpenAI, Meta and xAI all sell helpers that keep working while you're away. Hugz 
 | What you pay each month | **$0** | $20 to $100, with ChatGPT Plus or Pro | Free up to a weekly limit, then $20 or $100 | From $30 | About $5 for a server, plus your AI bill |
 | Keeps working with your laptop shut | ✅ A free Cloudflare timer wakes it | ✅ | ✅ | ✅ | Only if you keep a server running |
 | Server you have to rent | None | None | None | None | Yes |
-| Which AI does the thinking | Any of 34 providers, free ones included. Hugz picks Light, Balanced or Smart and switches if one fails | OpenAI's | Meta's | Grok | Any, with your own keys |
+| Which AI does the thinking | 127 providers and 700+ models, 211 of them free. Hugz picks Light, Balanced or Smart and switches if one fails | OpenAI's | Meta's | Grok | Any, with your own keys |
 | Set up | Describe the job in a chat | Chat | Chat | Chat | Terminal and config files |
 | Several helpers working together | ✅ Groups with `@mentions` and hand-offs | One per job | One assistant | One per job | One agent |
 | Logins, CAPTCHAs, payments | Calls you, never tries to get around them | Asks you | Asks you | Asks you | Up to you |
