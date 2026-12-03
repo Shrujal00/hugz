@@ -109,8 +109,8 @@ Connected through each provider's hosted MCP server where one exists. The user c
 - [x] Higgsfield (connect in Apps, one-click sign-in): image and video generation (Sora, Veo, Kling and 30+ models), hosted MCP `mcp.higgsfield.ai/mcp`
 - [x] fal.ai (connect in Apps): image, video and audio models, hosted MCP `mcp.fal.ai/mcp` (check which endpoint is current)
 - [x] Replicate (connect in Apps): thousands of open models, hosted MCP `mcp.replicate.com`
-- [ ] Runway: video, hosted MCP reported at `mcp.runwayml.com/mcp` (sources conflict: check it still exists)
-- [ ] Also look at: Luma (no MCP found yet), Kling, Suno / Udio (music), Ideogram and Recraft (images with text), Stability, Black Forest Labs (Flux), HeyGen (talking avatars)
+- [x] Runway: video, hosted MCP reported at `mcp.runwayml.com/mcp` (sources conflict: check it still exists) — exists (OAuth), added to Apps
+- [x] Also look at: Luma (no MCP found yet), Kling, Suno / Udio (music), Ideogram and Recraft (images with text), Stability, Black Forest Labs (Flux), HeyGen (talking avatars) — checked 3 Dec: HeyGen, Ideogram, Recraft (OAuth) and Stability (API key) have hosted MCP servers and are in Apps. No hosted MCP yet from Luma, Kling, Suno, Udio or Black Forest Labs
 - [x] Show generated images, audio and video right in the chat, with download (images open full size)
 - [x] Spending: generations cost credits on the user's account, so every generation asks first
 - [x] Website: "Creative powers" section
