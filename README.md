@@ -109,23 +109,24 @@ The full checklist lives in [TASKS.md](TASKS.md).
 
 ## How Hugz compares
 
-Personal AI agents are having a moment. Here is where Hugz is different, as of December 2026.
+OpenAI, Meta and xAI all sell helpers that keep working while you're away. Hugz does that job for free, and you never rent a server.
 
-| | **Hugz** | Hermes Agent (Nous Research) | n8n (and its new Nod agent) | Grok Bot (xAI) |
-|---|---|---|---|---|
-| Works while your laptop is closed | ✅ Free Cloudflare cron wakes the hosted Hugz server | Needs an always-on machine or a VPS you rent and run | Self-hosting needs a server, or a paid n8n Cloud plan. Nod runs on your own Mac or PC | ✅ Hosted by xAI |
-| Costs to run | Free plans only: Cloudflare Workers free plan, free model tiers through HugzRoute, or your own keys | A server plus your model bill | A server or a cloud plan, plus your model bill | xAI's pricing |
-| Models | Any: 34 providers, Light / Balanced / Smart routing, falls back on errors | Many, through your keys | Many, through your keys | Grok |
-| Set up | Describe the job in a chat | Terminal install, config files | Build workflows from nodes (Nod: chat) | Chat |
-| A team of agents that talk to each other | ✅ Groups with `@mentions` and hand-offs | One agent | Workflows call each other | One agent per job |
-| Asks before acting | ✅ Every write, send, purchase or submit waits for a yes | Configurable | Per workflow | Yes |
-| Logins, CAPTCHAs, payments | Calls you; never tries to get around them | Up to you | Up to you | Asks you |
-| Your apps | Official MCP servers in one click, plus your own n8n | MCP and plugins | 1,000+ nodes | xAI's connectors |
-| Open source | ✅ This repo | ✅ MIT | Sustainable Use License (source-available); Nod is open source | ❌ |
+| | **Hugz** | Dots (OpenAI) | Muse (Meta) | Grok Bot (xAI) | Hermes Agent (Nous Research) |
+|---|---|---|---|---|---|
+| What you pay each month | **$0** | $20 to $100, with ChatGPT Plus or Pro | Free up to a weekly limit, then $20 or $100 | From $30 | About $5 for a server, plus your AI bill |
+| Keeps working with your laptop shut | ✅ A free Cloudflare timer wakes it | ✅ | ✅ | ✅ | Only if you keep a server running |
+| Server you have to rent | None | None | None | None | Yes |
+| Which AI does the thinking | Any of 34 providers, free ones included. Hugz picks Light, Balanced or Smart and switches if one fails | OpenAI's | Meta's | Grok | Any, with your own keys |
+| Set up | Describe the job in a chat | Chat | Chat | Chat | Terminal and config files |
+| Several helpers working together | ✅ Groups with `@mentions` and hand-offs | One per job | One assistant | One per job | One agent |
+| Logins, CAPTCHAs, payments | Calls you, never tries to get around them | Asks you | Asks you | Asks you | Up to you |
+| Open source | ✅ This repo | ❌ | ❌ | ❌ | ✅ MIT |
 
-**The short version:** Hermes and n8n are powerful, but you need a server and some setup to keep them running. Hugz gives everyone always-on helpers without a VPS and without a bill, and it already works *with* n8n instead of against it.
+<sub>Prices are each company's published US plans as of December 2026 and may change. Tell us if something is out of date.</sub>
 
-<sub>Facts about other products come from their public pages and press coverage in November and December 2026 and may change. Tell us if something is out of date.</sub>
+### Works with n8n
+
+n8n is a Homingo Hack Days sponsor, and Hugz is built to work with it. Add an **MCP Server Trigger** to any n8n workflow, paste its link into Hugz under **Apps → Your n8n**, and every Hugz can start that workflow when its job calls for it. You build the automation in n8n; Hugz decides when to run it and asks you first if it changes something.
 
 ## Evals and tests
 
