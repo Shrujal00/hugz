@@ -13,7 +13,8 @@ import { api, platform } from "@/lib/platform";
 import { ACCEPT, DocCard, DocChip, DocViewerProvider, attachmentLine, splitAttachments, uploadFile, type DocRef } from "./Files";
 import { IncomingCall } from "./IncomingCall";
 import { Mascot } from "./Mascot";
-import type { AgentRow, Chip, ModelsInfo } from "./types";
+import { ModelPicker } from "./ModelPicker";
+import type { AgentRow, Chip, ModelMode, ModelsInfo } from "./types";
 
 type Props = {
   chatId: string;
@@ -22,6 +23,8 @@ type Props = {
   onAgentsChanged: () => Promise<AgentRow[]>;
   onSelect: (id: string) => void;
   onEdit?: () => void;
+  onOpenSettings?: () => void;
+  defaultMode?: ModelMode;
 };
 
 export function ChatPane(props: Props) {
@@ -54,7 +57,7 @@ const HOME_STARTERS = [
   "Draft polite replies to emails from my landlord and ask me before sending",
 ];
 
-function Conversation({ chatId, agent, models, onAgentsChanged, onSelect, onEdit, initial }: Props & { initial: UIMessage[] }) {
+function Conversation({ chatId, agent, models, onAgentsChanged, onSelect, onEdit, onOpenSettings, defaultMode, initial }: Props & { initial: UIMessage[] }) {
   const isHome = chatId === "home";
   const [input, setInput] = useState("");
   const [attached, setAttached] = useState<DocRef[]>([]);
@@ -173,6 +176,8 @@ function Conversation({ chatId, agent, models, onAgentsChanged, onSelect, onEdit
           onAgentsChanged={onAgentsChanged}
           onSelect={onSelect}
           onEdit={onEdit}
+          onOpenSettings={onOpenSettings}
+          defaultMode={defaultMode}
           onRan={async () => {
             const r = await api(`/api/chats/${chatId}`);
             const d = (await r.json()) as { messages: UIMessage[] };
@@ -356,6 +361,8 @@ function ChatHeader({
   onAgentsChanged,
   onSelect,
   onEdit,
+  onOpenSettings,
+  defaultMode,
   onRan,
 }: {
   agent: AgentRow | null;
@@ -363,6 +370,8 @@ function ChatHeader({
   onAgentsChanged: () => Promise<AgentRow[]>;
   onSelect: (id: string) => void;
   onEdit?: () => void;
+  onOpenSettings?: () => void;
+  defaultMode?: ModelMode;
   onRan: () => Promise<void>;
 }) {
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -470,36 +479,14 @@ function ChatHeader({
       )}
 
       {agent && models && (
-        <label className="flex items-center gap-2 text-[13px] text-muted">
-          <span className="hidden sm:inline">Model</span>
-          <select
-            value={agent.model ?? (agent.modelMode ? `mode:${agent.modelMode}` : "mode:default")}
-            disabled={saving}
-            onChange={(e) => setModel(e.target.value)}
-            className="h-9 rounded-full border border-line bg-surface-2 px-3 text-[13px] text-fg outline-none"
-          >
-            <optgroup label="Hugz Auto picks for each message">
-              <option value="mode:default">Auto (your setting)</option>
-              <option value="mode:free">Auto · free only</option>
-              <option value="mode:free-first">Auto · free first</option>
-              <option value="mode:any">Auto · any model</option>
-            </optgroup>
-            {models.providers
-              .filter((p) => p.ready)
-              .map((p) => (
-                <optgroup key={p.id} label={p.label}>
-                  {models.models
-                    .filter((m) => m.provider === p.id)
-                    .map((m) => (
-                      <option key={m.id} value={m.id}>
-                        {m.free ? `${m.label} · free` : m.label}
-                      </option>
-                    ))}
-                </optgroup>
-              ))}
-            {agent.model && !models.models.some((m) => m.id === agent.model) && <option value={agent.model}>{agent.model}</option>}
-          </select>
-        </label>
+        <ModelPicker
+          models={models}
+          value={agent.model ?? (agent.modelMode ? `mode:${agent.modelMode}` : "mode:default")}
+          disabled={saving}
+          defaultMode={defaultMode}
+          onPick={setModel}
+          onOpenSettings={onOpenSettings}
+        />
       )}
 
       {agent &&

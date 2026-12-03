@@ -133,7 +133,7 @@ export function FreeSetup({ models, onChange }: { models: ModelsInfo | null; onC
   );
 }
 
-export function ModeAndFavourites({ models }: { models: ModelsInfo | null }) {
+export function ModeAndFavourites({ models, onModeChange }: { models: ModelsInfo | null; onModeChange?: (mode: ModelMode) => void }) {
   const [mode, setMode] = useState<ModelMode>("free");
   const [favs, setFavs] = useState<string[]>([]);
   const [showAll, setShowAll] = useState(false);
@@ -158,6 +158,7 @@ export function ModeAndFavourites({ models }: { models: ModelsInfo | null }) {
 
   const pick = (m: ModelMode) => {
     setMode(m);
+    onModeChange?.(m);
     void save({ modelMode: m });
   };
   const star = (id: string) => {

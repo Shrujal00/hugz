@@ -12,7 +12,7 @@ import { AppsSheet } from "./AppsSheet";
 import { Onboarding } from "./Onboarding";
 import type { Profession } from "@/lib/professions";
 import { Mascot } from "./Mascot";
-import type { AgentRow, GroupRow, ModelsInfo } from "./types";
+import type { AgentRow, GroupRow, ModelMode, ModelsInfo } from "./types";
 
 const LAST_CHAT_KEY = "hugz:last-chat";
 const DB_ERROR = "Hugz can't reach its servers right now. Check your connection and try again in a moment.";
@@ -37,7 +37,8 @@ export function HugzApp() {
   const [selected, setSelected] = useState<string>("home");
   const [loadError, setLoadError] = useState<string | null>(null);
   const [me, setMe] = useState<{ name: string; email: string } | null>(null);
-  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState<false | "models" | "you">(false);
+  const [defaultMode, setDefaultMode] = useState<ModelMode>("free");
   const [appsOpen, setAppsOpen] = useState<{ ok: boolean; text: string } | null | false>(false);
   const [engine, setEngine] = useState(0);
   const [groups, setGroups] = useState<GroupRow[]>([]);
@@ -70,7 +71,7 @@ export function HugzApp() {
         setGroupSheet("new");
       } else if (key === ",") {
         e.preventDefault();
-        setSettingsOpen(true);
+        setSettingsOpen("models");
       }
     };
     window.addEventListener("keydown", onKey);
@@ -90,7 +91,7 @@ export function HugzApp() {
   useEffect(() => {
     if (new URLSearchParams(window.location.search).has("connected")) {
       window.history.replaceState(null, "", "/app");
-      queueMicrotask(() => setSettingsOpen(true));
+      queueMicrotask(() => setSettingsOpen("models"));
     }
     let last = "home";
     try {
@@ -125,7 +126,14 @@ export function HugzApp() {
         .then(({ data }) => {
           if (!data.user) return;
           const name = typeof data.user.user_metadata?.name === "string" ? data.user.user_metadata.name : "";
-          setMe({ name, email: data.user.email ?? "" });
+          setMe((m) => ({ name: m?.name || name, email: data.user.email ?? "" }));
+        })
+        .catch(() => {});
+      api("/api/profile")
+        .then((r) => r.json())
+        .then((d) => {
+          if (d?.profile?.name) setMe((m) => ({ name: d.profile.name, email: m?.email ?? "" }));
+          if (d?.profile?.modelMode) setDefaultMode(d.profile.modelMode);
         })
         .catch(() => {});
     }
@@ -269,7 +277,7 @@ export function HugzApp() {
         {noProvider && (
           <button
             type="button"
-            onClick={() => setSettingsOpen(true)}
+            onClick={() => setSettingsOpen("models")}
             className="hugz-rise group mx-4 mb-3 mt-auto hidden rounded-2xl border border-line bg-surface p-4 text-left transition-colors hover:border-[#34343c] md:block"
           >
             <span className="flex gap-1.5" aria-hidden>
@@ -277,59 +285,70 @@ export function HugzApp() {
               <i className="h-2 w-2 rounded-full bg-sun" />
               <i className="h-2 w-2 rounded-full bg-mint" />
             </span>
-            <span className="mt-3 block text-[14.5px] font-semibold">Connect a model</span>
+            <span className="mt-3 block text-[14.5px] font-semibold">Get free AI</span>
             <span className="mt-1 block text-[13px] leading-relaxed text-muted">
-              Your Hugz need an AI model to think. Add a key in a few seconds.
+              Your Hugz need an AI to think. A free key takes three clicks.
             </span>
             <span className="mt-3 inline-flex items-center gap-1.5 text-[13px] font-semibold text-mint">
-              Open Models <span className="transition-transform group-hover:translate-x-0.5">→</span>
+              Set up free AI <span className="transition-transform group-hover:translate-x-0.5">→</span>
             </span>
           </button>
         )}
 
         {me && (
-          <div className={`${noProvider ? "" : "md:mt-auto"} hidden items-center gap-3 border-t border-line px-4 py-3.5 md:flex`}>
-            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-surface-3 font-display text-[15px] font-bold uppercase">
-              {(me.name || me.email).slice(0, 1)}
-            </span>
-            <span className="min-w-0 flex-1">
-              <span className="block truncate text-[13.5px] font-semibold">{me.name || "You"}</span>
-              <span className="block truncate text-[12px] text-muted">{me.email}</span>
-            </span>
+          <div className={`${noProvider ? "" : "md:mt-auto"} hidden border-t border-line p-3 md:block`}>
             <button
               type="button"
-              onClick={() => setAppsOpen(null)}
-              aria-label="Apps"
-              title="Apps"
-              className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-muted transition-colors hover:bg-surface-2 hover:text-fg"
+              onClick={() => setSettingsOpen("you")}
+              title="Your name, details and defaults"
+              className="group flex w-full items-center gap-3 rounded-[18px] p-2 text-left transition-colors hover:bg-surface-2"
             >
-              <svg viewBox="0 0 20 20" className="h-[17px] w-[17px]" fill="none" stroke="currentColor" strokeWidth={1.6}>
-                <rect x="3" y="3" width="5.5" height="5.5" rx="1.6" />
-                <rect x="11.5" y="3" width="5.5" height="5.5" rx="1.6" />
-                <rect x="3" y="11.5" width="5.5" height="5.5" rx="1.6" />
-                <rect x="11.5" y="11.5" width="5.5" height="5.5" rx="2.75" />
+              <span className="relative grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[conic-gradient(from_200deg,#2ee6a6,#3da9ff,#9b7bff,#ff6fcf,#ffc53d,#2ee6a6)] p-[2px]">
+                <span className="grid h-full w-full place-items-center rounded-full bg-surface-3 font-display text-[16px] font-bold uppercase">
+                  {(me.name || me.email).slice(0, 1)}
+                </span>
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-[14px] font-semibold">{me.name || "You"}</span>
+                <span className="block truncate text-[12px] text-muted">{me.email}</span>
+              </span>
+              <svg viewBox="0 0 16 16" className="h-4 w-4 shrink-0 text-faint transition-[color,transform] group-hover:translate-x-0.5 group-hover:text-fg" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round">
+                <path d="M6 3.5L10.5 8 6 12.5" />
               </svg>
             </button>
-            <button
-              type="button"
-              onClick={() => setSettingsOpen(true)}
-              aria-label="Settings"
-              title="Settings"
-              className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-muted transition-colors hover:bg-surface-2 hover:text-fg"
-            >
-              <svg viewBox="0 0 20 20" className="h-[18px] w-[18px]" fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round">
-                <path d="M4 6h12M4 14h12" />
-                <circle cx="8" cy="6" r="2" fill="#060607" />
-                <circle cx="12.5" cy="14" r="2" fill="#060607" />
-              </svg>
-            </button>
-            <button
-              type="button"
-              onClick={logOut}
-              className="shrink-0 rounded-full px-3 py-1.5 text-[12.5px] font-medium text-muted transition-colors hover:bg-surface-2 hover:text-fg"
-            >
-              Log out
-            </button>
+            <div className="mt-2 grid grid-cols-3 gap-1.5">
+              <FooterTile
+                label="Models"
+                onClick={() => setSettingsOpen("models")}
+                dot={noProvider ? "bg-coral" : "bg-mint"}
+                icon={
+                  <svg viewBox="0 0 20 20" className="h-[18px] w-[18px]" fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M10 2.8l1.7 4.1 4.4.4-3.4 2.9 1 4.3L10 12.2l-3.7 2.3 1-4.3-3.4-2.9 4.4-.4z" />
+                  </svg>
+                }
+              />
+              <FooterTile
+                label="Apps"
+                onClick={() => setAppsOpen(null)}
+                icon={
+                  <svg viewBox="0 0 20 20" className="h-[17px] w-[17px]" fill="none" stroke="currentColor" strokeWidth={1.6}>
+                    <rect x="3" y="3" width="5.5" height="5.5" rx="1.6" />
+                    <rect x="11.5" y="3" width="5.5" height="5.5" rx="1.6" />
+                    <rect x="3" y="11.5" width="5.5" height="5.5" rx="1.6" />
+                    <rect x="11.5" y="11.5" width="5.5" height="5.5" rx="2.75" />
+                  </svg>
+                }
+              />
+              <FooterTile
+                label="Log out"
+                onClick={logOut}
+                icon={
+                  <svg viewBox="0 0 20 20" className="h-[17px] w-[17px]" fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M8 4H5.5A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16H8M12.5 6.5L16 10l-3.5 3.5M16 10H8" />
+                  </svg>
+                }
+              />
+            </div>
           </div>
         )}
       </aside>
@@ -357,6 +376,8 @@ export function HugzApp() {
             onAgentsChanged={refreshAgents}
             onSelect={select}
             onEdit={current ? () => setHugzSheet(current) : undefined}
+            onOpenSettings={() => setSettingsOpen("models")}
+            defaultMode={defaultMode}
           />
         )}
       </main>
@@ -396,6 +417,10 @@ export function HugzApp() {
 
       {settingsOpen && (
         <ModelsSettings
+          key={settingsOpen}
+          initialTab={settingsOpen}
+          onProfileSaved={(p) => setMe((m) => ({ name: p.name, email: m?.email ?? "" }))}
+          onModeChange={setDefaultMode}
           models={models}
           onChange={setModels}
           onClose={() => setSettingsOpen(false)}
@@ -447,6 +472,20 @@ function MenuItem({ label, hint, icon, onClick }: { label: string; hint: string;
       {icon}
       <span className="flex-1">{label}</span>
       <kbd className="font-mono text-[11px] text-faint">{hint}</kbd>
+    </button>
+  );
+}
+
+function FooterTile({ label, icon, onClick, dot }: { label: string; icon: React.ReactNode; onClick: () => void; dot?: string }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className="group relative flex flex-col items-center gap-1 rounded-[14px] border border-line bg-surface py-2.5 text-muted transition-[color,background-color,border-color,transform] hover:-translate-y-0.5 hover:border-[#34343c] hover:bg-surface-2 hover:text-fg active:translate-y-0"
+    >
+      {dot && <i className={`absolute right-2.5 top-2 h-1.5 w-1.5 rounded-full ${dot}`} />}
+      {icon}
+      <span className="text-[11.5px] font-medium">{label}</span>
     </button>
   );
 }

@@ -77,7 +77,7 @@ Deadline: **6 Dec 2026, 11:59 pm IST** (public repo + README + demo video).
   - [x] Parent: School, Family calendar, Bills, Groceries
 - [ ] Make each starter Hugz really do its job (needs connections, scheduler, browser)
 - [ ] Suggest connections for each profession
-- [ ] Edit your name, profession and "about you" later in Settings
+- [x] Edit your name, profession and "about you" later in Settings — click your name at the bottom of the sidebar (You tab, with defaults)
 - [ ] To decide: which personal details we ask for, and which can be skipped
 
 ## Connections (one click for everyone)
@@ -172,7 +172,7 @@ Design notes: `docs/HUGZ_ROUTER.md` (OmniRoute deep dive)
 - [ ] Eyes show mood: looking down while working, wide when blocked, happy when done
 - [ ] Hover a Hugz in the sidebar to see what it's doing right now
 - [ ] Sidebar animations (better than Grok Bot)
-- [ ] Settings beyond Models in the account menu (add as they come)
+- [x] Settings beyond Models in the account menu (add as they come) — two-row account footer: you, then Models / Apps / Log out
 
 ## Models
 

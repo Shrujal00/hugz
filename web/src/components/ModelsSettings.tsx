@@ -4,7 +4,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { api, platform } from "@/lib/platform";
 import { ClaudeCodeCard } from "./ClaudeCodeCard";
 import { FreeSetup, ModeAndFavourites } from "./FreeSetup";
-import type { ModelsInfo } from "./types";
+import { YouSettings } from "./YouSettings";
+import type { ModelMode, ModelsInfo } from "./types";
 
 type Provider = ModelsInfo["providers"][number];
 
@@ -26,11 +27,17 @@ export function ProviderLogo({ id, size = 40 }: { id: string; size?: number }) {
 }
 
 export function ModelsSettings({
+  initialTab = "models",
+  onProfileSaved,
+  onModeChange,
   models,
   onChange,
   onClose,
   onEngineChange,
 }: {
+  initialTab?: "models" | "you";
+  onProfileSaved?: (p: { name: string }) => void;
+  onModeChange?: (mode: ModelMode) => void;
   models: ModelsInfo | null;
   onChange: (next: ModelsInfo) => void;
   onClose: () => void;
@@ -40,6 +47,7 @@ export function ModelsSettings({
   const [closing, setClosing] = useState(false);
   const [query, setQuery] = useState("");
   const [openId, setOpenId] = useState<string | null>(null);
+  const [tab, setTab] = useState<"models" | "you">(initialTab);
 
   const close = () => {
     setClosing(true);
@@ -86,8 +94,19 @@ export function ModelsSettings({
           <div className="flex items-start justify-between gap-4">
             <div>
               <p className="font-mono text-[11px] uppercase tracking-[0.1em] text-faint">Settings</p>
-              <h2 id="models-title" className="mt-1.5 font-display text-[32px] font-extrabold leading-none tracking-tight">
-                Models
+              <h2 id="models-title" className="mt-1.5 flex gap-5 font-display text-[32px] font-extrabold leading-none tracking-tight" role="tablist">
+                {(["models", "you"] as const).map((t) => (
+                  <button
+                    key={t}
+                    type="button"
+                    role="tab"
+                    aria-selected={tab === t}
+                    onClick={() => setTab(t)}
+                    className={`transition-colors ${tab === t ? "text-fg" : "text-faint hover:text-muted"}`}
+                  >
+                    {t === "models" ? "Models" : "You"}
+                  </button>
+                ))}
               </h2>
             </div>
             <button
@@ -102,7 +121,9 @@ export function ModelsSettings({
             </button>
           </div>
           <p className="mt-3 max-w-[480px] text-[15px] leading-relaxed text-muted">
-            {anyReady
+            {tab === "you"
+              ? "Your name, your details and your defaults."
+              : anyReady
               ? "Your Hugz are ready to think. Add another free key any time to get more free use."
               : "Give your Hugz a brain for free. It takes three clicks."}
           </p>
@@ -110,21 +131,22 @@ export function ModelsSettings({
         </div>
 
         <div className="min-h-0 flex-1 overflow-y-auto px-6 pb-6 sm:px-8">
-          {!query && <FreeSetup models={models} onChange={onChange} />}
-          {!query && <ModeAndFavourites models={models} />}
-          {claudeCode && !query && <ClaudeCodeCard controls={claudeCode} onEngineChange={onEngineChange} />}
+          {tab === "you" && <YouSettings onSaved={onProfileSaved} onModeChange={onModeChange} />}
+          {tab === "models" && !query && <FreeSetup models={models} onChange={onChange} />}
+          {tab === "models" && !query && <ModeAndFavourites models={models} onModeChange={onModeChange} />}
+          {tab === "models" && claudeCode && !query && <ClaudeCodeCard controls={claudeCode} onEngineChange={onEngineChange} />}
 
-          {!models && <p className="py-10 text-center text-muted">Loading…</p>}
+          {tab === "models" && !models && <p className="py-10 text-center text-muted">Loading…</p>}
 
-          {connected.length > 0 && <SectionLabel>Connected</SectionLabel>}
-          <div className="flex flex-col gap-2">
+          {tab === "models" && connected.length > 0 && <SectionLabel>Connected</SectionLabel>}
+          <div className={`flex flex-col gap-2 ${tab === "models" ? "" : "hidden"}`}>
             {connected.map((p, i) => (
               <ProviderRow key={p.id} provider={p} index={i} open={openId === p.id} onToggle={() => toggle(p.id)} onChange={onChange} />
             ))}
           </div>
 
-          {(rest.length > 0 || query) && <SectionLabel>{query ? "Results" : "More services (free and paid)"}</SectionLabel>}
-          <label className="relative mb-3 mt-1 block">
+          {tab === "models" && (rest.length > 0 || query) && <SectionLabel>{query ? "Results" : "More services (free and paid)"}</SectionLabel>}
+          <label className={`relative mb-3 mt-1 block ${tab === "models" ? "" : "hidden"}`}>
             <svg
               viewBox="0 0 20 20"
               className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-faint"
@@ -144,7 +166,7 @@ export function ModelsSettings({
               className="h-11 w-full rounded-full border-[1.5px] border-line bg-black/40 pl-11 pr-4 text-[14.5px] placeholder:text-faint focus:border-fg/50 focus:outline-none"
             />
           </label>
-          <div className="flex flex-col gap-2">
+          <div className={`flex flex-col gap-2 ${tab === "models" ? "" : "hidden"}`}>
             {rest.map((p, i) => (
               <ProviderRow
                 key={p.id}
@@ -156,7 +178,7 @@ export function ModelsSettings({
               />
             ))}
           </div>
-          {models && connected.length + rest.length === 0 && (
+          {tab === "models" && models && connected.length + rest.length === 0 && (
             <p className="py-10 text-center text-[14px] text-muted">No provider matches “{query}”.</p>
           )}
         </div>
