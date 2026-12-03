@@ -227,6 +227,11 @@ section { position: relative; }
 .hero-meta { margin-top: 18px; font-size: 14.5px; color: var(--faint); }
 .reel-section { padding-block: 60px 20px; }
 .reel-section .stage { margin-top: 0; }
+.demo-section { padding-block: 100px 20px; }
+.demo .play { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: inline-flex; align-items: center; gap: 12px; height: 64px; padding: 0 28px 0 22px; border-radius: 999px; border: 1px solid rgba(255,255,255,.22); background: rgba(14,14,18,.72); color: #fff; font: 600 18px/1 var(--body); cursor: pointer; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); transition: transform .25s ease, background .25s ease; }
+.demo .play:hover { transform: translate(-50%, -50%) scale(1.04); background: rgba(30,30,36,.85); }
+.demo .play svg { width: 26px; height: 26px; }
+.demo.on .play { display: none; }
 @media (max-width: 960px) {
   .hero { min-height: 0; padding-block: 130px 40px; }
   .hero-grid { grid-template-columns: 1fr; }
@@ -715,6 +720,15 @@ th .who img, th .who .face { margin-top: 1px; }
           <video id="reel" src="/media/hugz-showreel.mp4" poster="/media/hugz-showreel-poster.jpg" muted loop playsinline preload="metadata" aria-label="Hugz शोरील"></video>
           <button class="sound" id="sound" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path class="on" d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" style="display:none"/><path class="off" d="m16 9 6 6m0-6-6 6"/></svg><span>आवाज़ बंद</span></button>
         </div>
+      </div>
+    </div>
+  </section>
+  <section class="demo-section" id="demo">
+    <div class="wrap">
+      <div class="head"><p class="label">पूरा डेमो · 6 मिनट</p><h2>देखिए Hugz क्या-क्या कर सकता है</h2></div>
+      <div class="reel demo" id="demoBox">
+        <video id="demoVideo" playsinline preload="none" poster="/media/demo/poster.jpg" data-src="/media/demo/index.m3u8" aria-label="Hugz का पूरा डेमो"></video>
+        <button class="play" id="demoPlay" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg><span>पूरा डेमो चलाएँ</span></button>
       </div>
     </div>
   </section>
@@ -1331,6 +1345,29 @@ th .who img, th .who .face { margin-top: 1px; }
       sound.querySelector("span").textContent = reel.muted ? "Sound off" : "Sound on";
       sound.querySelector(".on").style.display = reel.muted ? "none" : "";
       sound.querySelector(".off").style.display = reel.muted ? "" : "none";
+    });
+  }
+
+  var demo = document.getElementById("demoVideo"), demoPlay = document.getElementById("demoPlay");
+  if (demo && demoPlay) {
+    demoPlay.addEventListener("click", function () {
+      var src = demo.getAttribute("data-src");
+      document.getElementById("demoBox").classList.add("on");
+      demo.controls = true;
+      if (reel && !reel.paused) reel.pause();
+      function go() { var p = demo.play(); if (p && p.catch) p.catch(function () {}); }
+      if (demo.canPlayType("application/vnd.apple.mpegurl")) { demo.src = src; go(); return; }
+      var s = document.createElement("script");
+      s.src = "https://cdn.jsdelivr.net/npm/hls.js@1.7.4/dist/hls.min.js";
+      s.onload = function () {
+        if (window.Hls && window.Hls.isSupported()) {
+          var h = new window.Hls({ capLevelToPlayerSize: true });
+          h.loadSource(src);
+          h.attachMedia(demo);
+          h.on(window.Hls.Events.MANIFEST_PARSED, go);
+        } else { demo.src = src; go(); }
+      };
+      document.head.appendChild(s);
     });
   }
 

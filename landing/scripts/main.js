@@ -151,6 +151,29 @@
     });
   }
 
+  var demo = document.getElementById("demoVideo"), demoPlay = document.getElementById("demoPlay");
+  if (demo && demoPlay) {
+    demoPlay.addEventListener("click", function () {
+      var src = demo.getAttribute("data-src");
+      document.getElementById("demoBox").classList.add("on");
+      demo.controls = true;
+      if (reel && !reel.paused) reel.pause();
+      function go() { var p = demo.play(); if (p && p.catch) p.catch(function () {}); }
+      if (demo.canPlayType("application/vnd.apple.mpegurl")) { demo.src = src; go(); return; }
+      var s = document.createElement("script");
+      s.src = "https://cdn.jsdelivr.net/npm/hls.js@1.7.4/dist/hls.min.js";
+      s.onload = function () {
+        if (window.Hls && window.Hls.isSupported()) {
+          var h = new window.Hls({ capLevelToPlayerSize: true });
+          h.loadSource(src);
+          h.attachMedia(demo);
+          h.on(window.Hls.Events.MANIFEST_PARSED, go);
+        } else { demo.src = src; go(); }
+      };
+      document.head.appendChild(s);
+    });
+  }
+
   var board = document.getElementById("board"), chores = board ? Array.prototype.slice.call(board.querySelectorAll(".chore")) : [];
   var messy = [[0.02, 0.02, -9], [0.42, 0.10, 7], [0.10, 0.36, 5], [0.46, 0.46, -6], [0.04, 0.68, -3]];
   function boardGeom() {

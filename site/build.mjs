@@ -1,5 +1,5 @@
 import { execSync } from "node:child_process";
-import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 
 const here = new URL(".", import.meta.url).pathname;
@@ -26,4 +26,5 @@ for (const a of assets) {
   mkdirSync(dirname(dist + a.slice(1)), { recursive: true });
   copyFileSync(pub + a.slice(1), dist + a.slice(1));
 }
+if (existsSync(`${pub}media/demo`)) cpSync(`${pub}media/demo`, `${dist}media/demo`, { recursive: true });
 console.log(`site/dist: ${pages.length} pages, ${assets.size} files`);

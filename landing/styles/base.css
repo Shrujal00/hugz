@@ -211,6 +211,11 @@ section { position: relative; }
 .hero-meta { margin-top: 18px; font-size: 14.5px; color: var(--faint); }
 .reel-section { padding-block: 60px 20px; }
 .reel-section .stage { margin-top: 0; }
+.demo-section { padding-block: 100px 20px; }
+.demo .play { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: inline-flex; align-items: center; gap: 12px; height: 64px; padding: 0 28px 0 22px; border-radius: 999px; border: 1px solid rgba(255,255,255,.22); background: rgba(14,14,18,.72); color: #fff; font: 600 18px/1 var(--body); cursor: pointer; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); transition: transform .25s ease, background .25s ease; }
+.demo .play:hover { transform: translate(-50%, -50%) scale(1.04); background: rgba(30,30,36,.85); }
+.demo .play svg { width: 26px; height: 26px; }
+.demo.on .play { display: none; }
 @media (max-width: 960px) {
   .hero { min-height: 0; padding-block: 130px 40px; }
   .hero-grid { grid-template-columns: 1fr; }
