@@ -600,6 +600,17 @@ footer .copy { margin-left: auto; font: 500 12px/1 var(--mono); color: var(--fai
 .lang-pill.yours small { color: #5c5c66; }
 .lang-soon { margin-top: 26px; text-align: center; color: var(--muted); font-size: 15px; }
 @media (prefers-reduced-motion: reduce) { .lang-track { animation: none; flex-wrap: wrap; width: auto; justify-content: center; } .lang-row.reverse { display: none; } }
+
+.cmp { margin-top: 48px; overflow-x: auto; border: 1px solid var(--line); border-radius: 28px; background: var(--panel); }
+.cmp table { width: 100%; min-width: 760px; border-collapse: collapse; font-size: 15px; }
+.cmp th, .cmp td { padding: 16px 20px; text-align: left; vertical-align: middle; border-bottom: 1px solid var(--line); color: var(--muted); font-weight: 300; }
+.cmp tr:last-child td { border-bottom: 0; }
+.cmp th { font: 500 15px/1.2 var(--body); color: var(--fg); padding-top: 22px; }
+.cmp td:first-child { color: var(--fg); font-weight: 400; width: 26%; }
+.cmp .us { background: rgba(46, 230, 166, .06); color: var(--fg); font-weight: 400; }
+.cmp th.us { color: var(--mint); font-size: 17px; }
+.cmp b.y { display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding: 0 6px; margin-right: 8px; border-radius: 999px; background: rgba(46, 230, 166, .14); color: var(--mint); font: 600 12px/1 var(--body); }
+.cmp-note { margin-top: 16px; color: var(--faint); font-size: 13.5px; }
 </style>
 
 <div class="progress" id="progress"></div>
@@ -778,7 +789,7 @@ footer .copy { margin-left: auto; font: 500 12px/1 var(--mono); color: var(--fai
       </div>
       <div class="route-demo">
         <div class="route-card reveal-up">
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap"><h4>Every reply shows its model</h4><span class="soon-tag">Soon</span></div>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap"><h4>Every reply shows its model</h4></div>
           <div class="bubble me" style="align-self:flex-end">Which of these laptops is the best deal?</div>
           <div class="reply" id="routeReply">The second one. It's ₹8,000 cheaper and has the same chip.</div>
           <div class="reply-foot">
@@ -803,7 +814,7 @@ footer .copy { margin-left: auto; font: 500 12px/1 var(--mono); color: var(--fai
   </section>
   <section id="creative">
     <div class="wrap">
-      <div class="head"><p class="label">Creative powers</p><h2>Voice, images and video</h2><p class="sub">Connect your ElevenLabs, Higgsfield, fal or Replicate account and your Hugz can talk, draw and make videos. <span class="soon-tag" style="vertical-align:middle">Soon</span></p></div>
+      <div class="head"><p class="label">Creative powers</p><h2>Voice, images and video</h2><p class="sub">Connect your ElevenLabs, Higgsfield, fal or Replicate account and your Hugz can talk, draw and make videos. Every generation asks you first, because it spends your credits.</p></div>
       <div class="powers">
         <article class="power reveal-up" style="--c:var(--grape)">
           <span class="soon-tag">Soon</span>
@@ -857,27 +868,27 @@ footer .copy { margin-left: auto; font: 500 12px/1 var(--mono); color: var(--fai
           <h3>Works in your folders</h3><p>Pick the folders a Hugz may use. Reading just happens. Writing, renaming and deleting ask you first.</p>
         </article>
         <article class="power reveal-up">
-          <span class="soon-tag">Soon</span>
+          
           <div class="pstage" style="display:block;width:100%">
             <div class="browser"><div class="bar2"><i></i><i></i><i></i><span>tickets.example.com</span></div><div class="page"><b></b><b></b><b></b></div></div>
             <div class="steps3" id="browserSteps"><span class="on">Status</span><span>Preview</span><span>Take over</span></div>
           </div>
-          <h3>A browser of its own</h3><p>Hugz browses on its own computer. Peek any time, or take over when it calls you for a login.</p>
+          <h3>A browser of its own</h3><p>Hugz searches, clicks and fills in forms in its own browser. Peek at a live preview, or take over when it calls you for a login.</p>
         </article>
         <article class="power reveal-up">
-          <span class="soon-tag">Soon</span>
+          
           <div class="pstage"><div class="apps-grid" id="appsGrid">
             <span><img src="/logos/apps/slack.svg" alt="Slack"></span><span><img src="/logos/apps/linear.svg" alt="Linear"></span><span><img src="/logos/apps/notion.svg" alt="Notion"></span><span><img src="/logos/apps/github.svg" alt="GitHub"></span>
             <span><img src="/logos/apps/gmail.svg" alt="Gmail"></span><span><img src="/logos/apps/googlecalendar.svg" alt="Google Calendar"></span><span><img src="/logos/apps/googledrive.svg" alt="Google Drive"></span><span><img src="/logos/apps/n8n.svg" alt="n8n"></span>
           </div></div>
-          <h3>Your apps in one click</h3><p>Slack, Linear, Notion, GitHub and Google. Connect once, and your own n8n workflows too.</p>
+          <h3>Your apps in one click</h3><p>Linear, Notion, Slack, GitHub and your own n8n, through each app's official connector. Reading just happens; posting asks you first. Google is next.</p>
         </article>
       </div>
     </div>
   </section>
   <section id="roles">
     <div class="wrap">
-      <div class="head"><p class="label">Made for you</p><h2>Tell Hugz what you do</h2><p class="sub">On your first day, Hugz asks your name and what you do, then sets up a starter team for you. <span class="soon-tag" style="vertical-align:middle">Soon</span></p></div>
+      <div class="head"><p class="label">Made for you</p><h2>Tell Hugz what you do</h2><p class="sub">On your first day, Hugz asks your name and what you do, then sets up a starter team for you.</p></div>
       <div class="roles reveal-up">
         <div class="role-tabs" id="roleTabs">
           <button type="button" aria-pressed="true" data-role="marketer">Marketer</button>
@@ -957,6 +968,29 @@ footer .copy { margin-left: auto; font: 500 12px/1 var(--mono); color: var(--fai
       </div>
     </div>
   </section>
+  <section id="compare">
+    <div class="wrap">
+      <div class="head"><p class="label">How Hugz compares</p><h2>Always on. No server. No bill.</h2><p class="sub">Other agents need a computer that never sleeps or a monthly plan. Hugz runs on free plans, so anyone can have helpers working while their laptop is closed.</p></div>
+      <div class="cmp reveal-up" role="region" aria-label="Comparison table" tabindex="0">
+        <table>
+          <thead>
+            <tr><th></th><th class="us">Hugz</th><th>Hermes Agent</th><th>n8n</th><th>Grok Bot</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Works while your laptop is closed</td><td class="us"><b class="y">✓</b>Free cloud timer</td><td>On a server you rent</td><td>On a server, or a paid plan</td><td><b class="y">✓</b></td></tr>
+            <tr><td>Needs a VPS</td><td class="us"><b class="y">No</b></td><td>Yes</td><td>To self-host, yes</td><td>No</td></tr>
+            <tr><td>Free models</td><td class="us"><b class="y">✓</b>Your free accounts, one link</td><td>Bring your keys</td><td>Bring your keys</td><td>Grok only</td></tr>
+            <tr><td>Set up by chatting</td><td class="us"><b class="y">✓</b></td><td>Terminal and config</td><td>Workflow nodes</td><td><b class="y">✓</b></td></tr>
+            <tr><td>Helpers that work as a team</td><td class="us"><b class="y">✓</b>@mentions and hand-offs</td><td>One agent</td><td>Workflows</td><td>One per job</td></tr>
+            <tr><td>Calls you for logins and CAPTCHAs</td><td class="us"><b class="y">✓</b>Never gets around them</td><td>Up to you</td><td>Up to you</td><td><b class="y">✓</b></td></tr>
+            <tr><td>Asks before sending or buying</td><td class="us"><b class="y">✓</b>Every time</td><td>Configurable</td><td>Per workflow</td><td><b class="y">✓</b></td></tr>
+            <tr><td>Open source</td><td class="us"><b class="y">✓</b></td><td><b class="y">✓</b></td><td>Source-available</td><td>No</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="cmp-note">Hugz also works with your n8n: connect it in Apps and your Hugz can run your workflows. Facts about other products are from their public pages, December 2026.</p>
+    </div>
+  </section>
   <section class="soon" id="soon">
     <div class="wrap">
       <div class="head"><p class="label">Coming soon</p><h2>What's next for Hugz</h2></div>
@@ -977,7 +1011,7 @@ footer .copy { margin-left: auto; font: 500 12px/1 var(--mono); color: var(--fai
           <h3>Joins your meetings</h3><p>Listens in, takes notes, answers when asked and sends the follow-ups.</p>
         </article>
         <article class="soon-card" data-soon="flow">
-          <span class="badge">Coming soon</span><svg class="brand-logo" viewBox="0 0 256 135" aria-hidden="true"><path fill="#ea4b71" d="M229.053 53.895c-12.557 0-23.107-8.588-26.099-20.21h-30.886a13.474 13.474 0 0 0-13.29 11.258l-1.107 6.645a26.9 26.9 0 0 1-8.757 15.78a26.9 26.9 0 0 1 8.757 15.78l1.107 6.646a13.474 13.474 0 0 0 13.29 11.259h3.939c2.992-11.623 13.542-20.21 26.098-20.21c14.883 0 26.948 12.064 26.948 26.946s-12.065 26.948-26.948 26.948c-12.556 0-23.107-8.588-26.098-20.21h-3.939c-13.173 0-24.415-9.524-26.58-22.518l-1.108-6.645a13.474 13.474 0 0 0-13.29-11.259h-10.676c-2.99 11.623-13.542 20.21-26.098 20.21c-12.557 0-23.107-8.587-26.099-20.21H53.046c-2.992 11.623-13.542 20.21-26.099 20.21C12.065 94.316 0 82.252 0 67.369s12.065-26.947 26.947-26.947c12.557 0 23.107 8.588 26.099 20.21h15.171c2.992-11.622 13.542-20.21 26.099-20.21c12.556 0 23.107 8.588 26.098 20.21h10.676a13.474 13.474 0 0 0 13.29-11.258l1.107-6.645c2.166-12.994 13.408-22.517 26.581-22.517h30.886C205.945 8.588 216.496 0 229.053 0C243.935 0 256 12.065 256 26.947s-12.065 26.948-26.947 26.948m0-13.474c7.441 0 13.473-6.032 13.473-13.474c0-7.441-6.032-13.473-13.473-13.473s-13.474 6.032-13.474 13.473s6.032 13.474 13.474 13.474M26.947 80.842c7.442 0 13.474-6.032 13.474-13.474c0-7.44-6.032-13.473-13.474-13.473c-7.441 0-13.473 6.032-13.473 13.473s6.032 13.474 13.473 13.474m80.842-13.474c0 7.442-6.032 13.474-13.473 13.474S80.842 74.81 80.842 67.368c0-7.44 6.032-13.473 13.474-13.473c7.441 0 13.473 6.032 13.473 13.473m107.79 40.421c0 7.442-6.032 13.474-13.474 13.474c-7.441 0-13.473-6.032-13.473-13.474c0-7.441 6.032-13.473 13.473-13.473s13.474 6.032 13.474 13.473"/></svg>
+          <span class="badge">New</span><svg class="brand-logo" viewBox="0 0 256 135" aria-hidden="true"><path fill="#ea4b71" d="M229.053 53.895c-12.557 0-23.107-8.588-26.099-20.21h-30.886a13.474 13.474 0 0 0-13.29 11.258l-1.107 6.645a26.9 26.9 0 0 1-8.757 15.78a26.9 26.9 0 0 1 8.757 15.78l1.107 6.646a13.474 13.474 0 0 0 13.29 11.259h3.939c2.992-11.623 13.542-20.21 26.098-20.21c14.883 0 26.948 12.064 26.948 26.946s-12.065 26.948-26.948 26.948c-12.556 0-23.107-8.588-26.098-20.21h-3.939c-13.173 0-24.415-9.524-26.58-22.518l-1.108-6.645a13.474 13.474 0 0 0-13.29-11.259h-10.676c-2.99 11.623-13.542 20.21-26.098 20.21c-12.557 0-23.107-8.587-26.099-20.21H53.046c-2.992 11.623-13.542 20.21-26.099 20.21C12.065 94.316 0 82.252 0 67.369s12.065-26.947 26.947-26.947c12.557 0 23.107 8.588 26.099 20.21h15.171c2.992-11.622 13.542-20.21 26.099-20.21c12.556 0 23.107 8.588 26.098 20.21h10.676a13.474 13.474 0 0 0 13.29-11.258l1.107-6.645c2.166-12.994 13.408-22.517 26.581-22.517h30.886C205.945 8.588 216.496 0 229.053 0C243.935 0 256 12.065 256 26.947s-12.065 26.948-26.947 26.948m0-13.474c7.441 0 13.473-6.032 13.473-13.474c0-7.441-6.032-13.473-13.473-13.473s-13.474 6.032-13.474 13.473s6.032 13.474 13.474 13.474M26.947 80.842c7.442 0 13.474-6.032 13.474-13.474c0-7.44-6.032-13.473-13.474-13.473c-7.441 0-13.473 6.032-13.473 13.473s6.032 13.474 13.473 13.474m80.842-13.474c0 7.442-6.032 13.474-13.473 13.474S80.842 74.81 80.842 67.368c0-7.44 6.032-13.473 13.474-13.473c7.441 0 13.473 6.032 13.473 13.473m107.79 40.421c0 7.442-6.032 13.474-13.474 13.474c-7.441 0-13.473-6.032-13.473-13.474c0-7.441 6.032-13.473 13.473-13.473s13.474 6.032 13.474 13.473"/></svg>
           <div class="stage2">
             <svg class="flow2" viewBox="0 0 300 220" aria-hidden="true">
               <path class="wire" id="w1" d="M70 52 C 120 52, 120 110, 150 110"/>

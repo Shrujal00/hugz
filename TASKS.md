@@ -48,7 +48,7 @@ Deadline: **6 Dec 2026, 11:59 pm IST** (public repo + README + demo video).
 - [ ] Install into the Omarchy launcher (`desktop/bin/install`, asks for your password)
 - [ ] Windows build
 - [ ] macOS build
-- [ ] Remove the old Tauri app and the web/desktop-ui build
+- [x] Remove the old Tauri app and the web/desktop-ui build
 
 ## First-time experience and onboarding
 

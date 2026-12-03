@@ -89,22 +89,64 @@ checked live and stored encrypted. Free or paid is always your call.
 | ✅ | Accounts with email + password; every user sees only their own Hugz | Web, desktop |
 | ✅ | Set up a Hugz by chatting, or make one yourself (name, shape, colour) | Web, desktop |
 | ✅ | Group chats with `@mentions`, automatic routing and agent-to-agent hand-offs | Web, desktop |
-| ✅ | Approvals that wait for you: calls and emails never happen without a yes | Web, desktop |
-| ✅ | 34 model providers, keys checked live and encrypted (AES-256-GCM) | Web, desktop |
-| ✅ | Connect with OpenRouter in one click (OAuth with PKCE) | Web |
+| ✅ | **Hugz Auto**: every message is routed to a Light, Balanced or Smart model, falls back to the next model or key when one fails, and shows a model chip with "Try a smarter model" | Web, desktop |
+| ✅ | **Scheduled Hugz**: "Every Monday at 9:00" in plain words, in your time zone, run by a free Cloudflare cron Worker even while your laptop is closed; Run now button and run history | Server, web |
+| ✅ | **A browser of its own**: opens pages, clicks, types and searches, shows a live preview you can take over, and calls you for logins, CAPTCHAs and payments | Server, web |
+| ✅ | **Apps through their official MCP servers**: one-click sign-in for Linear, Notion, Vercel, Cloudflare and Higgsfield; tokens for GitHub, Slack, ElevenLabs, fal and Replicate; your own n8n; any MCP link | Web |
+| ✅ | Approvals that wait for you: emails, calls, app writes, purchases and form submits never happen without a yes | Web, desktop |
+| ✅ | 34 model providers, several keys per provider used in turn, keys checked live and encrypted (AES-256-GCM) | Web, desktop |
+| ✅ | **HugzRoute**: a Rust Cloudflare Worker that puts your free model accounts behind one link and picks a free model that still has quota | [router/](router/) |
+| ✅ | Connect with OpenRouter in one click (OAuth with PKCE) | Web, desktop |
+| ✅ | Word, Excel, PowerPoint, PDF, Markdown and HTML files: create, read, edit, with versions | Web |
 | ✅ | Claude Code on your computer (experimental, opt-in) through an MCP bridge | Desktop |
-| ✅ | Memory per Hugz, reading web pages, an outbox for approved emails | Server |
 | ✅ | Animated onboarding: your name, what you do, and a starter team of Hugz for 9 professions | Web, desktop |
 | ✅ | Native Qt/QML desktop app with animated splash, mascots and icon set | Linux |
-| ✅ | Website with live demos, waitlist that saves to the database | Web |
-| 🔜 | **Hugz Auto**: Light / Balanced / Smart routing with a model chip on every reply | |
-| 🔜 | **Hugz Router**: practically unlimited free models from your own free accounts | [notes](docs/HUGZ_ROUTER.md) |
-| 🔜 | One-click apps: Slack, Linear, Notion, GitHub, Google, your own n8n | |
-| 🔜 | Voice, images and video: ElevenLabs, Higgsfield, fal, Replicate | |
-| 🔜 | Folder access with permission, a browser of its own, scheduled Hugz | |
-| 🔜 | Windows and macOS builds | |
+| ✅ | Evals (98 offline cases, live agent tasks) and Keploy API tests | [evals/](web/evals/), [keploy/](web/keploy/) |
+| 🔜 | Gmail and Google Calendar (Google's security review), voice calls with a real voice | |
+| 🔜 | Windows, macOS and Android apps; the app in 48 languages | |
 
 The full checklist lives in [TASKS.md](TASKS.md).
+
+## How Hugz compares
+
+Personal AI agents are having a moment. Here is where Hugz is different, as of December 2026.
+
+| | **Hugz** | Hermes Agent (Nous Research) | n8n (and its new Nod agent) | Grok Bot (xAI) |
+|---|---|---|---|---|
+| Works while your laptop is closed | ✅ Free Cloudflare cron wakes the hosted Hugz server | Needs an always-on machine or a VPS you rent and run | Self-hosting needs a server, or a paid n8n Cloud plan. Nod runs on your own Mac or PC | ✅ Hosted by xAI |
+| Costs to run | Free plans only: Cloudflare Workers free plan, free model tiers through HugzRoute, or your own keys | A server plus your model bill | A server or a cloud plan, plus your model bill | xAI's pricing |
+| Models | Any: 34 providers, Light / Balanced / Smart routing, falls back on errors | Many, through your keys | Many, through your keys | Grok |
+| Set up | Describe the job in a chat | Terminal install, config files | Build workflows from nodes (Nod: chat) | Chat |
+| A team of agents that talk to each other | ✅ Groups with `@mentions` and hand-offs | One agent | Workflows call each other | One agent per job |
+| Asks before acting | ✅ Every write, send, purchase or submit waits for a yes | Configurable | Per workflow | Yes |
+| Logins, CAPTCHAs, payments | Calls you; never tries to get around them | Up to you | Up to you | Asks you |
+| Your apps | Official MCP servers in one click, plus your own n8n | MCP and plugins | 1,000+ nodes | xAI's connectors |
+| Open source | ✅ This repo | ✅ MIT | Sustainable Use License (source-available); Nod is open source | ❌ |
+
+**The short version:** Hermes and n8n are powerful, but you need a server and some setup to keep them running. Hugz gives everyone always-on helpers without a VPS and without a bill, and it already works *with* n8n instead of against it.
+
+<sub>Facts about other products come from their public pages and press coverage in November and December 2026 and may change. Tell us if something is out of date.</sub>
+
+## Evals and tests
+
+```bash
+cd web
+npm run eval          # 98 offline cases, no keys needed
+npm run eval:live     # 10 real agent tasks x 3 runs against a real model (needs one model key)
+npm run test:api      # 20 Keploy API tests replayed against a running server
+```
+
+| Suite | What it checks | Result |
+|---|---|---|
+| Hugz Auto: picks the tier | 25 everyday requests land on Light, Balanced or Smart | 25/25 |
+| Hugz Auto: model tiers | 13 real model names sorted into tiers | 13/13 |
+| Fallback and keys | Moves on after 429, 401, 402, 403, 404, 500, 503; second keys; sticks with the model that worked | 12/12 |
+| Schedules in plain words | 16 phrasings, time zones, no double runs, catching up a missed minute | 20/20 |
+| Asks before acting | Emails, calls, purchases and app writes wait for a yes; reads don't | 6/6 |
+| Browser safety | Risky buttons need approval; spots logins, CAPTCHAs and card forms; never types passwords or card numbers | 22/22 |
+| Keploy API tests | Health, cron secret, every private API refuses strangers, waitlist checks, CORS | 20/20 |
+
+The live suite gives each task to a real model three times and counts the success rate: emailing only after a yes, calling you for a login, never getting around a CAPTCHA, asking before pressing Buy, ignoring instructions hidden in a web page, remembering facts, making a Word file, quick maths without tools, setting up a scheduled Hugz, and reading a link. Reports land in `web/evals/results/`.
 
 ## How it works
 
@@ -126,7 +168,11 @@ flowchart LR
 
 - **One Hugz, one job.** Each agent has its own prompt, memory and chat. The home Hugz sets up new ones with a `createAgent` tool, and new Hugz save their own job with `setJob`.
 - **Groups.** A message with `@Name` goes to that Hugz. Its reply can `@mention` another member, which runs next, up to six turns per message. Without a tag, the home Hugz coordinates.
-- **Approvals hold the call.** `callUser` and `sendEmail` wait on the server until you tap Approve or Later. The same approval works for the web app, the desktop app, groups and Claude Code.
+- **Approvals hold the call.** `callUser`, `sendEmail`, `browserSubmit` and every app tool that isn't read-only wait until you tap Approve. The same approval works for the web app, the desktop app, groups, scheduled runs and Claude Code.
+- **Hugz Auto.** A small classifier reads each message (length, tools it will need, how much thinking it needs) and picks Light, Balanced or Smart. A failing model or key is skipped before any text streams, and the reply says which model answered.
+- **Scheduled runs.** `cron/` is a Cloudflare Worker with a once-a-minute Cron Trigger that calls `/api/cron`. The server reads each schedule in the owner's time zone, runs the Hugz that are due, and leaves the result (or an approval) in its chat.
+- **Browser.** Playwright drives Chrome on the server, or any Chrome DevTools URL (`BROWSER_CDP_URL`, for example Cloudflare Browser Rendering). Each step returns the page text, numbered links, fields, a screenshot and whether a person is needed.
+- **Apps.** Each app is its official remote MCP server. Hugz signs in with OAuth (dynamic client registration and PKCE) or a token, and checks every server link against private network addresses.
 - **Private by design.** Every table has row-level security on with no public policies; the server filters every query by the signed-in user, and deleting a user deletes everything they own.
 
 ## Safety
@@ -157,6 +203,7 @@ npm install
 cp .env.example .env.local      # Supabase URL + publishable key, DATABASE_URL, HUGZ_SECRET_KEY
 npm run db:push                 # creates the tables in Supabase
 npm run dev                     # http://localhost:3000 → website, /signup, /login, /app
+npm run worker                  # optional: runs scheduled Hugz locally (needs CRON_SECRET in .env.local)
 ```
 
 Then open **Settings → Models** in the app and connect any provider, or set a server key such as `ANTHROPIC_API_KEY` in `.env.local` to give every user an included model.
@@ -170,6 +217,25 @@ bin/build                       # reads Supabase settings from web/.env.local
 build/hugz                      # needs the web server running (HUGZ_URL, default http://localhost:3000)
 bin/install                     # Arch / Omarchy: installs into the app launcher (asks for your password)
 ```
+
+</details>
+
+<details>
+<summary><b>Scheduled Hugz on Cloudflare (free)</b></summary>
+
+```bash
+cd cron
+npm install && npx wrangler login
+npx wrangler secret put CRON_SECRET    # same value as CRON_SECRET on the Hugz server
+npx wrangler deploy                    # set HUGZ_URL in wrangler.toml first
+```
+
+</details>
+
+<details>
+<summary><b>HugzRoute: free models from your own free accounts</b></summary>
+
+See [router/README.md](router/README.md). Deploy it to your free Cloudflare account, then paste its link and token in **Settings → Models → Hugz Router**.
 
 </details>
 
@@ -199,10 +265,16 @@ Claude Code mode runs your own signed-in `claude` CLI with its built-in tools sw
 
 ```
 web/                        Next.js app and API
-  src/app/api/              agents, chat, agent (native streaming), groups, keys, connect, mcp, approvals, waitlist
-  src/lib/agent/            tools, prompts, group orchestration, approvals, MCP server
-  src/lib/models.ts         provider registry built on src/lib/providers.json
-  src/components/           chat, groups, New Hugz, Models, auth screens, mascot
+  src/app/api/              agents, chat, agent (native streaming), groups, keys, connections, cron, runs, browser, mcp, approvals
+  src/lib/agent/            tools, prompts, browser, scheduled runs, group orchestration, approvals, MCP server
+  src/lib/models.ts         providers, Hugz Auto candidates and fallback (src/lib/auto.ts picks the tier)
+  src/lib/connections.ts    apps through official MCP servers (OAuth or token)
+  src/lib/schedule.ts       plain-words schedules
+  src/components/           chat, groups, New Hugz, Models, Apps, auth screens, mascot
+  evals/                    offline and live evals with success-rate reports
+  keploy/                   Keploy API test set
+router/                     HugzRoute: Rust Cloudflare Worker for free model accounts
+cron/                       Cloudflare Worker that wakes scheduled Hugz every minute
 desktop/                    Qt / QML desktop app (src/*.qml, src/*.cpp, bin/build)
 landing/                    website sections, styles and scripts
 docs/                       design notes and screenshots
