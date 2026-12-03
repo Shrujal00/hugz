@@ -18,7 +18,9 @@
     "e2e:files": "node scripts/e2e-files.mjs",
     "worker": "node scripts/worker.mjs",
     "eval": "tsx --conditions=react-server evals/offline.mts",
-    "eval:live": "tsx --conditions=react-server evals/live.mts"
+    "eval:live": "tsx --conditions=react-server evals/live.mts",
+    "test:api": "node scripts/keploy.mjs test",
+    "test:api:record": "node scripts/keploy.mjs record"
   },
   "dependencies": {
     "@ai-sdk/anthropic": "^4.0.107",

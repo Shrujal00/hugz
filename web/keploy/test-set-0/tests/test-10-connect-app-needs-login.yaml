@@ -1,0 +1,38 @@
+version: api.keploy.io/v1beta1
+kind: Http
+name: connect-app-needs-login
+spec:
+  metadata: {}
+  req:
+    method: POST
+    proto_major: 1
+    proto_minor: 1
+    url: http://localhost:3000/api/connections/linear
+    header:
+      Accept: "*/*"
+      Content-Type: "application/json"
+    body: "{}"
+    timestamp: 2026-12-03T07:42:33.625Z
+  resp:
+    status_code: 401
+    header:
+      Content-Type: "application/json"
+    body: "{\"error\":\"Please log in again.\"}"
+    status_message: "Unauthorized"
+    proto_major: 0
+    proto_minor: 0
+    timestamp: 2026-12-03T07:42:33.625Z
+  objects: []
+  assertions:
+    noise:
+      header.Date: []
+      header.Vary: []
+      header.Cache-Control: []
+      header.Content-Length: []
+  created: 1796283753
+curl: |
+  curl --request POST \
+  --header 'Accept: */*' \
+  --header 'Content-Type: application/json' \
+  --url http://localhost:3000/api/connections/linear \
+  --data '{}'

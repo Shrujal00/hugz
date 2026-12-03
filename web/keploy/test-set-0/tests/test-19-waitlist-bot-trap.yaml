@@ -1,0 +1,38 @@
+version: api.keploy.io/v1beta1
+kind: Http
+name: waitlist-bot-trap
+spec:
+  metadata: {}
+  req:
+    method: POST
+    proto_major: 1
+    proto_minor: 1
+    url: http://localhost:3000/api/waitlist
+    header:
+      Accept: "*/*"
+      Content-Type: "application/json"
+    body: "{\"email\":\"bot@example.com\",\"company\":\"Spam Inc\"}"
+    timestamp: 2026-12-03T07:42:37.818Z
+  resp:
+    status_code: 200
+    header:
+      Content-Type: "application/json"
+    body: "{\"ok\":true,\"message\":\"You're on the list. We'll email you when Hugz is ready.\"}"
+    status_message: "OK"
+    proto_major: 0
+    proto_minor: 0
+    timestamp: 2026-12-03T07:42:37.818Z
+  objects: []
+  assertions:
+    noise:
+      header.Date: []
+      header.Vary: []
+      header.Cache-Control: []
+      header.Content-Length: []
+  created: 1796283757
+curl: |
+  curl --request POST \
+  --header 'Accept: */*' \
+  --header 'Content-Type: application/json' \
+  --url http://localhost:3000/api/waitlist \
+  --data '{"email":"bot@example.com","company":"Spam Inc"}'

@@ -1,0 +1,37 @@
+version: api.keploy.io/v1beta1
+kind: Http
+name: preflight-from-unknown-origin
+spec:
+  metadata: {}
+  req:
+    method: OPTIONS
+    proto_major: 1
+    proto_minor: 1
+    url: http://localhost:3000/api/agents
+    header:
+      Accept: "*/*"
+      Origin: "https://evil.example"
+    body: ""
+    timestamp: 2026-12-03T07:42:37.826Z
+  resp:
+    status_code: 204
+    header:
+      Content-Type: ""
+    body: ""
+    status_message: "No Content"
+    proto_major: 0
+    proto_minor: 0
+    timestamp: 2026-12-03T07:42:37.826Z
+  objects: []
+  assertions:
+    noise:
+      header.Date: []
+      header.Vary: []
+      header.Cache-Control: []
+      header.Content-Length: []
+  created: 1796283757
+curl: |
+  curl --request OPTIONS \
+  --header 'Accept: */*' \
+  --header 'Origin: https://evil.example' \
+  --url http://localhost:3000/api/agents

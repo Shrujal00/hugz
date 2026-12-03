@@ -1,0 +1,35 @@
+version: api.keploy.io/v1beta1
+kind: Http
+name: models-needs-login
+spec:
+  metadata: {}
+  req:
+    method: GET
+    proto_major: 1
+    proto_minor: 1
+    url: http://localhost:3000/api/models
+    header:
+      Accept: "*/*"
+    body: ""
+    timestamp: 2026-12-03T07:42:31.113Z
+  resp:
+    status_code: 401
+    header:
+      Content-Type: "application/json"
+    body: "{\"error\":\"Please log in again.\"}"
+    status_message: "Unauthorized"
+    proto_major: 0
+    proto_minor: 0
+    timestamp: 2026-12-03T07:42:31.113Z
+  objects: []
+  assertions:
+    noise:
+      header.Date: []
+      header.Vary: []
+      header.Cache-Control: []
+      header.Content-Length: []
+  created: 1796283751
+curl: |
+  curl --request GET \
+  --header 'Accept: */*' \
+  --url http://localhost:3000/api/models

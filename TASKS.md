@@ -10,13 +10,15 @@ Deadline: **6 Dec 2026, 11:59 pm IST** (public repo + README + demo video).
 
 | ✅ Done today | 🔨 In progress | ⏭️ Up next |
 |---|---|---|
-| Hugz Auto: Light / Balanced / Smart, fallback to the next model, model chip, "Try a smarter model" | Evals with a success rate + Keploy API tests | "How Hugz compares" (Hermes, n8n, Grok Bot): README + website |
-| Hugz Router in Settings → Models (link + token) | | Remove old Tauri app, README, make the repo public |
+| Hugz Auto: Light / Balanced / Smart, fallback to the next model, model chip, "Try a smarter model" | "How Hugz compares" (Hermes, n8n, Grok Bot): README + website | Remove old Tauri app, README, make the repo public |
+| Hugz Router in Settings → Models (link + token) | | Live evals with a real model (needs a model key) |
 | Several keys per provider, used in turn | | |
 | Scheduler: plain-words schedules in your time zone, run history, `/api/cron`, Run now, next run in the header | | |
 | Cloudflare cron Worker (`cron/`) + `npm run worker` for local | | |
 | Browser for Hugz: open, click, type, keys, screenshot preview, take over; spots logins / CAPTCHAs / payments and calls you; buttons that submit/buy/send ask first | | |
 | Apps through official MCP servers: one-click sign-in (Linear, Notion, Vercel, Cloudflare, Higgsfield), tokens (GitHub, Slack, ElevenLabs, fal, Replicate), your n8n, any MCP link; writes ask first | | |
+| Evals: 98 offline cases at 100% (`npm run eval`), 10 live agent tasks × 3 runs (`npm run eval:live`) | | |
+| Keploy API tests: 20 recorded, 20/20 pass (`npm run test:api`) | | |
 
 ---
 
@@ -174,8 +176,8 @@ Design notes: `docs/HUGZ_ROUTER.md` (OmniRoute deep dive)
 - [ ] A test account for the demo (your real email shows in the account menu)
 - [ ] Public GitHub repo
 - [ ] README with screenshots, setup steps and what works
-- [ ] Evals: scripted tasks with a success rate
-- [ ] Keploy API tests (hackathon partner)
+- [x] Evals: scripted tasks with a success rate (`npm run eval`, `npm run eval:live`)
+- [x] Keploy API tests (hackathon partner): `web/keploy/`, `npm run test:api`
 - [ ] Commit the work so far
 
 ---

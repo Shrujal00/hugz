@@ -1,0 +1,11 @@
+path: "./keploy"
+appName: hugz-web
+command: "npm run start"
+port: 3000
+test:
+  delay: 15
+  selectedTests: {}
+  globalNoise:
+    global:
+      header.Date: []
+      header.Vary: []
