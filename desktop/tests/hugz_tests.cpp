@@ -2,6 +2,7 @@
 #include <QElapsedTimer>
 #include <QRegularExpression>
 #include <QSignalSpy>
+#include <QTcpServer>
 #include <QTcpSocket>
 #include <QTest>
 #include <QUrlQuery>
@@ -92,9 +93,8 @@ private slots:
         QCOMPARE(OpenRouterConnect::challengeFor(got.at(0).at(1).toString()), q.queryItemValue("code_challenge"));
         QVERIFY(!c.busy());
 
-        QTcpSocket late;
-        late.connectToHost(QHostAddress::LocalHost, port);
-        QVERIFY(!late.waitForConnected(500));
+        QTcpServer again;
+        QVERIFY(again.listen(QHostAddress::LocalHost, port));
     }
 
     void cancelStopsListening() {
@@ -104,9 +104,8 @@ private slots:
         c.cancel();
         QVERIFY(!c.busy());
         QTest::qWait(50);
-        QTcpSocket s;
-        s.connectToHost(QHostAddress::LocalHost, port);
-        QVERIFY(!s.waitForConnected(500));
+        QTcpServer again;
+        QVERIFY(again.listen(QHostAddress::LocalHost, port));
     }
 
     void localFilesStayInsideSharedFolders() {

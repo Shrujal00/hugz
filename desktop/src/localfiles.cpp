@@ -35,9 +35,17 @@ LocalFiles::LocalFiles(QObject *parent) : QObject(parent) {
         m_folders = {QFileInfo(home).canonicalFilePath()};
         s.setValue("folders", m_folders);
     } else {
-        m_folders = s.value("folders").toStringList();
+        for (const QString &f : s.value("folders").toStringList()) {
+            const QString c = QFileInfo(f).canonicalFilePath();
+            const QString use = c.isEmpty() ? QDir::cleanPath(f) : c;
+            if (!m_folders.contains(use))
+                m_folders << use;
+        }
     }
-    m_trusted = s.value("trusted").toStringList();
+    for (const QString &f : s.value("trusted").toStringList()) {
+        const QString c = QFileInfo(f).canonicalFilePath();
+        m_trusted << (c.isEmpty() ? QDir::cleanPath(f) : c);
+    }
 }
 
 void LocalFiles::setFolders(const QStringList &folders) {
