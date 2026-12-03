@@ -1,7 +1,6 @@
 <div align="center">
 
 
-**Website (live):** https://hugz.cloudhostapp.workers.dev — in Hindi at [/hi](https://hugz.cloudhostapp.workers.dev/hi/)
 <img src="docs/images/logo.svg" width="96" alt="Hugz logo">
 
 # Hugz
@@ -27,6 +26,9 @@ hands work to other Hugz with `@mentions`, and asks you before anything risky.
 <img src="docs/images/website-hero.png" alt="The Hugz website" width="100%">
 
 </div>
+
+**Website (live):** https://hugz.cloudhostapp.workers.dev — in Hindi at [/hi](https://hugz.cloudhostapp.workers.dev/hi/)
+
 
 ---
 
