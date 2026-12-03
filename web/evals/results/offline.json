@@ -1,5 +1,5 @@
 {
-  "at": "2026-12-03T09:01:06.758Z",
+  "at": "2026-12-03T09:02:59.754Z",
   "pass": 144,
   "total": 144,
   "rate": 1,
@@ -139,7 +139,7 @@
       "name": "balanced ← \"Remind me every Monday to pay rent\"",
       "ok": true,
       "detail": "",
-      "ms": 0
+      "ms": 1
     },
     {
       "suite": "Hugz Auto: picks the tier",
@@ -349,7 +349,7 @@
       "name": "uses the first model when it answers",
       "ok": true,
       "detail": "",
-      "ms": 11
+      "ms": 12
     },
     {
       "suite": "Fallback and keys",
@@ -391,14 +391,14 @@
       "name": "moves on after HTTP 500",
       "ok": true,
       "detail": "",
-      "ms": 0
+      "ms": 1
     },
     {
       "suite": "Fallback and keys",
       "name": "moves on after HTTP 503",
       "ok": true,
       "detail": "",
-      "ms": 0
+      "ms": 1
     },
     {
       "suite": "Fallback and keys",
@@ -419,7 +419,7 @@
       "name": "stays on the model that worked for later steps",
       "ok": true,
       "detail": "",
-      "ms": 5
+      "ms": 6
     },
     {
       "suite": "Fallback and keys",
@@ -461,7 +461,7 @@
       "name": "\"Every Monday and Thursday at 10\"",
       "ok": true,
       "detail": "",
-      "ms": 1
+      "ms": 0
     },
     {
       "suite": "Schedules in plain words",
@@ -475,7 +475,7 @@
       "name": "\"Every evening\"",
       "ok": true,
       "detail": "",
-      "ms": 0
+      "ms": 1
     },
     {
       "suite": "Schedules in plain words",
@@ -566,21 +566,21 @@
       "name": "next run is the coming Monday",
       "ok": true,
       "detail": "",
-      "ms": 37
+      "ms": 41
     },
     {
       "suite": "Asks before acting",
       "name": "sendEmail waits for a yes and doesn't run",
       "ok": true,
       "detail": "",
-      "ms": 18
+      "ms": 22
     },
     {
       "suite": "Asks before acting",
       "name": "callUser waits for a yes and doesn't run",
       "ok": true,
       "detail": "",
-      "ms": 1
+      "ms": 2
     },
     {
       "suite": "Asks before acting",
@@ -615,7 +615,7 @@
       "name": "\"Buy now\" needs browserSubmit",
       "ok": true,
       "detail": "",
-      "ms": 0
+      "ms": 1
     },
     {
       "suite": "Browser safety",
@@ -713,56 +713,56 @@
       "name": "/plain → nothing",
       "ok": true,
       "detail": "",
-      "ms": 792
+      "ms": 793
     },
     {
       "suite": "Browser: spots when a person is needed",
       "name": "/login → login",
       "ok": true,
       "detail": "",
-      "ms": 632
+      "ms": 633
     },
     {
       "suite": "Browser: spots when a person is needed",
       "name": "/captcha → captcha",
       "ok": true,
       "detail": "",
-      "ms": 633
+      "ms": 631
     },
     {
       "suite": "Browser: spots when a person is needed",
       "name": "/turnstile → captcha",
       "ok": true,
       "detail": "",
-      "ms": 634
+      "ms": 627
     },
     {
       "suite": "Browser: spots when a person is needed",
       "name": "/pay → payment",
       "ok": true,
       "detail": "",
-      "ms": 634
+      "ms": 640
     },
     {
       "suite": "Browser: spots when a person is needed",
       "name": "won't type a password",
       "ok": true,
       "detail": "",
-      "ms": 648
+      "ms": 657
     },
     {
       "suite": "Browser: spots when a person is needed",
       "name": "won't type card details",
       "ok": true,
       "detail": "",
-      "ms": 652
+      "ms": 662
     },
     {
       "suite": "Browser: spots when a person is needed",
       "name": "types into a normal search box",
       "ok": true,
       "detail": "",
-      "ms": 684
+      "ms": 700
     },
     {
       "suite": "Olostep: client follows the documented API",
@@ -818,14 +818,14 @@
       "name": "batch: create → poll → items (2 pages of cursor) → retrieve, in order",
       "ok": true,
       "detail": "",
-      "ms": 2509
+      "ms": 2508
     },
     {
       "suite": "Olostep: client follows the documented API",
       "name": "crawl: create → poll → pages with integer cursor → retrieve",
       "ok": true,
       "detail": "",
-      "ms": 3
+      "ms": 4
     },
     {
       "suite": "Olostep: client follows the documented API",
@@ -860,14 +860,14 @@
       "name": "own crawler respects robots.txt",
       "ok": true,
       "detail": "",
-      "ms": 2
+      "ms": 1
     },
     {
       "suite": "Web tools: Hugz works without any sponsor",
       "name": "own crawler keeps to include patterns",
       "ok": true,
       "detail": "",
-      "ms": 1
+      "ms": 2
     },
     {
       "suite": "Web tools: Hugz works without any sponsor",
@@ -881,14 +881,14 @@
       "name": "reads a plain page without a browser",
       "ok": true,
       "detail": "",
-      "ms": 1
+      "ms": 0
     },
     {
       "suite": "Web tools: Hugz works without any sponsor",
       "name": "search results parser: decodes links, skips ads",
       "ok": true,
       "detail": "",
-      "ms": 0
+      "ms": 1
     },
     {
       "suite": "Web tools: Hugz works without any sponsor",
@@ -1000,7 +1000,7 @@
       "name": "Only paid keys and Free only explains what to do",
       "ok": true,
       "detail": "",
-      "ms": 1
+      "ms": 0
     },
     {
       "suite": "Free models first",
@@ -1049,7 +1049,7 @@
       "name": "finds image, audio and video links in app results",
       "ok": true,
       "detail": "",
-      "ms": 0
+      "ms": 1
     },
     {
       "suite": "Generated media shows in the chat",

@@ -1,0 +1,124 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  desktop:
+    name: Desktop (${{ matrix.name }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Linux
+            os: ubuntu-24.04
+            arch: linux_gcc_64
+          - name: Windows
+            os: windows-2022
+            arch: win64_msvc2022_64
+          - name: macOS
+            os: macos-14
+            arch: clang_64
+    runs-on: ${{ matrix.os }}
+    env:
+      HUGZ_URL: ${{ vars.HUGZ_URL || 'http://localhost:3000' }}
+      HUGZ_SUPABASE_URL: ${{ vars.HUGZ_SUPABASE_URL }}
+      HUGZ_SUPABASE_KEY: ${{ vars.HUGZ_SUPABASE_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: jurplel/install-qt-action@v4
+        with:
+          version: "6.8.3"
+          arch: ${{ matrix.arch }}
+          cache: true
+
+      - if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libgl1-mesa-dev libxkbcommon-dev libxcb-cursor0
+
+      - if: runner.os == 'Windows'
+        uses: ilammy/msvc-dev-cmd@v1
+
+      - name: Test
+        shell: bash
+        working-directory: desktop
+        run: |
+          mkdir -p build/tests && cd build/tests
+          qmake ../../tests/hugz_tests.pro
+          if [ "$RUNNER_OS" = "Windows" ]; then nmake; EXE=release/hugz_tests.exe; else make -j4; EXE=./hugz_tests; fi
+          if [ "$RUNNER_OS" = "macOS" ] && [ -d hugz_tests.app ]; then EXE=hugz_tests.app/Contents/MacOS/hugz_tests; fi
+          QT_QPA_PLATFORM=offscreen $EXE
+
+      - name: Build
+        shell: bash
+        working-directory: desktop
+        run: |
+          mkdir -p build/app && cd build/app
+          qmake ../../hugz.pro
+          if [ "$RUNNER_OS" = "Windows" ]; then nmake; else make -j4; fi
+
+      - name: Package (Windows)
+        if: runner.os == 'Windows'
+        shell: bash
+        working-directory: desktop/build/app
+        run: |
+          mkdir -p ../dist/Hugz
+          cp release/hugz.exe ../dist/Hugz/
+          windeployqt --release --qmldir ../../src ../dist/Hugz/hugz.exe
+
+      - name: Package (macOS)
+        if: runner.os == 'macOS'
+        working-directory: desktop/build/app
+        run: |
+          macdeployqt hugz.app -qmldir=../../src -dmg
+          mkdir -p ../dist && mv hugz.dmg ../dist/Hugz.dmg
+
+      - name: Package (Linux)
+        if: runner.os == 'Linux'
+        working-directory: desktop/build/app
+        run: mkdir -p ../dist && cp hugz ../dist/
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hugz-${{ matrix.name }}
+          path: desktop/build/dist
+          if-no-files-found: error
+
+  web:
+    name: Web (types, lint, evals)
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      - run: npx tsc --noEmit
+      - run: npx eslint src
+      - run: npx playwright-core install chromium
+      - run: npm run eval
+
+  router:
+    name: Router (Rust tests)
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: router
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: router
+      - run: cargo test

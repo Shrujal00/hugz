@@ -135,9 +135,11 @@ private slots:
         QVERIFY(files.run("filesRead", {{"path", outside.filePath("x")}}).contains("error"));
         QVERIFY(files.run("filesWrite", {{"path", outside.filePath("evil.txt")}, {"content", "x"}}).contains("error"));
         QVERIFY(!QFile::exists(outside.filePath("evil.txt")));
+#ifndef Q_OS_WIN
         QVERIFY(QFile::link(outside.path(), shared.filePath("sneaky")));
         QVERIFY(files.run("filesWrite", {{"path", "sneaky/evil.txt"}, {"content", "x"}}).contains("error"));
         QVERIFY(!QFile::exists(outside.filePath("evil.txt")));
+#endif
         QVERIFY(files.run("filesDelete", {{"path", shared.path()}}).contains("error"));
 
         QVariantMap mv = files.run("filesRename", {{"from", "notes/todo.md"}, {"to", "done/todo.md"}});
