@@ -12,6 +12,7 @@
     "db:studio": "drizzle-kit studio",
     "providers:sync": "node scripts/sync-providers.mjs",
     "landing:build": "node scripts/build-landing.mjs",
+    "landing:translate": "node scripts/translate-landing.mjs",
     "test:docs": "tsx scripts/test-docs.ts",
     "e2e:files": "node scripts/e2e-files.mjs",
     "worker": "node scripts/worker.mjs",

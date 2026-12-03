@@ -205,5 +205,6 @@ Design notes: `docs/HUGZ_ROUTER.md` (OmniRoute deep dive)
   - Desktop: `qsTr()` strings to `src/i18n/<code>.json` (the Omarchy way); right-to-left layout for Arabic, Hebrew, Persian and Urdu
   - Web: one message file per language; dates and numbers through the locale
   - Generate the first drafts with a model, then have native speakers check the big ones
-- [ ] Website in your language: a version per language, picked automatically from the browser, with a switcher
+- [x] Website in your language: a version per language, picked automatically from the browser, with a switcher — `/hi` etc., picked from the browser on first visit, language menu in the footer, choice remembered. Hindi done by hand
+- [ ] Fill the other 45 website languages: add one free key (Gemini or Groq) to `web/.env.local`, run `npm run landing:translate`, then `npm run landing:build`. Have native speakers check the big ones
 - [x] Hugz always replies in the language you write in (works today through the model; add it to every prompt so it never slips)

@@ -357,6 +357,11 @@ footer { padding-block: 40px; border-top: 1px solid var(--line); }
 footer .wrap { display: flex; align-items: center; gap: 28px; flex-wrap: wrap; }
 footer .links { display: flex; gap: 24px; flex-wrap: wrap; font: 400 14.5px/1 var(--body); color: var(--muted); }
 footer .links a:hover { color: var(--fg); }
+footer .lang-pick { display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 12px; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); }
+footer .lang-pick:hover { color: var(--fg); border-color: color-mix(in srgb, var(--fg) 30%, transparent); }
+footer .lang-pick svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.3; }
+footer .lang-pick select { appearance: none; background: transparent; border: 0; color: inherit; font: 400 14px/1 var(--body); cursor: pointer; outline: none; }
+footer .lang-pick option { background: #111; color: #fff; }
 footer .copy { margin-left: auto; font: 500 12px/1 var(--mono); color: var(--faint); letter-spacing: .1em; }
 
 @media (max-width: 1000px) {

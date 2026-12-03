@@ -1,4 +1,7 @@
+import { existsSync, readdirSync } from "node:fs";
 import type { NextConfig } from "next";
+
+const landingLangs = existsSync("public/l") ? readdirSync("public/l").filter((f) => f.endsWith(".html")).map((f) => f.slice(0, -5)) : [];
 
 const nextConfig: NextConfig = {
   cacheComponents: true,
@@ -13,7 +16,7 @@ const nextConfig: NextConfig = {
     },
   },
   async rewrites() {
-    return { beforeFiles: [{ source: "/", destination: "/landing.html" }], afterFiles: [], fallback: [] };
+    return { beforeFiles: [{ source: "/", destination: "/landing.html" }, ...landingLangs.map((l) => ({ source: `/${l}`, destination: `/l/${l}.html` }))], afterFiles: [], fallback: [] };
   },
 };
 
