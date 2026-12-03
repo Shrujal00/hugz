@@ -10,7 +10,7 @@ Deadline: **6 Dec 2026, 11:59 pm IST** (public repo + README + demo video).
 
 | ✅ Done today | 🔨 In progress | ⏭️ Up next |
 |---|---|---|
-| Hugz Auto: Light / Balanced / Smart, fallback to the next model, model chip, "Try a smarter model" (web + desktop) | Wrapping up: make the repo public | Live evals with a real model (needs a model key) |
+| Hugz Auto: Light / Balanced / Smart, fallback to the next model, model chip, "Try a smarter model" (web + desktop) | Repo is public: github.com/Shrujal00/hugz | Live evals with a real model (needs a model key) |
 | Hugz Router in Settings → Models (link + token) | | Demo video + test account |
 | Several keys per provider, used in turn | | |
 | Scheduler: plain-words schedules in your time zone, run history, `/api/cron`, Run now (web + desktop), next run in the header | | |
@@ -176,11 +176,11 @@ Design notes: `docs/HUGZ_ROUTER.md` (OmniRoute deep dive)
 
 - [ ] Demo video with made-up data only (no real names, emails or messages)
 - [ ] A test account for the demo (your real email shows in the account menu)
-- [ ] Public GitHub repo
-- [ ] README with screenshots, setup steps and what works
+- [x] Public GitHub repo (https://github.com/Shrujal00/hugz)
+- [x] README with screenshots, setup steps and what works
 - [x] Evals: scripted tasks with a success rate (`npm run eval`, `npm run eval:live`)
 - [x] Keploy API tests (hackathon partner): `web/keploy/`, `npm run test:api`
-- [ ] Commit the work so far
+- [x] Commit the work so far
 
 ---
 
