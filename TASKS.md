@@ -78,7 +78,7 @@ Deadline: **6 Dec 2026, 11:59 pm IST** (public repo + README + demo video).
 - [ ] Make each starter Hugz really do its job (needs connections, scheduler, browser)
 - [x] Suggest connections for each profession ("Picked for you" at the top of Apps, with why)
 - [x] Edit your name, profession and "about you" later in Settings — click your name at the bottom of the sidebar (You tab, with defaults)
-- [ ] To decide: which personal details we ask for, and which can be skipped
+- [x] To decide: which personal details we ask for, and which can be skipped — only a first name; profession and "about you" are optional; never phone, address or ID. All editable in Settings → You
 
 ## Connections (one click for everyone)
 
@@ -120,7 +120,7 @@ Connected through each provider's hosted MCP server where one exists. The user c
 - [x] Give Hugz a browser (Playwright + Chrome on the server, or any Chrome DevTools URL via `BROWSER_CDP_URL`, e.g. Cloudflare Browser Rendering)
 - [x] Watch and take over the browser (status line, screenshot preview, "Take over in your browser")
 - [x] Call the user for logins, CAPTCHAs and payments (never get around them)
-- [ ] To decide: reading pages only, or logged-in sessions too
+- [x] To decide: reading pages only, or logged-in sessions too — reading and browsing on its own; for a login the Hugz calls you and you sign in yourself in the live view. Hugz never stores passwords
 
 ## Hugz router (free, practically unlimited models)
 
@@ -153,7 +153,7 @@ Design notes: `docs/HUGZ_ROUTER.md` (OmniRoute deep dive)
 
 ## Data and memory
 
-- [ ] Watch Supabase limits (free: 500 MB, 50K users; Pro $25: 8 GB, 100K users)
+- [x] Watch Supabase limits (free: 500 MB, 50K users; Pro $25: 8 GB, 100K users) — `npm run usage` (3 Dec: 12 MB, 7 users)
 - [x] Better long-term memory (facts that change over time), maybe HydraDB — `remember` replaces an old fact when it changes; no extra service needed
 - [x] To decide: is a memory upgrade needed for the hackathon? — No. Facts that replace old facts is enough
 
@@ -176,7 +176,7 @@ Design notes: `docs/HUGZ_ROUTER.md` (OmniRoute deep dive)
 
 ## Models
 
-- [ ] Later: recommend light models (Hugz is for errands, not coding)
+- [x] Later: recommend light models (Hugz is for errands, not coding) — Auto picks Light for quick errands and only goes up when the job needs it; tier dots in the model picker
 
 ## Hackathon submission
 
