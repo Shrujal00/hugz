@@ -317,3 +317,27 @@ export async function browserPress(userId: string, chatId: string, key: "Enter" 
   await page.keyboard.press(key);
   return summarize(page, userId, key === "Enter");
 }
+
+export async function renderPage(raw: string): Promise<{ url: string; title: string; text: string; links: string[]; html: string; blocker: Blocker }> {
+  const url = safeUrl(raw);
+  const context = await (await browser()).newContext({
+    viewport: { width: 1280, height: 900 },
+    userAgent: "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36 HugzAgent/0.1",
+  });
+  try {
+    const page = await context.newPage();
+    page.setDefaultTimeout(20_000);
+    await page.goto(url, { waitUntil: "domcontentloaded" });
+    await page.waitForLoadState("networkidle", { timeout: 5000 }).catch(() => {});
+    const blocker = await detectBlocker(page);
+    const data = (await page.evaluate(String.raw`(() => ({
+      title: document.title || "",
+      text: (document.body ? document.body.innerText : "").slice(0, 200000),
+      links: [...document.querySelectorAll("a[href]")].map((a) => a.href).filter((h) => h.indexOf("http") === 0).slice(0, 400),
+      html: document.documentElement.outerHTML.slice(0, 600000),
+    }))()`)) as { title: string; text: string; links: string[]; html: string };
+    return { url: page.url(), title: data.title, text: data.text, links: data.links, html: data.html, blocker };
+  } finally {
+    await context.close().catch(() => {});
+  }
+}

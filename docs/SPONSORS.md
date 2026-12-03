@@ -13,7 +13,7 @@ Checked 3 December 2026 against each partner's own docs.
 |---|---|---|---|
 | **n8n** (automation) | 1 month n8n Cloud Pro per team (claim by 9 Dec) | Your own workflow's MCP Server Trigger link | ✅ Built |
 | **Keploy** (testing) | Badges for the top 3 (team must star the repo) | 20 recorded API tests, `npm run test:api` | ✅ Built |
-| **Olostep** (web data) | 5,000 credits; **"Best use of Olostep"** prize: $100 + 1M credits | Official MCP `https://mcp.olostep.com/mcp`, one-click sign-in | ✅ App added |
+| **Olostep** (web data) | 5,000 credits; **"Best use of Olostep"** prize: $100 + 1M credits | Built into Hugz's web tools with the server key (scrapes, searches, answers, maps, batches, crawls, retrieve), plus the official MCP app for your own account | ✅ Built |
 | **Crustdata** (agent data) | 5,000+ credits (~$1,500), valid until 6 Dec | Official MCP `https://mcp.crustdata.com/mcp`, one-click sign-in | ✅ App added |
 | **Bitsbee Ops** (AI orchestration) | 2 months free (form) | Official MCP `https://api.homingo.co.in/ops/mcp`, one-click sign-in | ✅ App added |
 | **Hooks by Bitsbee** (Instagram) | 1 month Pro, includes the MCP connector | Official MCP `https://api.homingo.co.in/mcp`, one-click sign-in | ✅ App added |
@@ -24,8 +24,11 @@ Checked 3 December 2026 against each partner's own docs.
 
 ## What each partner adds to Hugz
 
-1. **Olostep: better reading and search** (prize track)
-   - When Olostep is connected, `readWebpage` and searches go through Olostep first. It handles pages built with JavaScript and pages that block simple fetches. If Olostep fails, Hugz falls back to its own fetch and browser.
+Every partner is optional. Hugz does each of these jobs on its own; a partner makes it faster or richer when connected.
+
+1. **Olostep: better reading and search** (prize track) ✅
+   - With `OLOSTEP_API_KEY` set, `readWebpage`, `webSearch`, `webAnswer`, `siteMap`, `readPages` and `crawlSite` go through Olostep first. If Olostep fails or runs out of credits, Hugz uses its own engine (search, page reading with a real browser when needed, sitemaps, a robots.txt-respecting crawler).
+   - Tested against the live API and with 11 offline cases against a fake Olostep server.
    - Starter Hugz "Price watcher": every morning, checks 5 product pages and messages you when one drops.
    - To qualify: post a short clip on LinkedIn or X and tag Olostep.
 2. **Crustdata: people and company lookups**
@@ -53,7 +56,7 @@ Checked 3 December 2026 against each partner's own docs.
 ## Order (deadline 6 Dec, 11:59 pm IST)
 
 1. Done today: the apps above, the "Powered by" strip, and this plan.
-2. Next: Olostep inside `readWebpage` and search, plus the "Price watcher" starter. This is a prize track and quick to build.
+2. ✅ Olostep inside every web tool, Hugz's own engine as the fallback, and the "Price watcher" starter.
 3. Next: the "Job scout" starter on Crustdata. Credits run out on the 6th.
 4. Next: the Cyberwave starter with a simulated twin. Prize track.
 5. Next: the Bitsbee Ops demo flow.

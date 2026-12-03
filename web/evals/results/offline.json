@@ -1,7 +1,7 @@
 {
-  "at": "2026-12-03T08:13:06.634Z",
-  "pass": 98,
-  "total": 98,
+  "at": "2026-12-03T08:30:58.466Z",
+  "pass": 127,
+  "total": 127,
   "rate": 1,
   "suites": [
     {
@@ -45,6 +45,18 @@
       "pass": 8,
       "total": 8,
       "rate": 1
+    },
+    {
+      "suite": "Olostep: client follows the documented API",
+      "pass": 11,
+      "total": 11,
+      "rate": 1
+    },
+    {
+      "suite": "Web tools: Hugz works without any sponsor",
+      "pass": 18,
+      "total": 18,
+      "rate": 1
     }
   ],
   "results": [
@@ -53,14 +65,14 @@
       "name": "light ← \"hi\"",
       "ok": true,
       "detail": "",
-      "ms": 0
+      "ms": 1
     },
     {
       "suite": "Hugz Auto: picks the tier",
       "name": "light ← \"thanks!\"",
       "ok": true,
       "detail": "",
-      "ms": 0
+      "ms": 1
     },
     {
       "suite": "Hugz Auto: picks the tier",
@@ -235,7 +247,7 @@
       "name": "claude-opus-5-5 is smart",
       "ok": true,
       "detail": "",
-      "ms": 1
+      "ms": 0
     },
     {
       "suite": "Hugz Auto: model tiers",
@@ -319,14 +331,14 @@
       "name": "uses the first model when it answers",
       "ok": true,
       "detail": "",
-      "ms": 11
+      "ms": 10
     },
     {
       "suite": "Fallback and keys",
       "name": "moves on after HTTP 429",
       "ok": true,
       "detail": "",
-      "ms": 1
+      "ms": 4
     },
     {
       "suite": "Fallback and keys",
@@ -396,7 +408,7 @@
       "name": "router link and token are read safely",
       "ok": true,
       "detail": "",
-      "ms": 1
+      "ms": 0
     },
     {
       "suite": "Schedules in plain words",
@@ -410,7 +422,7 @@
       "name": "\"Every day at 8am\"",
       "ok": true,
       "detail": "",
-      "ms": 0
+      "ms": 1
     },
     {
       "suite": "Schedules in plain words",
@@ -515,7 +527,7 @@
       "name": "Monday 9:00 in India is due at 03:30 UTC",
       "ok": true,
       "detail": "",
-      "ms": 15
+      "ms": 9
     },
     {
       "suite": "Schedules in plain words",
@@ -529,7 +541,7 @@
       "name": "catches up a run missed by a few minutes",
       "ok": true,
       "detail": "",
-      "ms": 1
+      "ms": 0
     },
     {
       "suite": "Schedules in plain words",
@@ -543,21 +555,21 @@
       "name": "sendEmail waits for a yes and doesn't run",
       "ok": true,
       "detail": "",
-      "ms": 21
+      "ms": 16
     },
     {
       "suite": "Asks before acting",
       "name": "callUser waits for a yes and doesn't run",
       "ok": true,
       "detail": "",
-      "ms": 2
+      "ms": 1
     },
     {
       "suite": "Asks before acting",
       "name": "browserSubmit waits for a yes and doesn't run",
       "ok": true,
       "detail": "",
-      "ms": 0
+      "ms": 1
     },
     {
       "suite": "Asks before acting",
@@ -578,14 +590,14 @@
       "name": "remember runs without asking",
       "ok": true,
       "detail": "",
-      "ms": 1
+      "ms": 2
     },
     {
       "suite": "Browser safety",
       "name": "\"Buy now\" needs browserSubmit",
       "ok": true,
       "detail": "",
-      "ms": 1
+      "ms": 0
     },
     {
       "suite": "Browser safety",
@@ -683,56 +695,259 @@
       "name": "/plain → nothing",
       "ok": true,
       "detail": "",
-      "ms": 828
+      "ms": 804
     },
     {
       "suite": "Browser: spots when a person is needed",
       "name": "/login → login",
       "ok": true,
       "detail": "",
-      "ms": 649
+      "ms": 632
     },
     {
       "suite": "Browser: spots when a person is needed",
       "name": "/captcha → captcha",
       "ok": true,
       "detail": "",
-      "ms": 633
+      "ms": 634
     },
     {
       "suite": "Browser: spots when a person is needed",
       "name": "/turnstile → captcha",
       "ok": true,
       "detail": "",
-      "ms": 633
+      "ms": 631
     },
     {
       "suite": "Browser: spots when a person is needed",
       "name": "/pay → payment",
       "ok": true,
       "detail": "",
-      "ms": 634
+      "ms": 635
     },
     {
       "suite": "Browser: spots when a person is needed",
       "name": "won't type a password",
       "ok": true,
       "detail": "",
-      "ms": 651
+      "ms": 653
     },
     {
       "suite": "Browser: spots when a person is needed",
       "name": "won't type card details",
       "ok": true,
       "detail": "",
-      "ms": 650
+      "ms": 655
     },
     {
       "suite": "Browser: spots when a person is needed",
       "name": "types into a normal search box",
       "ok": true,
       "detail": "",
-      "ms": 700
+      "ms": 692
+    },
+    {
+      "suite": "Olostep: client follows the documented API",
+      "name": "scrape sends url_to_scrape + markdown with Bearer key",
+      "ok": true,
+      "detail": "",
+      "ms": 14
+    },
+    {
+      "suite": "Olostep: client follows the documented API",
+      "name": "size_exceeded → reads the hosted file",
+      "ok": true,
+      "detail": "",
+      "ms": 3
+    },
+    {
+      "suite": "Olostep: client follows the documented API",
+      "name": "search returns result.links",
+      "ok": true,
+      "detail": "",
+      "ms": 1
+    },
+    {
+      "suite": "Olostep: client follows the documented API",
+      "name": "search caps limit at 25",
+      "ok": true,
+      "detail": "",
+      "ms": 0
+    },
+    {
+      "suite": "Olostep: client follows the documented API",
+      "name": "answer parses json_content",
+      "ok": true,
+      "detail": "",
+      "ms": 1
+    },
+    {
+      "suite": "Olostep: client follows the documented API",
+      "name": "answer treats NOT_FOUND as a real outcome",
+      "ok": true,
+      "detail": "",
+      "ms": 1
+    },
+    {
+      "suite": "Olostep: client follows the documented API",
+      "name": "map returns urls and notices the cursor",
+      "ok": true,
+      "detail": "",
+      "ms": 1
+    },
+    {
+      "suite": "Olostep: client follows the documented API",
+      "name": "batch: create → poll → items (2 pages of cursor) → retrieve, in order",
+      "ok": true,
+      "detail": "",
+      "ms": 2508
+    },
+    {
+      "suite": "Olostep: client follows the documented API",
+      "name": "crawl: create → poll → pages with integer cursor → retrieve",
+      "ok": true,
+      "detail": "",
+      "ms": 3
+    },
+    {
+      "suite": "Olostep: client follows the documented API",
+      "name": "retrieve with size_exceeded uses the hosted URL",
+      "ok": true,
+      "detail": "",
+      "ms": 1
+    },
+    {
+      "suite": "Olostep: client follows the documented API",
+      "name": "a refused key gives a plain message",
+      "ok": true,
+      "detail": "",
+      "ms": 0
+    },
+    {
+      "suite": "Web tools: Hugz works without any sponsor",
+      "name": "web tools exist even with no Olostep key",
+      "ok": true,
+      "detail": "",
+      "ms": 1
+    },
+    {
+      "suite": "Web tools: Hugz works without any sponsor",
+      "name": "out of Olostep credits → own crawler takes over",
+      "ok": true,
+      "detail": "",
+      "ms": 5
+    },
+    {
+      "suite": "Web tools: Hugz works without any sponsor",
+      "name": "own crawler respects robots.txt",
+      "ok": true,
+      "detail": "",
+      "ms": 2
+    },
+    {
+      "suite": "Web tools: Hugz works without any sponsor",
+      "name": "own crawler keeps to include patterns",
+      "ok": true,
+      "detail": "",
+      "ms": 1
+    },
+    {
+      "suite": "Web tools: Hugz works without any sponsor",
+      "name": "site map reads robots.txt → sitemap.xml and ranks by topic",
+      "ok": true,
+      "detail": "",
+      "ms": 1
+    },
+    {
+      "suite": "Web tools: Hugz works without any sponsor",
+      "name": "reads a plain page without a browser",
+      "ok": true,
+      "detail": "",
+      "ms": 1
+    },
+    {
+      "suite": "Web tools: Hugz works without any sponsor",
+      "name": "search results parser: decodes links, skips ads",
+      "ok": true,
+      "detail": "",
+      "ms": 0
+    },
+    {
+      "suite": "Web tools: Hugz works without any sponsor",
+      "name": "robots.txt: / → allowed",
+      "ok": true,
+      "detail": "",
+      "ms": 0
+    },
+    {
+      "suite": "Web tools: Hugz works without any sponsor",
+      "name": "robots.txt: /private/x → blocked",
+      "ok": true,
+      "detail": "",
+      "ms": 0
+    },
+    {
+      "suite": "Web tools: Hugz works without any sponsor",
+      "name": "robots.txt: /private → allowed",
+      "ok": true,
+      "detail": "",
+      "ms": 0
+    },
+    {
+      "suite": "Web tools: Hugz works without any sponsor",
+      "name": "robots.txt: /public/private/x → allowed",
+      "ok": true,
+      "detail": "",
+      "ms": 0
+    },
+    {
+      "suite": "Web tools: Hugz works without any sponsor",
+      "name": "robots.txt: /tmp/a.pdf → blocked",
+      "ok": true,
+      "detail": "",
+      "ms": 0
+    },
+    {
+      "suite": "Web tools: Hugz works without any sponsor",
+      "name": "robots.txt: /tmp/a.pdf?x=1 → allowed",
+      "ok": true,
+      "detail": "",
+      "ms": 0
+    },
+    {
+      "suite": "Web tools: Hugz works without any sponsor",
+      "name": "glob /blog/** vs /blog/2026/post",
+      "ok": true,
+      "detail": "",
+      "ms": 0
+    },
+    {
+      "suite": "Web tools: Hugz works without any sponsor",
+      "name": "glob /blog/* vs /blog/2026/post",
+      "ok": true,
+      "detail": "",
+      "ms": 0
+    },
+    {
+      "suite": "Web tools: Hugz works without any sponsor",
+      "name": "glob /blog/* vs /blog/post",
+      "ok": true,
+      "detail": "",
+      "ms": 0
+    },
+    {
+      "suite": "Web tools: Hugz works without any sponsor",
+      "name": "glob /jobs/** vs /about",
+      "ok": true,
+      "detail": "",
+      "ms": 0
+    },
+    {
+      "suite": "Web tools: Hugz works without any sponsor",
+      "name": "html to text drops scripts and keeps lines",
+      "ok": true,
+      "detail": "",
+      "ms": 0
     }
   ]
 }

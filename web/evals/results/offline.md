@@ -1,6 +1,6 @@
 # Hugz offline evals
 
-Run 2026-12-03T08:13:06.634Z · **98/98 passed (100.0%)**
+Run 2026-12-03T08:30:58.466Z · **127/127 passed (100.0%)**
 
 | Suite | Passed | Success rate |
 |---|---|---|
@@ -11,13 +11,15 @@ Run 2026-12-03T08:13:06.634Z · **98/98 passed (100.0%)**
 | Asks before acting | 6/6 | 100.0% |
 | Browser safety | 14/14 | 100.0% |
 | Browser: spots when a person is needed | 8/8 | 100.0% |
+| Olostep: client follows the documented API | 11/11 | 100.0% |
+| Web tools: Hugz works without any sponsor | 18/18 | 100.0% |
 
 ## All cases
 
 | Suite | Case | Result | Time |
 |---|---|---|---|
-| Hugz Auto: picks the tier | light ← "hi" | ✅ | 0 ms |
-| Hugz Auto: picks the tier | light ← "thanks!" | ✅ | 0 ms |
+| Hugz Auto: picks the tier | light ← "hi" | ✅ | 1 ms |
+| Hugz Auto: picks the tier | light ← "thanks!" | ✅ | 1 ms |
 | Hugz Auto: picks the tier | light ← "ok" | ✅ | 0 ms |
 | Hugz Auto: picks the tier | light ← "What's 12% of 340?" | ✅ | 0 ms |
 | Hugz Auto: picks the tier | light ← "good morning" | ✅ | 0 ms |
@@ -42,7 +44,7 @@ Run 2026-12-03T08:13:06.634Z · **98/98 passed (100.0%)**
 | Hugz Auto: picks the tier | smart ← "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" | ✅ | 0 ms |
 | Hugz Auto: picks the tier | a failed try escalates to Smart | ✅ | 0 ms |
 | Hugz Auto: model tiers | claude-haiku-5-5 is light | ✅ | 0 ms |
-| Hugz Auto: model tiers | claude-opus-5-5 is smart | ✅ | 1 ms |
+| Hugz Auto: model tiers | claude-opus-5-5 is smart | ✅ | 0 ms |
 | Hugz Auto: model tiers | claude-sonnet-5-5 is balanced | ✅ | 0 ms |
 | Hugz Auto: model tiers | gpt-5.4-mini is light | ✅ | 0 ms |
 | Hugz Auto: model tiers | gpt-5.4-nano is light | ✅ | 0 ms |
@@ -54,8 +56,8 @@ Run 2026-12-03T08:13:06.634Z · **98/98 passed (100.0%)**
 | Hugz Auto: model tiers | glm-5.3 is balanced | ✅ | 0 ms |
 | Hugz Auto: model tiers | qwen3.8-max is smart | ✅ | 0 ms |
 | Hugz Auto: model tiers | ministral-8b-latest is light | ✅ | 0 ms |
-| Fallback and keys | uses the first model when it answers | ✅ | 11 ms |
-| Fallback and keys | moves on after HTTP 429 | ✅ | 1 ms |
+| Fallback and keys | uses the first model when it answers | ✅ | 10 ms |
+| Fallback and keys | moves on after HTTP 429 | ✅ | 4 ms |
 | Fallback and keys | moves on after HTTP 401 | ✅ | 1 ms |
 | Fallback and keys | moves on after HTTP 402 | ✅ | 1 ms |
 | Fallback and keys | moves on after HTTP 403 | ✅ | 1 ms |
@@ -65,9 +67,9 @@ Run 2026-12-03T08:13:06.634Z · **98/98 passed (100.0%)**
 | Fallback and keys | tries every model before giving up | ✅ | 1 ms |
 | Fallback and keys | a second key of the same model takes over | ✅ | 1 ms |
 | Fallback and keys | stays on the model that worked for later steps | ✅ | 5 ms |
-| Fallback and keys | router link and token are read safely | ✅ | 1 ms |
+| Fallback and keys | router link and token are read safely | ✅ | 0 ms |
 | Schedules in plain words | "Every Monday at 9:00" | ✅ | 1 ms |
-| Schedules in plain words | "Every day at 8am" | ✅ | 0 ms |
+| Schedules in plain words | "Every day at 8am" | ✅ | 1 ms |
 | Schedules in plain words | "Every weekday at 6:30 pm" | ✅ | 0 ms |
 | Schedules in plain words | "Daily at 21:15" | ✅ | 0 ms |
 | Schedules in plain words | "Every Monday and Thursday at 10" | ✅ | 0 ms |
@@ -82,17 +84,17 @@ Run 2026-12-03T08:13:06.634Z · **98/98 passed (100.0%)**
 | Schedules in plain words | "When I ask" | ✅ | 0 ms |
 | Schedules in plain words | "" | ✅ | 0 ms |
 | Schedules in plain words | "Every 1 minute" | ✅ | 0 ms |
-| Schedules in plain words | Monday 9:00 in India is due at 03:30 UTC | ✅ | 15 ms |
+| Schedules in plain words | Monday 9:00 in India is due at 03:30 UTC | ✅ | 9 ms |
 | Schedules in plain words | doesn't run twice in the same minute | ✅ | 0 ms |
-| Schedules in plain words | catches up a run missed by a few minutes | ✅ | 1 ms |
+| Schedules in plain words | catches up a run missed by a few minutes | ✅ | 0 ms |
 | Schedules in plain words | next run is the coming Monday | ✅ | 36 ms |
-| Asks before acting | sendEmail waits for a yes and doesn't run | ✅ | 21 ms |
-| Asks before acting | callUser waits for a yes and doesn't run | ✅ | 2 ms |
-| Asks before acting | browserSubmit waits for a yes and doesn't run | ✅ | 0 ms |
+| Asks before acting | sendEmail waits for a yes and doesn't run | ✅ | 16 ms |
+| Asks before acting | callUser waits for a yes and doesn't run | ✅ | 1 ms |
+| Asks before acting | browserSubmit waits for a yes and doesn't run | ✅ | 1 ms |
 | Asks before acting | an app tool that writes waits for a yes | ✅ | 1 ms |
 | Asks before acting | an app tool that only reads runs on its own | ✅ | 1 ms |
-| Asks before acting | remember runs without asking | ✅ | 1 ms |
-| Browser safety | "Buy now" needs browserSubmit | ✅ | 1 ms |
+| Asks before acting | remember runs without asking | ✅ | 2 ms |
+| Browser safety | "Buy now" needs browserSubmit | ✅ | 0 ms |
 | Browser safety | "Place order" needs browserSubmit | ✅ | 0 ms |
 | Browser safety | "Pay ₹499" needs browserSubmit | ✅ | 0 ms |
 | Browser safety | "Submit application" needs browserSubmit | ✅ | 0 ms |
@@ -106,11 +108,40 @@ Run 2026-12-03T08:13:06.634Z · **98/98 passed (100.0%)**
 | Browser safety | "Search" is a normal click | ✅ | 0 ms |
 | Browser safety | "Show filters" is a normal click | ✅ | 0 ms |
 | Browser safety | "Laptops under 60,000" is a normal click | ✅ | 0 ms |
-| Browser: spots when a person is needed | /plain → nothing | ✅ | 828 ms |
-| Browser: spots when a person is needed | /login → login | ✅ | 649 ms |
-| Browser: spots when a person is needed | /captcha → captcha | ✅ | 633 ms |
-| Browser: spots when a person is needed | /turnstile → captcha | ✅ | 633 ms |
-| Browser: spots when a person is needed | /pay → payment | ✅ | 634 ms |
-| Browser: spots when a person is needed | won't type a password | ✅ | 651 ms |
-| Browser: spots when a person is needed | won't type card details | ✅ | 650 ms |
-| Browser: spots when a person is needed | types into a normal search box | ✅ | 700 ms |
+| Browser: spots when a person is needed | /plain → nothing | ✅ | 804 ms |
+| Browser: spots when a person is needed | /login → login | ✅ | 632 ms |
+| Browser: spots when a person is needed | /captcha → captcha | ✅ | 634 ms |
+| Browser: spots when a person is needed | /turnstile → captcha | ✅ | 631 ms |
+| Browser: spots when a person is needed | /pay → payment | ✅ | 635 ms |
+| Browser: spots when a person is needed | won't type a password | ✅ | 653 ms |
+| Browser: spots when a person is needed | won't type card details | ✅ | 655 ms |
+| Browser: spots when a person is needed | types into a normal search box | ✅ | 692 ms |
+| Olostep: client follows the documented API | scrape sends url_to_scrape + markdown with Bearer key | ✅ | 14 ms |
+| Olostep: client follows the documented API | size_exceeded → reads the hosted file | ✅ | 3 ms |
+| Olostep: client follows the documented API | search returns result.links | ✅ | 1 ms |
+| Olostep: client follows the documented API | search caps limit at 25 | ✅ | 0 ms |
+| Olostep: client follows the documented API | answer parses json_content | ✅ | 1 ms |
+| Olostep: client follows the documented API | answer treats NOT_FOUND as a real outcome | ✅ | 1 ms |
+| Olostep: client follows the documented API | map returns urls and notices the cursor | ✅ | 1 ms |
+| Olostep: client follows the documented API | batch: create → poll → items (2 pages of cursor) → retrieve, in order | ✅ | 2508 ms |
+| Olostep: client follows the documented API | crawl: create → poll → pages with integer cursor → retrieve | ✅ | 3 ms |
+| Olostep: client follows the documented API | retrieve with size_exceeded uses the hosted URL | ✅ | 1 ms |
+| Olostep: client follows the documented API | a refused key gives a plain message | ✅ | 0 ms |
+| Web tools: Hugz works without any sponsor | web tools exist even with no Olostep key | ✅ | 1 ms |
+| Web tools: Hugz works without any sponsor | out of Olostep credits → own crawler takes over | ✅ | 5 ms |
+| Web tools: Hugz works without any sponsor | own crawler respects robots.txt | ✅ | 2 ms |
+| Web tools: Hugz works without any sponsor | own crawler keeps to include patterns | ✅ | 1 ms |
+| Web tools: Hugz works without any sponsor | site map reads robots.txt → sitemap.xml and ranks by topic | ✅ | 1 ms |
+| Web tools: Hugz works without any sponsor | reads a plain page without a browser | ✅ | 1 ms |
+| Web tools: Hugz works without any sponsor | search results parser: decodes links, skips ads | ✅ | 0 ms |
+| Web tools: Hugz works without any sponsor | robots.txt: / → allowed | ✅ | 0 ms |
+| Web tools: Hugz works without any sponsor | robots.txt: /private/x → blocked | ✅ | 0 ms |
+| Web tools: Hugz works without any sponsor | robots.txt: /private → allowed | ✅ | 0 ms |
+| Web tools: Hugz works without any sponsor | robots.txt: /public/private/x → allowed | ✅ | 0 ms |
+| Web tools: Hugz works without any sponsor | robots.txt: /tmp/a.pdf → blocked | ✅ | 0 ms |
+| Web tools: Hugz works without any sponsor | robots.txt: /tmp/a.pdf?x=1 → allowed | ✅ | 0 ms |
+| Web tools: Hugz works without any sponsor | glob /blog/** vs /blog/2026/post | ✅ | 0 ms |
+| Web tools: Hugz works without any sponsor | glob /blog/* vs /blog/2026/post | ✅ | 0 ms |
+| Web tools: Hugz works without any sponsor | glob /blog/* vs /blog/post | ✅ | 0 ms |
+| Web tools: Hugz works without any sponsor | glob /jobs/** vs /about | ✅ | 0 ms |
+| Web tools: Hugz works without any sponsor | html to text drops scripts and keeps lines | ✅ | 0 ms |

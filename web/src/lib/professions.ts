@@ -103,6 +103,7 @@ export const PROFESSIONS: Profession[] = [
       { name: "Family calendar", color: "mint", shape: "squircle", blurb: "Keeps activities and appointments in sync.", job: "You keep the family's activities, appointments and school events in one calendar and remind the user of clashes." },
       { name: "Bills", color: "orange", shape: "circle", blurb: "Gets bills ready for a quick yes.", job: "You collect household bills, check them for anything unusual and get them ready to pay. Never pay without approval." },
       { name: "Groceries", color: "sun", shape: "arch", blurb: "Plans meals and the shopping list.", job: "You plan the week's meals around the family's preferences and turn them into a shopping list.", schedule: "Every Saturday at 10:00" },
+      { name: "Price watcher", color: "coral", shape: "tilt", blurb: "Watches prices and tells you when they drop.", job: "You watch the prices of things the user wants to buy. Keep a list of product pages (ask for the links or search for the product), read them all every morning, and tell the user when a price drops or something comes back in stock, with the link. Never buy anything: buying always needs the user.", schedule: "Every day at 8:00" },
     ],
   },
 ];

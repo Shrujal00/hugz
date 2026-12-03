@@ -303,7 +303,191 @@ add("Browser: spots when a person is needed", "types into a normal search box", 
   return eq(r.typed, true);
 });
 
+
+const olo = { calls: [] as { method: string; path: string; body: unknown; auth: string }[], mode: "ok" as "ok" | "credits" | "badkey", polls: 0 };
+const BIG = "# Big page\n" + "Lots of words. ".repeat(500);
+const oloServer = http.createServer((req, res) => {
+  let raw = "";
+  req.on("data", (c) => (raw += c));
+  req.on("end", () => {
+    const url = new URL(req.url ?? "/", "http://x");
+    const body = raw ? JSON.parse(raw) : null;
+    olo.calls.push({ method: req.method ?? "", path: url.pathname + url.search, body, auth: String(req.headers.authorization ?? "") });
+    const send = (status: number, data: unknown, type = "application/json") => {
+      res.writeHead(status, { "Content-Type": type });
+      res.end(typeof data === "string" ? data : JSON.stringify(data));
+    };
+    if (url.pathname.startsWith("/hosted/")) return send(200, BIG, "text/plain");
+    if (olo.mode === "badkey") return send(401, { error: { message: "Invalid API key" } });
+    if (olo.mode === "credits") return send(402, { error: { message: "Insufficient credits" } });
+    const p = url.pathname;
+    if (p === "/v1/scrapes") {
+      const u = String(body.url_to_scrape);
+      if (u.includes("huge")) return send(200, { id: "s2", retrieve_id: "r2", result: { markdown_content: null, markdown_hosted_url: `${oloBase}/hosted/r2`, size_exceeded: true, page_metadata: { status_code: 200, title: "Huge" } } });
+      return send(200, { id: "s1", retrieve_id: "r1", result: { markdown_content: `# Page ${u}`, size_exceeded: false, page_metadata: { status_code: 200, title: "Small" } } });
+    }
+    if (p === "/v1/searches") return send(200, { result: { links: [{ url: "https://a.example/1", title: "One", description: "first" }, { url: "https://b.example/2", title: "Two", description: "second" }] } });
+    if (p === "/v1/answers") {
+      if (String(body.task).includes("unknowable")) return send(200, { result: { json_content: JSON.stringify({ result: "NOT_FOUND" }), sources: [] } });
+      return send(200, { result: { json_content: JSON.stringify({ price: "₹54,999" }), sources: ["https://shop.example/x"] } });
+    }
+    if (p === "/v1/maps") return send(200, { urls: ["https://s.example/a", "https://s.example/b"], urls_count: 2, cursor: "next" });
+    if (p === "/v1/batches") return send(200, { id: "b1", status: "in_progress" });
+    if (p === "/v1/batches/b1") return send(200, { id: "b1", status: ++olo.polls >= 2 ? "completed" : "in_progress" });
+    if (p === "/v1/batches/b1/items") {
+      if (!url.searchParams.get("cursor")) return send(200, { items: [{ custom_id: "1", retrieve_id: "rb", url: "https://x.example/b" }], cursor: 1 });
+      return send(200, { items: [{ custom_id: "0", retrieve_id: "ra", url: "https://x.example/a" }] });
+    }
+    if (p === "/v1/crawls") return send(200, { id: "c1", status: "in_progress" });
+    if (p === "/v1/crawls/c1") return send(200, { id: "c1", status: "completed", pages_count: 3 });
+    if (p === "/v1/crawls/c1/pages") {
+      const c = Number(url.searchParams.get("cursor") ?? 0);
+      if (c === 0) return send(200, { pages: [{ url: "https://c.example/1", retrieve_id: "c1p1" }, { url: "https://c.example/2", retrieve_id: "c1p2" }], cursor: 2 });
+      return send(200, { pages: [{ url: "https://c.example/3", retrieve_id: "c1p3" }] });
+    }
+    if (p === "/v1/retrieve") {
+      const id = url.searchParams.get("retrieve_id");
+      if (id === "rbig") return send(200, { markdown_content: null, markdown_hosted_url: `${oloBase}/hosted/rbig`, size_exceeded: true });
+      return send(200, { markdown_content: `content of ${id}`, size_exceeded: false });
+    }
+    send(404, { error: { message: "no route" } });
+  });
+});
+await new Promise<void>((r) => oloServer.listen(0, "127.0.0.1", r));
+const oloBase = `http://127.0.0.1:${(oloServer.address() as { port: number }).port}`;
+process.env.OLOSTEP_BASE_URL = oloBase;
+process.env.OLOSTEP_API_KEY = "olostep_eval_key";
+const O = await import("../src/lib/olostep");
+const S = "Olostep: client follows the documented API";
+add(S, "scrape sends url_to_scrape + markdown with Bearer key", async () => {
+  olo.calls = [];
+  const p = await O.scrape("https://news.example/today");
+  const c = olo.calls[0];
+  if (c.auth !== "Bearer olostep_eval_key") return `auth was ${c.auth}`;
+  if (JSON.stringify(c.body) !== JSON.stringify({ url_to_scrape: "https://news.example/today", formats: ["markdown"] })) return `body ${JSON.stringify(c.body)}`;
+  return eq(p.markdown, "# Page https://news.example/today");
+});
+add(S, "size_exceeded → reads the hosted file", async () => eq((await O.scrape("https://huge.example/")).markdown.length, BIG.length));
+add(S, "search returns result.links", async () => eq((await O.search("laptops")).map((h) => h.title).join(","), "One,Two"));
+add(S, "search caps limit at 25", async () => {
+  olo.calls = [];
+  await O.search("x", { limit: 99 });
+  return eq((olo.calls[0].body as { limit: number }).limit, 25);
+});
+add(S, "answer parses json_content", async () => {
+  const a = await O.answer("price of laptop x");
+  return a.found && (a.answer as { price: string }).price === "₹54,999" && a.sources.length === 1 ? true : JSON.stringify(a);
+});
+add(S, "answer treats NOT_FOUND as a real outcome", async () => {
+  const a = await O.answer("something unknowable");
+  return a.found === false && a.answer === null ? true : JSON.stringify(a);
+});
+add(S, "map returns urls and notices the cursor", async () => {
+  const m = await O.siteMap("https://s.example");
+  return m.urls.length === 2 && m.more ? true : JSON.stringify(m);
+});
+add(S, "batch: create → poll → items (2 pages of cursor) → retrieve, in order", async () => {
+  olo.polls = 0;
+  const b = await O.batch(["https://x.example/a", "https://x.example/b"], { waitMs: 20_000 });
+  return b.done && b.pages.map((p) => p.markdown).join("|") === "content of ra|content of rb" ? true : JSON.stringify(b);
+});
+add(S, "crawl: create → poll → pages with integer cursor → retrieve", async () => {
+  const c = await O.crawl("https://c.example", { maxPages: 3, waitMs: 20_000 });
+  return c.done && c.pages.length === 3 && c.pages[2].markdown === "content of c1p3" ? true : JSON.stringify(c);
+});
+add(S, "retrieve with size_exceeded uses the hosted URL", async () => eq((await O.retrieve("rbig")).length, BIG.length));
+add(S, "a refused key gives a plain message", async () => {
+  olo.mode = "badkey";
+  try {
+    await O.scrape("https://x.example");
+    return "no error";
+  } catch (e) {
+    return eq((e as Error).message, "Olostep refused the key.");
+  } finally {
+    olo.mode = "ok";
+  }
+});
+
+const E = await import("../src/lib/agent/web-engine");
+const { webTools } = await import("../src/lib/agent/web-tools");
+const F = "Web tools: Hugz works without any sponsor";
+const site = http.createServer((req, res) => {
+  const u = req.url ?? "/";
+  const html = (body: string) => {
+    res.writeHead(200, { "Content-Type": "text/html" });
+    res.end(`<html><head><title>T ${u}</title></head><body>${body}</body></html>`);
+  };
+  if (u === "/robots.txt") {
+    res.writeHead(200, { "Content-Type": "text/plain" });
+    return res.end("User-agent: *\nDisallow: /private/\nSitemap: /sitemap.xml\n");
+  }
+  if (u === "/sitemap.xml") {
+    res.writeHead(200, { "Content-Type": "application/xml" });
+    return res.end(`<?xml version="1.0"?><urlset><url><loc>${siteBase}/jobs/designer</loc></url><url><loc>${siteBase}/about</loc></url><url><loc>${siteBase}/jobs/engineer</loc></url></urlset>`);
+  }
+  if (u === "/") return html(`<p>${"Welcome to the shop. ".repeat(30)}</p><a href="/jobs/designer">Designer</a> <a href="/jobs/engineer">Engineer</a> <a href="/private/secret">Secret</a> <a href="/about">About</a>`);
+  html(`<h1>${u}</h1><p>${"Real page text. ".repeat(40)}</p>`);
+});
+await new Promise<void>((r) => site.listen(0, "127.0.0.1", r));
+const siteBase = `http://127.0.0.1:${(site.address() as { port: number }).port}`;
+const opts = { toolCallId: "eval", messages: [] };
+type Exec = { execute: (input: unknown, o: typeof opts) => Promise<Record<string, unknown>> };
+
+add(F, "web tools exist even with no Olostep key", async () => {
+  const key = process.env.OLOSTEP_API_KEY;
+  delete process.env.OLOSTEP_API_KEY;
+  const names = Object.keys(webTools()).sort().join(",");
+  process.env.OLOSTEP_API_KEY = key;
+  return eq(names, "checkWebJob,crawlSite,readPages,siteMap,webAnswer,webSearch");
+});
+add(F, "out of Olostep credits → own crawler takes over", async () => {
+  olo.mode = "credits";
+  try {
+    const t = webTools().crawlSite as unknown as Exec;
+    const r = (await t.execute({ url: siteBase + "/", maxPages: 3 }, opts)) as { via?: string; pages?: { url: string }[] };
+    return r.via === "hugz" && (r.pages?.length ?? 0) >= 2 ? true : JSON.stringify(r).slice(0, 200);
+  } finally {
+    olo.mode = "ok";
+  }
+});
+add(F, "own crawler respects robots.txt", async () => {
+  const r = await E.crawlSite(siteBase + "/", { maxPages: 10 });
+  return r.pages.some((p) => p.url.includes("/private/")) ? "crawled a disallowed page" : r.skippedByRobots >= 1 ? true : `skipped ${r.skippedByRobots}`;
+});
+add(F, "own crawler keeps to include patterns", async () => {
+  const r = await E.crawlSite(siteBase + "/", { maxPages: 10, include: ["/jobs/**"] });
+  return r.pages.slice(1).every((p) => p.url.includes("/jobs/")) && r.pages.length === 3 ? true : r.pages.map((p) => p.url).join(" ");
+});
+add(F, "site map reads robots.txt → sitemap.xml and ranks by topic", async () => {
+  const m = await E.mapSite(siteBase + "/", { about: "engineer jobs" });
+  return m.via === "sitemap" && m.total === 3 && m.urls[0].endsWith("/jobs/engineer") ? true : JSON.stringify(m);
+});
+add(F, "reads a plain page without a browser", async () => {
+  const p = await E.readPage(siteBase + "/about", { browserFallback: false });
+  return p.via === "fetch" && p.title === "T /about" && p.text.includes("Real page text") ? true : JSON.stringify(p).slice(0, 200);
+});
+
+const DDG = `<div class="result results_links web-result"><div class="links_main"><h2 class="result__title"><a rel="nofollow" class="result__a" href="//duckduckgo.com/l/?uddg=https%3A%2F%2Fexample.org%2Fdasara&amp;rut=x">Mysuru <b>Dasara</b> 2026</a></h2><a class="result__snippet" href="#">Dates and <b>events</b></a></div></div>
+<div class="result result--ad"><a class="result__a" href="https://duckduckgo.com/y.js?ad=1">Ad</a></div>
+<div class="result results_links web-result"><h2 class="result__title"><a rel="nofollow" class="result__a" href="https://direct.example/page">Direct &amp; plain</a></h2></div>`;
+add(F, "search results parser: decodes links, skips ads", async () => {
+  const hits = E.parseDuckDuckGo(DDG);
+  return eq(hits.map((h) => `${h.title}|${h.url}|${h.description}`).join(" ; "), "Mysuru Dasara 2026|https://example.org/dasara|Dates and events ; Direct & plain|https://direct.example/page|");
+});
+for (const [path, allowed] of [["/", true], ["/private/x", false], ["/private", true], ["/public/private/x", true], ["/tmp/a.pdf", false], ["/tmp/a.pdf?x=1", true]] as const) {
+  add(F, `robots.txt: ${path} → ${allowed ? "allowed" : "blocked"}`, async () => {
+    const r = E.parseRobots("User-agent: googlebot\nDisallow: /\n\nUser-agent: *\nDisallow: /private/\nDisallow: /tmp/*.pdf$\nAllow: /private/open\n");
+    return eq(E.robotsAllows(r, `https://s.example${path}`), allowed);
+  });
+}
+for (const [glob, path, ok] of [["/blog/**", "/blog/2026/post", true], ["/blog/*", "/blog/2026/post", false], ["/blog/*", "/blog/post", true], ["/jobs/**", "/about", false]] as const) {
+  add(F, `glob ${glob} vs ${path}`, async () => eq(E.globToRegExp(glob).test(path), ok));
+}
+add(F, "html to text drops scripts and keeps lines", async () => eq(E.htmlToText("<p>Hi&nbsp;there</p><script>x()</script><li>A &amp; B</li>"), "Hi there\nA & B"));
+
 const result = await runCases("Hugz offline evals", cases, "offline");
 await closeBrowser(U, "eval");
 server.close();
+oloServer.close();
+site.close();
 process.exit(result.rate === 1 ? 0 : 1);

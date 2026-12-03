@@ -719,6 +719,10 @@ function ToolView({
     return <Status tone="busy">Reading {host}…</Status>;
   }
 
+  if (WEB_TOOLS.has(name)) {
+    return <WebToolView name={name} part={part} input={input} output={output} />;
+  }
+
   if (name.includes("__")) {
     return <AppToolView name={name} part={part} onApprove={onApprove} />;
   }
@@ -768,6 +772,109 @@ function ToolView({
   }
 
   return <Status tone="busy">{name}</Status>;
+}
+
+const WEB_TOOLS = new Set(["webSearch", "webAnswer", "siteMap", "readPages", "crawlSite", "checkWebJob"]);
+
+type WebOut = {
+  error?: string;
+  results?: { url: string; title: string; description?: string }[];
+  found?: boolean;
+  answer?: unknown;
+  sources?: string[];
+  urls?: string[];
+  total?: number;
+  pages?: { url: string; ok?: boolean; text?: string }[];
+  pagesCount?: number;
+  status?: string;
+  via?: string;
+};
+
+function WebToolView({ name, part, input, output }: { name: string; part: ToolPart; input: Record<string, unknown>; output: unknown }) {
+  const out = (output ?? {}) as WebOut;
+  const busy = part.state !== "output-available" && part.state !== "output-error";
+  const host = safeHost(typeof input.url === "string" ? input.url : undefined);
+  const busyText =
+    name === "webSearch" ? `Searching the web for “${String(input.query ?? "")}”…`
+    : name === "webAnswer" ? "Looking up the answer…"
+    : name === "siteMap" ? `Mapping ${host}…`
+    : name === "readPages" ? `Reading ${Array.isArray(input.urls) ? input.urls.length : "several"} pages…`
+    : name === "crawlSite" ? `Reading pages on ${host}…`
+    : "Checking on the web job…";
+  if (busy) return <Status tone="busy">{busyText}</Status>;
+  if (part.state === "output-error" || out.error) return <Status tone="bad">{out.error ?? "That web step failed."}</Status>;
+  if (out.status === "still running" && !out.pages?.length) return <Status tone="busy">Olostep is still working on it…</Status>;
+
+  const chip = out.via === "olostep" ? <span className="ml-1.5 rounded-full border border-line px-1.5 py-px text-[10.5px] text-faint">via Olostep</span> : null;
+  const linkList = (items: { url: string; label: string; sub?: string }[]) => (
+    <ul className="mt-1.5 flex max-w-xl flex-col gap-1 border-l border-line pl-3">
+      {items.slice(0, 5).map((it) => (
+        <li key={it.url} className="min-w-0 text-[13px] leading-snug">
+          <a href={it.url} target="_blank" rel="noreferrer" className="block truncate text-fg/90 underline-offset-2 hover:underline">
+            {it.label}
+          </a>
+          {it.sub && <span className="block truncate text-[12px] text-faint">{it.sub}</span>}
+        </li>
+      ))}
+      {items.length > 5 && <li className="text-[12px] text-faint">+{items.length - 5} more</li>}
+    </ul>
+  );
+
+  if (name === "webSearch") {
+    const r = out.results ?? [];
+    return (
+      <div>
+        <Status tone={r.length ? "good" : "bad"}>
+          {r.length ? `Searched “${String(input.query ?? "")}”: ${r.length} results` : `Nothing found for “${String(input.query ?? "")}”`}
+          {chip}
+        </Status>
+        {r.length > 0 && linkList(r.map((x) => ({ url: x.url, label: x.title || safeHost(x.url), sub: safeHost(x.url) })))}
+      </div>
+    );
+  }
+  if (name === "webAnswer") {
+    if (!out.found) return <Status tone="bad">Couldn&apos;t find a reliable answer{chip}</Status>;
+    const a = out.answer;
+    if (a === null || a === undefined) {
+      return (
+        <div>
+          <Status tone="good">
+            Read {out.sources?.length ?? 0} sources for “{String(input.question ?? "")}”{chip}
+          </Status>
+          {(out.sources?.length ?? 0) > 0 && linkList((out.sources ?? []).map((u) => ({ url: u, label: safeHost(u) })))}
+        </div>
+      );
+    }
+    const text = typeof a === "string" ? a : Object.entries((a ?? {}) as Record<string, unknown>).map(([k, v]) => `${k.replace(/_/g, " ")}: ${typeof v === "string" ? v : JSON.stringify(v)}`).join(" · ");
+    return (
+      <div>
+        <Status tone="good">
+          Found: {text.slice(0, 220)}
+          {chip}
+        </Status>
+        {(out.sources?.length ?? 0) > 0 && linkList((out.sources ?? []).map((u) => ({ url: u, label: safeHost(u) })))}
+      </div>
+    );
+  }
+  if (name === "siteMap") {
+    return (
+      <Status tone={(out.urls?.length ?? 0) > 0 ? "good" : "bad"}>
+        Mapped {host}: {out.total ?? out.urls?.length ?? 0} pages{chip}
+      </Status>
+    );
+  }
+  const pages = out.pages ?? [];
+  const read = pages.filter((p) => p.ok !== false && (p.text ?? "").length > 0);
+  return (
+    <div>
+      <Status tone={read.length ? "good" : "bad"}>
+        {name === "crawlSite" ? `Read ${read.length} pages on ${host}` : `Read ${read.length} of ${pages.length} pages`}
+        {out.status === "still running" ? " so far" : ""}
+        {chip}
+      </Status>
+      {read.length > 0 && linkList(read.map((p) => ({ url: p.url, label: safeHost(p.url) + new URL(p.url).pathname })))}
+    </div>
+  );
 }
 
 function AppToolView({ name, part, onApprove }: { name: string; part: ToolPart; onApprove: (approvalId: string, approved: boolean) => void }) {

@@ -27,6 +27,12 @@ Column {
         tool.name === "browserPress" ? qsTr("Pressed %1").arg(input.key || "") :
         tool.name === "browserSubmit" ? qsTr("Press “%1”? %2").arg(input.button || "").arg(input.what || "") :
         tool.name === "browserClose" ? qsTr("Closed the browser") :
+        tool.name === "webSearch" ? qsTr("Searched the web: %1").arg(input.query || "") :
+        tool.name === "webAnswer" ? qsTr("Looked up: %1").arg(input.question || "") :
+        tool.name === "siteMap" ? qsTr("Mapped %1").arg(root.host || qsTr("a site")) :
+        tool.name === "readPages" ? qsTr("Read %1 pages").arg(input.urls ? input.urls.length : "") :
+        tool.name === "crawlSite" ? qsTr("Read pages on %1").arg(root.host || qsTr("a site")) :
+        tool.name === "checkWebJob" ? qsTr("Checked on a web job") :
         root.appName ? qsTr("%1: %2").arg(root.appName.charAt(0).toUpperCase() + root.appName.slice(1)).arg(root.appAction) : tool.name
 
     width: parent ? parent.width : 400
@@ -67,7 +73,7 @@ Column {
 
     readonly property string iconName: !tool ? "check" :
         tool.name === "callUser" ? "phone" : tool.name === "sendEmail" ? "mail" : tool.name === "remember" ? "memory" :
-        tool.name === "readWebpage" || tool.name.indexOf("browser") === 0 ? "globe" : tool.name === "createAgent" ? "plus" : tool.name === "setJob" ? "job" : "check"
+        tool.name === "readWebpage" || tool.name.indexOf("browser") === 0 || ["webSearch", "webAnswer", "siteMap", "readPages", "crawlSite", "checkWebJob"].indexOf(tool.name) >= 0 ? "globe" : tool.name === "createAgent" ? "plus" : tool.name === "setJob" ? "job" : "check"
 
     Row {
         visible: !root.needsYou

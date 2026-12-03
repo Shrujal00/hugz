@@ -330,6 +330,12 @@ function ToolLine({ tool, answered, onDecide }: { tool: GroupToolCall; answered:
           ? `Remembered: ${input.fact ?? ""}`
           : tool.name === "readWebpage"
             ? `Reading ${input.url ?? "a page"}`
+            : tool.name === "webSearch"
+              ? `Searched the web: ${input.query ?? ""}`
+              : tool.name === "webAnswer"
+                ? `Looked up: ${input.question ?? ""}`
+                : tool.name === "readPages" || tool.name === "crawlSite" || tool.name === "siteMap" || tool.name === "checkWebJob"
+                  ? `Read the web${input.url ? `: ${input.url}` : ""}`
             : tool.name === "setJob"
               ? "Saved its job"
               : tool.name;
