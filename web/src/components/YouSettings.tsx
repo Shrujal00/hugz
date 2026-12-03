@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { api } from "@/lib/platform";
 import type { ModelMode } from "./types";
 
@@ -150,6 +150,8 @@ export function YouSettings({ onSaved, onModeChange }: { onSaved?: (p: { name: s
         </div>
       </div>
 
+      <SetupFile />
+
       <div className="flex items-center gap-3">
         <button type="submit" disabled={!dirty || state === "saving"} className="h-11 rounded-full bg-fg px-6 text-[14.5px] font-semibold text-ink transition-opacity disabled:opacity-35">
           {state === "saving" ? "Saving…" : "Save"}
@@ -158,5 +160,59 @@ export function YouSettings({ onSaved, onModeChange }: { onSaved?: (p: { name: s
         {state === "error" && <span className="text-[13.5px] text-coral">{"Couldn't save. Try again."}</span>}
       </div>
     </form>
+  );
+}
+
+function SetupFile() {
+  const [note, setNote] = useState<{ ok: boolean; text: string } | null>(null);
+  const input = useRef<HTMLInputElement>(null);
+
+  async function download() {
+    setNote(null);
+    const res = await api("/api/setup").catch(() => null);
+    if (!res?.ok) return setNote({ ok: false, text: "Couldn't make the file. Try again." });
+    const url = URL.createObjectURL(await res.blob());
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "hugz.yaml";
+    a.click();
+    URL.revokeObjectURL(url);
+    setNote({ ok: true, text: "Saved hugz.yaml. Keep it anywhere, or put it in your own GitHub." });
+  }
+
+  async function upload(file: File) {
+    setNote(null);
+    const res = await api("/api/setup", { method: "POST", headers: { "Content-Type": "application/yaml" }, body: await file.text() }).catch(() => null);
+    const d = res ? await res.json().catch(() => ({})) : {};
+    if (!res?.ok) return setNote({ ok: false, text: d.error ?? "Couldn't read that file." });
+    const parts = [d.added && `${d.added} new Hugz`, d.updated && `${d.updated} updated`, d.groupsAdded && `${d.groupsAdded} groups`].filter(Boolean);
+    setNote({ ok: true, text: parts.length ? `Imported: ${parts.join(", ")}. Reload to see them.` : "Imported your details." });
+  }
+
+  return (
+    <div className="rounded-[20px] border border-line bg-black/25 p-4">
+      <p className="font-mono text-[11px] uppercase tracking-[0.1em] text-faint">Your setup as a file</p>
+      <p className="mt-2 text-[13px] leading-relaxed text-muted">Every Hugz, its job and schedule, your groups and defaults in one hugz.yaml. No keys, no chats. Move to a new account or keep a copy in your own GitHub.</p>
+      <div className="mt-3 flex flex-wrap gap-2">
+        <button type="button" onClick={download} className="h-10 rounded-full bg-surface-3 px-4 text-[13.5px] font-semibold hover:bg-surface-2">
+          Export hugz.yaml
+        </button>
+        <button type="button" onClick={() => input.current?.click()} className="h-10 rounded-full border border-line px-4 text-[13.5px] font-semibold text-muted hover:text-fg">
+          Import
+        </button>
+        <input
+          ref={input}
+          type="file"
+          accept=".yaml,.yml,application/yaml,text/yaml"
+          className="hidden"
+          onChange={(e) => {
+            const f = e.target.files?.[0];
+            e.target.value = "";
+            if (f) void upload(f);
+          }}
+        />
+      </div>
+      {note && <p className={`mt-2 text-[13px] ${note.ok ? "text-mint" : "text-coral"}`}>{note.text}</p>}
+    </div>
   );
 }

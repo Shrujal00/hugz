@@ -147,7 +147,7 @@ Design notes: `docs/HUGZ_ROUTER.md` (OmniRoute deep dive)
 - [x] Scheduler: run Hugz at their set times (for example every Monday 9:00)
 - [x] A worker that runs scheduled Hugz while your laptop is closed (Cloudflare cron Worker in `cron/`)
 - [x] Results and anything that needs you show up in the chat
-- [ ] Save Hugz setup as a `hugz.yaml` in the user's own GitHub (optional)
+- [x] Save Hugz setup as a `hugz.yaml` in the user's own GitHub (optional) — Settings → You → Export / Import (every Hugz, jobs, schedules, groups, defaults; never keys or chats). Put the file in GitHub by hand or ask a Hugz with GitHub connected
 - [x] Decided: a Cloudflare Worker cron wakes the Hugz server every minute; the server runs the Hugz
 - Note: GitHub Actions is meant for building software, so running Hugz jobs there could get accounts flagged
 

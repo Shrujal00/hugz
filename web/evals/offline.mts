@@ -544,6 +544,24 @@ add(LS, "an answer for another user or chat is ignored", async () => {
 });
 add(LS, "no folders, no file tools in the prompt", async () => eq(L.localNote([]), ""));
 
+const SF = await import("../src/lib/setup-file");
+const SFS = "hugz.yaml setup file";
+add(SFS, "writes and reads back the same setup", async () => {
+  const setup = SF.setupSchema.parse({ you: { name: "Maya", models: "free" }, hugz: [{ name: "Price watcher", job: "Watch prices", color: "coral", shape: "tilt", schedule: "Every day at 8:00" }], groups: [{ name: "Home", members: ["Price watcher", "Bills"] }] });
+  const back = SF.fromYaml(SF.toYaml(setup));
+  return back.ok ? eq(JSON.stringify(back.setup), JSON.stringify(setup)) : back.error;
+});
+add(SFS, "fills in missing colours and shapes", async () => {
+  const r = SF.fromYaml("hugz:\n  - name: Bills\n    job: Remind me\n");
+  return r.ok ? eq(`${r.setup.hugz[0].color}/${r.setup.hugz[0].shape}`, "mint/circle") : r.error;
+});
+add(SFS, "rejects a bad file with a clear reason", async () => {
+  const r = SF.fromYaml("hugz:\n  - name: X\n    color: rainbow\n");
+  return !r.ok && /hugz\.0\.color/.test(r.error) ? true : JSON.stringify(r);
+});
+add(SFS, "never carries keys", async () =>
+  eq(/key|token|secret/i.test(SF.toYaml(SF.setupSchema.parse({ you: { name: "A" }, hugz: [{ name: "B" }] })).split("\n").filter((l) => !l.startsWith("#")).join("\n")), false));
+
 const result = await runCases("Hugz offline evals", cases, "offline");
 await closeBrowser(U, "eval");
 server.close();

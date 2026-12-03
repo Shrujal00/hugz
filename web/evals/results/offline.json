@@ -1,7 +1,7 @@
 {
-  "at": "2026-12-03T09:02:59.754Z",
-  "pass": 144,
-  "total": 144,
+  "at": "2026-12-03T09:14:40.000Z",
+  "pass": 148,
+  "total": 148,
   "rate": 1,
   "suites": [
     {
@@ -75,6 +75,12 @@
       "pass": 3,
       "total": 3,
       "rate": 1
+    },
+    {
+      "suite": "hugz.yaml setup file",
+      "pass": 4,
+      "total": 4,
+      "rate": 1
     }
   ],
   "results": [
@@ -97,7 +103,7 @@
       "name": "light ← \"ok\"",
       "ok": true,
       "detail": "",
-      "ms": 0
+      "ms": 1
     },
     {
       "suite": "Hugz Auto: picks the tier",
@@ -139,7 +145,7 @@
       "name": "balanced ← \"Remind me every Monday to pay rent\"",
       "ok": true,
       "detail": "",
-      "ms": 1
+      "ms": 0
     },
     {
       "suite": "Hugz Auto: picks the tier",
@@ -349,14 +355,14 @@
       "name": "uses the first model when it answers",
       "ok": true,
       "detail": "",
-      "ms": 12
+      "ms": 11
     },
     {
       "suite": "Fallback and keys",
       "name": "moves on after HTTP 429",
       "ok": true,
       "detail": "",
-      "ms": 1
+      "ms": 2
     },
     {
       "suite": "Fallback and keys",
@@ -384,7 +390,7 @@
       "name": "moves on after HTTP 404",
       "ok": true,
       "detail": "",
-      "ms": 1
+      "ms": 0
     },
     {
       "suite": "Fallback and keys",
@@ -419,7 +425,7 @@
       "name": "stays on the model that worked for later steps",
       "ok": true,
       "detail": "",
-      "ms": 6
+      "ms": 5
     },
     {
       "suite": "Fallback and keys",
@@ -440,7 +446,7 @@
       "name": "\"Every day at 8am\"",
       "ok": true,
       "detail": "",
-      "ms": 0
+      "ms": 1
     },
     {
       "suite": "Schedules in plain words",
@@ -475,7 +481,7 @@
       "name": "\"Every evening\"",
       "ok": true,
       "detail": "",
-      "ms": 1
+      "ms": 0
     },
     {
       "suite": "Schedules in plain words",
@@ -566,21 +572,21 @@
       "name": "next run is the coming Monday",
       "ok": true,
       "detail": "",
-      "ms": 41
+      "ms": 36
     },
     {
       "suite": "Asks before acting",
       "name": "sendEmail waits for a yes and doesn't run",
       "ok": true,
       "detail": "",
-      "ms": 22
+      "ms": 15
     },
     {
       "suite": "Asks before acting",
       "name": "callUser waits for a yes and doesn't run",
       "ok": true,
       "detail": "",
-      "ms": 2
+      "ms": 1
     },
     {
       "suite": "Asks before acting",
@@ -601,7 +607,7 @@
       "name": "an app tool that only reads runs on its own",
       "ok": true,
       "detail": "",
-      "ms": 1
+      "ms": 5
     },
     {
       "suite": "Asks before acting",
@@ -615,7 +621,7 @@
       "name": "\"Buy now\" needs browserSubmit",
       "ok": true,
       "detail": "",
-      "ms": 1
+      "ms": 0
     },
     {
       "suite": "Browser safety",
@@ -713,63 +719,63 @@
       "name": "/plain → nothing",
       "ok": true,
       "detail": "",
-      "ms": 793
+      "ms": 803
     },
     {
       "suite": "Browser: spots when a person is needed",
       "name": "/login → login",
       "ok": true,
       "detail": "",
-      "ms": 633
+      "ms": 639
     },
     {
       "suite": "Browser: spots when a person is needed",
       "name": "/captcha → captcha",
       "ok": true,
       "detail": "",
-      "ms": 631
+      "ms": 625
     },
     {
       "suite": "Browser: spots when a person is needed",
       "name": "/turnstile → captcha",
       "ok": true,
       "detail": "",
-      "ms": 627
+      "ms": 626
     },
     {
       "suite": "Browser: spots when a person is needed",
       "name": "/pay → payment",
       "ok": true,
       "detail": "",
-      "ms": 640
+      "ms": 650
     },
     {
       "suite": "Browser: spots when a person is needed",
       "name": "won't type a password",
       "ok": true,
       "detail": "",
-      "ms": 657
+      "ms": 672
     },
     {
       "suite": "Browser: spots when a person is needed",
       "name": "won't type card details",
       "ok": true,
       "detail": "",
-      "ms": 662
+      "ms": 661
     },
     {
       "suite": "Browser: spots when a person is needed",
       "name": "types into a normal search box",
       "ok": true,
       "detail": "",
-      "ms": 700
+      "ms": 665
     },
     {
       "suite": "Olostep: client follows the documented API",
       "name": "scrape sends url_to_scrape + markdown with Bearer key",
       "ok": true,
       "detail": "",
-      "ms": 12
+      "ms": 13
     },
     {
       "suite": "Olostep: client follows the documented API",
@@ -804,7 +810,7 @@
       "name": "answer treats NOT_FOUND as a real outcome",
       "ok": true,
       "detail": "",
-      "ms": 0
+      "ms": 1
     },
     {
       "suite": "Olostep: client follows the documented API",
@@ -818,14 +824,14 @@
       "name": "batch: create → poll → items (2 pages of cursor) → retrieve, in order",
       "ok": true,
       "detail": "",
-      "ms": 2508
+      "ms": 2506
     },
     {
       "suite": "Olostep: client follows the documented API",
       "name": "crawl: create → poll → pages with integer cursor → retrieve",
       "ok": true,
       "detail": "",
-      "ms": 4
+      "ms": 3
     },
     {
       "suite": "Olostep: client follows the documented API",
@@ -839,7 +845,7 @@
       "name": "a refused key gives a plain message",
       "ok": true,
       "detail": "",
-      "ms": 0
+      "ms": 1
     },
     {
       "suite": "Web tools: Hugz works without any sponsor",
@@ -853,14 +859,14 @@
       "name": "out of Olostep credits → own crawler takes over",
       "ok": true,
       "detail": "",
-      "ms": 6
+      "ms": 5
     },
     {
       "suite": "Web tools: Hugz works without any sponsor",
       "name": "own crawler respects robots.txt",
       "ok": true,
       "detail": "",
-      "ms": 1
+      "ms": 2
     },
     {
       "suite": "Web tools: Hugz works without any sponsor",
@@ -1049,7 +1055,7 @@
       "name": "finds image, audio and video links in app results",
       "ok": true,
       "detail": "",
-      "ms": 1
+      "ms": 0
     },
     {
       "suite": "Generated media shows in the chat",
@@ -1082,6 +1088,34 @@
     {
       "suite": "Local folders (desktop)",
       "name": "no folders, no file tools in the prompt",
+      "ok": true,
+      "detail": "",
+      "ms": 0
+    },
+    {
+      "suite": "hugz.yaml setup file",
+      "name": "writes and reads back the same setup",
+      "ok": true,
+      "detail": "",
+      "ms": 9
+    },
+    {
+      "suite": "hugz.yaml setup file",
+      "name": "fills in missing colours and shapes",
+      "ok": true,
+      "detail": "",
+      "ms": 0
+    },
+    {
+      "suite": "hugz.yaml setup file",
+      "name": "rejects a bad file with a clear reason",
+      "ok": true,
+      "detail": "",
+      "ms": 1
+    },
+    {
+      "suite": "hugz.yaml setup file",
+      "name": "never carries keys",
       "ok": true,
       "detail": "",
       "ms": 0
