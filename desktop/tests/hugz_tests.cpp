@@ -6,7 +6,12 @@
 #include <QTest>
 #include <QUrlQuery>
 
+#include <QSettings>
+#include <QTemporaryDir>
+#include <QFile>
+
 #include "api.h"
+#include "localfiles.h"
 #include "openrouter.h"
 
 class UrlCatcher : public QObject {
@@ -102,6 +107,54 @@ private slots:
         QTcpSocket s;
         s.connectToHost(QHostAddress::LocalHost, port);
         QVERIFY(!s.waitForConnected(500));
+    }
+
+    void localFilesStayInsideSharedFolders() {
+        QCoreApplication::setOrganizationName("hugz-tests");
+        QTemporaryDir shared, outside;
+        QSettings().remove("files");
+        QSettings().setValue("files/folders", QStringList{shared.path()});
+        LocalFiles files;
+        QCOMPARE(files.folders().size(), 1);
+
+        QVariantMap w = files.run("filesWrite", {{"path", "notes/todo.md"}, {"content", "buy milk\npay rent"}});
+        QVERIFY2(!w.contains("error"), qPrintable(w.value("error").toString()));
+        QVERIFY(w.value("created").toBool());
+
+        QVariantMap r = files.run("filesRead", {{"path", "notes/todo.md"}});
+        QCOMPARE(r.value("text").toString(), QString("buy milk\npay rent"));
+
+        QVariantMap l = files.run("filesList", {{"path", "notes"}});
+        QCOMPARE(l.value("entries").toList().size(), 1);
+
+        QVariantMap hit = files.run("filesSearch", {{"query", "RENT"}});
+        QCOMPARE(hit.value("hits").toList().size(), 1);
+        QCOMPARE(hit.value("hits").toList().first().toMap().value("match").toString(), QString("text"));
+
+        QVERIFY(files.run("filesRead", {{"path", "../../etc/passwd"}}).contains("error"));
+        QVERIFY(files.run("filesRead", {{"path", outside.filePath("x")}}).contains("error"));
+        QVERIFY(files.run("filesWrite", {{"path", outside.filePath("evil.txt")}, {"content", "x"}}).contains("error"));
+        QVERIFY(!QFile::exists(outside.filePath("evil.txt")));
+        QVERIFY(QFile::link(outside.path(), shared.filePath("sneaky")));
+        QVERIFY(files.run("filesWrite", {{"path", "sneaky/evil.txt"}, {"content", "x"}}).contains("error"));
+        QVERIFY(!QFile::exists(outside.filePath("evil.txt")));
+        QVERIFY(files.run("filesDelete", {{"path", shared.path()}}).contains("error"));
+
+        QVariantMap mv = files.run("filesRename", {{"from", "notes/todo.md"}, {"to", "done/todo.md"}});
+        QVERIFY2(!mv.contains("error"), qPrintable(mv.value("error").toString()));
+        QVERIFY(QFile::exists(shared.filePath("done/todo.md")));
+
+        QVERIFY(!files.trustedFor({{"path", "done/todo.md"}}));
+        files.setTrusted(files.folders().first(), true);
+        QVERIFY(files.trustedFor({{"path", "done/todo.md"}}));
+        QVERIFY(!files.trustedFor({{"path", outside.filePath("y")}}));
+
+        QVERIFY(!files.addFolder(QDir::homePath()).isEmpty());
+        QVERIFY(files.addFolder(outside.path()).isEmpty());
+        QCOMPARE(files.folders().size(), 2);
+        files.removeFolder(files.folders().last());
+        QCOMPARE(files.folders().size(), 1);
+        QSettings().remove("files");
     }
 
     void streamEventsSplit() {

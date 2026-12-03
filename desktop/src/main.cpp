@@ -11,6 +11,7 @@
 #include "session.h"
 #include "openrouter.h"
 #include "theme.h"
+#include "localfiles.h"
 
 static QString setting(const char *env, const char *builtIn, const QString &fallback = {}) {
     const QString fromEnv = qEnvironmentVariable(env);
@@ -44,6 +45,7 @@ int main(int argc, char *argv[]) {
     Api api(setting("HUGZ_URL", HUGZ_DEFAULT_URL, "http://localhost:3000"), &session);
     Theme theme;
     OpenRouterConnect openrouter;
+    LocalFiles files;
 
     QQmlApplicationEngine engine;
     api.setEngine(&engine);
@@ -52,6 +54,7 @@ int main(int argc, char *argv[]) {
     engine.rootContext()->setContextProperty("api", &api);
     engine.rootContext()->setContextProperty("theme", &theme);
     engine.rootContext()->setContextProperty("openrouter", &openrouter);
+    engine.rootContext()->setContextProperty("files", &files);
     engine.load(QUrl("qrc:/Main.qml"));
     if (engine.rootObjects().isEmpty())
         return 1;

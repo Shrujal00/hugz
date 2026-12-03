@@ -7,6 +7,7 @@ Rectangle {
     color: glass ? "transparent" : P.bg
 
     property var agents: []
+    property var fileWork: ({})
     property var groups: []
     property var models: null
     property string selected: "home"
@@ -123,8 +124,9 @@ Rectangle {
                 Repeater {
                     model: shell.agents
                     SidebarRow {
+                        readonly property var work: shell.fileWork[modelData.id]
                         title: modelData.name
-                        subtitle: modelData.job ? (modelData.schedule || modelData.job) : qsTr("New — tell it its job")
+                        subtitle: work && work.active ? qsTr("Working in your files · %1").arg(work.files.length) : work && work.files.length ? qsTr("Touched %1").arg(work.files.slice(0, 2).map(f => f.label.split("/").pop()).join(", ")) : modelData.job ? (modelData.schedule || modelData.job) : qsTr("New — tell it its job")
                         active: shell.selected === modelData.id
                         onClicked: shell.select(modelData.id)
                         HugzMascot { hugColor: modelData.color; shape: modelData.shape; size: 34 }
@@ -219,6 +221,7 @@ Rectangle {
                         width: account.width
                         onModelsRequested: modelsSheet.open()
                         onShortcutsRequested: shortcutsSheet.open()
+                        onFoldersRequested: foldersSheet.open()
                     }
                 }
             }
@@ -253,6 +256,7 @@ Rectangle {
                     agent: shell.currentAgent
                     models: shell.models
                     onAgentsChanged: shell.refreshAgents()
+                    onFileWork: (id, active, list) => { const next = Object.assign({}, shell.fileWork); next[id] = { active: active, files: list }; shell.fileWork = next }
                     onEditRequested: newHugz.openFor(shell.currentAgent)
                     onDeleted: { shell.select("home"); shell.refreshAgents() }
                 }
@@ -281,6 +285,7 @@ Rectangle {
         onNewHugzRequested: { groupSheet.close(); newHugz.openFor(null) }
     }
     ShortcutsSheet { id: shortcutsSheet }
+    FoldersSheet { id: foldersSheet }
 
     ModelsSheet {
         id: modelsSheet

@@ -16,6 +16,9 @@ Rectangle {
     readonly property bool isHome: chatId === "home"
     readonly property string hugName: agent ? agent.name : "Hugz"
 
+    property var touched: []
+    readonly property bool inFiles: busy && touched.length > 0
+    signal fileWork(string id, bool active, var files)
     signal agentsChanged()
     signal editRequested()
     signal deleted()
@@ -47,7 +50,8 @@ Rectangle {
             list.positionViewAtEnd()
         })
     }
-    onChatIdChanged: load()
+    onChatIdChanged: { touched = []; load() }
+    onBusyChanged: fileWork(chatId, busy && touched.length > 0, touched)
     Component.onCompleted: load()
 
     function updateTools(index, fn) {
@@ -89,6 +93,7 @@ Rectangle {
         busy = true
         list.positionViewAtEnd()
         const body = { chatId: chatId, text: text }
+        if (files.folders.length) body.folders = files.folders.map(f => files.pretty(f))
         if (tier) { body.tier = tier; body.retry = true }
         streamId = api.stream("/api/agent", body, ev => {
             if (ev.messageMetadata && ev.messageMetadata.modelLabel) messages.setProperty(index, "chip", JSON.stringify(ev.messageMetadata))
@@ -100,6 +105,7 @@ Rectangle {
             } else if (ev.type === "tool-input-available") {
                 lastWasTool = true
                 updateTools(index, t => t.push({ id: ev.toolCallId, name: ev.toolName, input: ev.input, state: "running" }))
+                if (String(ev.toolName).indexOf("files") === 0) local(index, ev.toolCallId, ev.toolName, ev.input || {})
             } else if (ev.type === "tool-output-available") {
                 updateTools(index, t => { const x = t.find(y => y.id === ev.toolCallId); if (x) { x.output = ev.output; x.state = denied(ev.output) ? "denied" : "done" } })
             } else if (ev.type === "tool-output-error") {
@@ -118,10 +124,45 @@ Rectangle {
         })
     }
 
+    readonly property var fileWrites: ["filesWrite", "filesRename", "filesDelete"]
+
+    function rowOf(callId) {
+        for (let i = messages.count - 1; i >= 0; i--) if (JSON.parse(messages.get(i).tools).some(t => t.id === callId)) return i
+        return -1
+    }
+
+    function local(index, callId, name, input) {
+        if (fileWrites.indexOf(name) >= 0 && !files.trustedFor(input)) {
+            updateTools(index, t => { const x = t.find(y => y.id === callId); if (x) x.state = "ask" })
+            return
+        }
+        runLocal(callId, name, input)
+    }
+
+    function runLocal(callId, name, input) {
+        const result = files.run(name, input)
+        if (!result.error) {
+            const paths = [result.path, result.to].concat((result.hits || []).slice(0, 3).map(h => h.path)).filter(Boolean)
+            const op = name === "filesWrite" ? "saved" : name === "filesRename" ? "renamed" : name === "filesDelete" ? "trashed" : name === "filesSearch" ? "found" : "read"
+            const next = touched.filter(x => paths.indexOf(x.path) < 0)
+            for (const p of paths) next.unshift({ path: p, label: files.pretty(p), op: op })
+            touched = next.slice(0, 30)
+            fileWork(chatId, busy, touched)
+        }
+        api.call("POST", "/api/local", { chatId: chatId, callId: callId, result: result }, () => {})
+    }
+
     function answer(tool, approved) {
         const next = Object.assign({}, answered)
         next[tool.id] = true
         answered = next
+        if (tool.state === "ask") {
+            const i = rowOf(tool.id)
+            if (i >= 0) updateTools(i, t => { const x = t.find(y => y.id === tool.id); if (x) x.state = approved ? "running" : "denied" })
+            if (approved) runLocal(tool.id, tool.name, tool.input || {})
+            else api.call("POST", "/api/local", { chatId: chatId, callId: tool.id, result: { status: "declined", note: "The user said no. Don't do it; ask what they'd like instead." } }, () => {})
+            return
+        }
         api.call("POST", "/api/approvals", { chatId: chatId, approved: approved, tool: tool.name }, () => {})
     }
 
@@ -155,6 +196,40 @@ Rectangle {
             }
             HoverHandler { cursorShape: view.agent ? Qt.PointingHandCursor : Qt.ArrowCursor }
             TapHandler { enabled: view.agent !== null; onTapped: view.editRequested() }
+        }
+
+        Rectangle {
+            id: filesChip
+            visible: view.touched.length > 0
+            x: 28 + 260
+            anchors.verticalCenter: parent.verticalCenter
+            height: 32
+            width: chipRow.implicitWidth + 24
+            radius: 16
+            color: view.inFiles ? Qt.rgba(0.18, 0.9, 0.65, 0.1) : P.surface2
+            border.color: view.inFiles ? Qt.rgba(0.18, 0.9, 0.65, 0.35) : P.line
+            Row {
+                id: chipRow
+                x: 12
+                spacing: 7
+                anchors.verticalCenter: parent.verticalCenter
+                Icon {
+                    name: "folder"; size: 15; color: view.inFiles ? P.mint : P.muted
+                    anchors.verticalCenter: parent.verticalCenter
+                    SequentialAnimation on opacity {
+                        running: view.inFiles; loops: Animation.Infinite
+                        NumberAnimation { to: 0.4; duration: 600 }
+                        NumberAnimation { to: 1; duration: 600 }
+                    }
+                }
+                Text {
+                    text: view.inFiles ? qsTr("Working in your files · %1").arg(view.touched.length) : qsTr("Touched %n file(s)", "", view.touched.length)
+                    color: view.inFiles ? P.mint : P.muted; font.family: P.body; font.pixelSize: 12.5; font.weight: Font.DemiBold
+                    anchors.verticalCenter: parent.verticalCenter
+                }
+            }
+            HoverHandler { id: chipHover; cursorShape: Qt.PointingHandCursor }
+            TapHandler { onTapped: touchedPop.visible = !touchedPop.visible }
         }
 
         Row {
@@ -201,6 +276,44 @@ Rectangle {
                 PillButton { tone: "danger"; implicitHeight: 34; leftPadding: 14; rightPadding: 14; font.pixelSize: 13; text: qsTr("Delete %1").arg(view.hugName); onClicked: api.call("DELETE", "/api/agents/" + view.agent.id, null, () => view.deleted()) }
                 PillButton { tone: "soft"; implicitHeight: 34; leftPadding: 14; rightPadding: 14; font.pixelSize: 13; text: qsTr("Keep"); onClicked: confirmRow.visible = false }
                 Timer { id: confirmTimer; interval: 5000; onTriggered: confirmRow.visible = false }
+            }
+        }
+    }
+
+    Rectangle {
+        id: touchedPop
+        visible: false
+        z: 20
+        x: filesChip.x
+        y: header.height - 6
+        width: 340
+        height: Math.min(popCol.implicitHeight + 24, 360)
+        radius: 18
+        color: P.surface2
+        border.color: P.line
+        clip: true
+        Column {
+            id: popCol
+            x: 12; y: 12; width: parent.width - 24; spacing: 2
+            Text { text: qsTr("What this Hugz touched"); color: P.faint; font.family: P.mono; font.pixelSize: 11; font.capitalization: Font.AllUppercase; bottomPadding: 6 }
+            Repeater {
+                model: view.touched
+                Row {
+                    width: popCol.width
+                    height: 30
+                    spacing: 8
+                    Rectangle {
+                        width: 58; height: 20; radius: 10; anchors.verticalCenter: parent.verticalCenter
+                        color: modelData.op === "trashed" ? Qt.rgba(1, 0.37, 0.34, 0.14) : modelData.op === "saved" || modelData.op === "renamed" ? Qt.rgba(1, 0.77, 0.24, 0.14) : Qt.rgba(1, 1, 1, 0.06)
+                        Text { anchors.centerIn: parent; text: modelData.op; font.family: P.body; font.pixelSize: 11; font.weight: Font.DemiBold; color: modelData.op === "trashed" ? P.coral : modelData.op === "saved" || modelData.op === "renamed" ? P.sun : P.muted }
+                    }
+                    Text {
+                        width: parent.width - 66; anchors.verticalCenter: parent.verticalCenter
+                        text: modelData.label; elide: Text.ElideMiddle; color: P.fg; font.family: P.body; font.pixelSize: 13
+                        HoverHandler { cursorShape: Qt.PointingHandCursor }
+                        TapHandler { onTapped: Qt.openUrlExternally("file://" + (modelData.op === "trashed" ? modelData.path.substring(0, modelData.path.lastIndexOf("/")) : modelData.path)) }
+                    }
+                }
             }
         }
     }

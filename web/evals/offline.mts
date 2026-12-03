@@ -525,6 +525,25 @@ add(MS, "finds image, audio and video links in app results", async () =>
 add(MS, "turns base64 image content into a picture", async () => eq(MD.mediaIn({ content: [{ type: "image", mimeType: "image/png", data: "A".repeat(200) }] })[0]?.src.slice(0, 22), "data:image/png;base64,"));
 add(MS, "ignores plain web pages", async () => eq(MD.mediaIn({ content: [{ type: "text", text: "See https://example.com/page and https://example.com/a.png.html" }] }).length, 0));
 
+const L = await import("../src/lib/agent/local");
+const LS = "Local folders (desktop)";
+add(LS, "file tools wait for the desktop app and return its answer", async () => {
+  const tools = L.localTools("u1", "c1");
+  const pending = tools.filesRead.execute!({ path: "notes.md" }, { toolCallId: "call-1", messages: [] } as never) as Promise<unknown>;
+  await new Promise((r) => setTimeout(r, 5));
+  const answered = L.answerDesktop("u1", "c1", "call-1", { text: "hello" });
+  return answered ? eq(JSON.stringify(await pending), '{"text":"hello"}') : "not answered";
+});
+add(LS, "an answer for another user or chat is ignored", async () => {
+  const tools = L.localTools("u1", "c1");
+  const pending = tools.filesWrite.execute!({ path: "a.md", content: "x", why: "test" }, { toolCallId: "call-2", messages: [] } as never) as Promise<unknown>;
+  await new Promise((r) => setTimeout(r, 5));
+  const wrong = L.answerDesktop("u2", "c1", "call-2", { written: 1 }) || L.answerDesktop("u1", "c9", "call-2", { written: 1 });
+  L.answerDesktop("u1", "c1", "call-2", { status: "declined" });
+  return wrong ? "answered for the wrong user" : eq(JSON.stringify(await pending), '{"status":"declined"}');
+});
+add(LS, "no folders, no file tools in the prompt", async () => eq(L.localNote([]), ""));
+
 const result = await runCases("Hugz offline evals", cases, "offline");
 await closeBrowser(U, "eval");
 server.close();

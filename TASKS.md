@@ -94,11 +94,11 @@ Deadline: **6 Dec 2026, 11:59 pm IST** (public repo + README + demo video).
 
 ## Local folder access (desktop)
 
-- [ ] Grant one folder by default, more only when you add them
-- [ ] Reading shows as a line in the chat
-- [ ] Writing, renaming and deleting ask first (approval card)
-- [ ] Sidebar shows when a Hugz is working in your files, with a preview of what it touched
-- [ ] To decide: allow "always allow writes in this folder" once you trust a Hugz?
+- [x] Grant one folder by default, more only when you add them (`~/Hugz`; Account menu → Your folders)
+- [x] Reading shows as a line in the chat
+- [x] Writing, renaming and deleting ask first (approval card with a preview; deleting moves to the trash)
+- [x] Sidebar shows when a Hugz is working in your files, with a preview of what it touched
+- [x] To decide: allow "always allow writes in this folder" once you trust a Hugz? — Yes, opt-in per folder ("Trust"), off by default
 
 ## Creative powers (voice, images, video)
 

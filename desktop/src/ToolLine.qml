@@ -9,7 +9,9 @@ Column {
     signal decide(bool approved)
 
     readonly property var input: tool && tool.input ? tool.input : ({})
-    readonly property bool needsYou: tool && (tool.name === "callUser" || tool.name === "sendEmail" || tool.name === "browserSubmit" || tool.name.indexOf("__") > 0) && tool.state === "running"
+    readonly property bool isFileWrite: tool && ["filesWrite", "filesRename", "filesDelete"].indexOf(tool.name) >= 0
+    readonly property bool needsYou: tool && (((tool.name === "callUser" || tool.name === "sendEmail" || tool.name === "browserSubmit" || tool.name.indexOf("__") > 0) && tool.state === "running") || tool.state === "ask")
+    function short(p) { const s = String(p || ""); const parts = s.split("/"); return parts.length > 2 ? "…/" + parts.slice(-2).join("/") : s }
     readonly property string appName: tool && tool.name.indexOf("__") > 0 ? tool.name.split("__")[0] : ""
     readonly property string appAction: tool && tool.name.indexOf("__") > 0 ? tool.name.split("__").slice(1).join(" ").replace(/[_-]+/g, " ") : ""
     readonly property string host: { const u = (tool && tool.output && tool.output.url) || input.url || ""; const m = String(u).match(/^https?:\/\/([^/]+)/); return m ? m[1] : "" }
@@ -33,6 +35,12 @@ Column {
         tool.name === "readPages" ? qsTr("Read %1 pages").arg(input.urls ? input.urls.length : "") :
         tool.name === "crawlSite" ? qsTr("Read pages on %1").arg(root.host || qsTr("a site")) :
         tool.name === "checkWebJob" ? qsTr("Checked on a web job") :
+        tool.name === "filesList" ? qsTr("Looked in %1").arg(root.short(input.path) || qsTr("your folders")) :
+        tool.name === "filesRead" ? qsTr("Read %1").arg(root.short(input.path)) :
+        tool.name === "filesSearch" ? qsTr("Searched your files for “%1”").arg(input.query || "") :
+        tool.name === "filesWrite" ? (tool.state === "ask" ? qsTr("Save %1?").arg(root.short(input.path)) : qsTr("Saved %1").arg(root.short(input.path))) :
+        tool.name === "filesRename" ? (tool.state === "ask" ? qsTr("Rename %1 to %2?").arg(root.short(input.from)).arg(root.short(input.to)) : qsTr("Renamed %1 to %2").arg(root.short(input.from)).arg(root.short(input.to))) :
+        tool.name === "filesDelete" ? (tool.state === "ask" ? qsTr("Move %1 to the trash?").arg(root.short(input.path)) : qsTr("Moved %1 to the trash").arg(root.short(input.path))) :
         root.appName ? qsTr("%1: %2").arg(root.appName.charAt(0).toUpperCase() + root.appName.slice(1)).arg(root.appAction) : tool.name
 
     width: parent ? parent.width : 400
@@ -56,15 +64,30 @@ Column {
             }
             Text {
                 width: parent.width; wrapMode: Text.WordWrap; maximumLineCount: 5; elide: Text.ElideRight
-                text: root.tool && root.tool.name === "callUser" ? (root.input.detail || "") : root.appName ? JSON.stringify(root.input, null, 2) : (root.input.body || "")
+                text: root.tool && root.tool.name === "callUser" ? (root.input.detail || "") : root.isFileWrite ? (root.input.why || "") : root.appName ? JSON.stringify(root.input, null, 2) : (root.input.body || "")
                 visible: text.length > 0
                 color: P.muted; font.family: P.body; font.pixelSize: 13
+            }
+            Rectangle {
+                visible: root.tool && root.tool.name === "filesWrite" && !!root.input.content
+                width: parent.width
+                height: Math.min(preview.implicitHeight + 20, 160)
+                radius: 12
+                color: Qt.rgba(0, 0, 0, 0.35)
+                clip: true
+                Text {
+                    id: preview
+                    x: 12; y: 10; width: parent.width - 24
+                    text: String(root.input.content || "").split("\n").slice(0, 8).join("\n")
+                    wrapMode: Text.WrapAnywhere
+                    color: P.muted; font.family: P.mono; font.pixelSize: 12
+                }
             }
             Item { width: 1; height: 4 }
             Row {
                 spacing: 8
                 visible: !root.answered
-                PillButton { implicitHeight: 36; font.pixelSize: 13; text: root.tool && root.tool.name === "callUser" ? qsTr("I've done it") : qsTr("Approve"); onClicked: root.decide(true) }
+                PillButton { implicitHeight: 36; font.pixelSize: 13; text: root.tool && root.tool.name === "callUser" ? qsTr("I've done it") : root.tool && root.tool.name === "filesDelete" ? qsTr("Move to trash") : root.isFileWrite ? qsTr("Allow") : qsTr("Approve"); onClicked: root.decide(true) }
                 PillButton { tone: "soft"; implicitHeight: 36; font.pixelSize: 13; text: root.tool && root.tool.name === "callUser" ? qsTr("Later") : qsTr("Decline"); onClicked: root.decide(false) }
             }
             Text { visible: root.answered; text: qsTr("Sent your answer…"); color: P.muted; font.family: P.body; font.pixelSize: 13 }

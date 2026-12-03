@@ -13,6 +13,7 @@ import { chats, db } from "@/db";
 import { chatContext } from "@/lib/agent/context";
 import { toolsFor } from "@/lib/agent/mcp";
 import { withApprovals } from "@/lib/agent/approvals";
+import { localNote, localTools } from "@/lib/agent/local";
 import { appsNote } from "@/lib/agent/tools";
 import { appTools } from "@/lib/connections";
 import { requireUser } from "@/lib/auth";
@@ -28,6 +29,7 @@ const bodySchema = z.object({
   text: z.string().trim().min(1).max(20000),
   tier: z.enum(TIERS).optional(),
   retry: z.boolean().optional(),
+  folders: z.array(z.string().min(1).max(1000)).max(20).optional(),
 });
 const newId = createIdGenerator({ prefix: "msg", size: 16 });
 
@@ -36,7 +38,7 @@ export async function POST(req: Request) {
   if (error) return error;
   const parsed = bodySchema.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return Response.json({ error: "Send a chat and a message." }, { status: 400 });
-  const { chatId, text, tier, retry } = parsed.data;
+  const { chatId, text, tier, retry, folders } = parsed.data;
 
   const context = await chatContext(user.id, chatId);
   if (!context) return Response.json({ error: "This Hugz doesn't exist anymore." }, { status: 404 });
@@ -63,9 +65,9 @@ export async function POST(req: Request) {
   const result = streamText({
     model,
     maxRetries: 1,
-    system: context.system + appsNote(Object.keys(apps.tools), apps.notes),
+    system: context.system + appsNote(Object.keys(apps.tools), apps.notes) + localNote(folders ?? []),
     messages: await convertToModelMessages(messages),
-    tools: { ...toolsFor(user.id, chatId), ...withApprovals(apps.tools, user.id, chatId, apps.ask) },
+    tools: { ...toolsFor(user.id, chatId), ...withApprovals(apps.tools, user.id, chatId, apps.ask), ...(folders?.length ? localTools(user.id, chatId) : {}) },
     stopWhen: isStepCount(12),
   });
 

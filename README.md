@@ -94,6 +94,8 @@ checked live and stored encrypted. Free or paid is always your call.
 | ✅ | **Scheduled Hugz**: "Every Monday at 9:00" in plain words, in your time zone, run by a free Cloudflare cron Worker even while your laptop is closed; Run now button and run history | Server, web |
 | ✅ | **A browser of its own**: opens pages, clicks, types and searches, shows a live preview you can take over, and calls you for logins, CAPTCHAs and payments | Server, web |
 | ✅ | **Its own web engine**: search, quick answers with sources, site maps, reading many pages at once and crawling a site (respecting robots.txt). No paid service needed. When an [Olostep](https://www.olostep.com) key is set it uses Olostep first (better on JavaScript-heavy and blocking sites), and falls back to its own engine if Olostep fails or runs out of credits | Server, web, desktop |
+| ✅ | **Your folders (desktop)**: share a folder and your Hugz can list, search and read files there. Saving, renaming and deleting ask first with a preview (deleting goes to the trash). Starts with `~/Hugz` only; trust a folder to skip the questions | Desktop |
+| ✅ | **Free models first**: Free only (default), Free first or Any model, set for everything or per Hugz. Paste any key and Hugz works out which service it's for | Server, web |
 | ✅ | **Apps through their official MCP servers**: one-click sign-in for Linear, Notion, Vercel, Cloudflare and Higgsfield; tokens for GitHub, Slack, ElevenLabs, fal and Replicate; your own n8n; any MCP link | Web |
 | ✅ | Approvals that wait for you: emails, calls, app writes, purchases and form submits never happen without a yes | Web, desktop |
 | ✅ | 34 model providers, several keys per provider used in turn, keys checked live and encrypted (AES-256-GCM) | Web, desktop |

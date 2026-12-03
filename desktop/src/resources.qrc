@@ -10,6 +10,7 @@
         <file>Composer.qml</file>
         <file>EmptyState.qml</file>
         <file>Field.qml</file>
+        <file>FoldersSheet.qml</file>
         <file>GroupSheet.qml</file>
         <file>GroupView.qml</file>
         <file>HugzMascot.qml</file>

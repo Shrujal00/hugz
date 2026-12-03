@@ -12,13 +12,15 @@ HEADERS += \
     src/openrouter.h \
     src/api.h \
     src/session.h \
-    src/theme.h
+    src/theme.h \
+    src/localfiles.h
 
 SOURCES += \
     src/openrouter.cpp \
     src/main.cpp \
     src/api.cpp \
     src/session.cpp \
-    src/theme.cpp
+    src/theme.cpp \
+    src/localfiles.cpp
 
 RESOURCES += src/resources.qrc

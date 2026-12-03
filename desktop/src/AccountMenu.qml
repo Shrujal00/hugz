@@ -7,6 +7,7 @@ Popup {
 
     signal modelsRequested()
     signal shortcutsRequested()
+    signal foldersRequested()
 
     width: 252
     padding: 6
@@ -53,6 +54,7 @@ Popup {
         Rectangle { width: parent.width; height: 1; color: P.line }
         Item { width: 1; height: 2 }
         MenuRow { iconName: "models"; text: qsTr("Models"); hint: "Ctrl ,"; onClicked: { menu.close(); menu.modelsRequested() } }
+        MenuRow { iconName: "folder"; text: qsTr("Your folders"); hint: files.folders.length ? String(files.folders.length) : ""; onClicked: { menu.close(); menu.foldersRequested() } }
         MenuRow { iconName: "keyboard"; text: qsTr("Keyboard shortcuts"); hint: "?"; onClicked: { menu.close(); menu.shortcutsRequested() } }
         Item { width: 1; height: 2 }
         Rectangle { width: parent.width; height: 1; color: P.line }

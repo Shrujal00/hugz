@@ -1,7 +1,7 @@
 {
-  "at": "2026-12-03T08:55:15.858Z",
-  "pass": 141,
-  "total": 141,
+  "at": "2026-12-03T08:59:47.840Z",
+  "pass": 144,
+  "total": 144,
   "rate": 1,
   "suites": [
     {
@@ -69,6 +69,12 @@
       "pass": 3,
       "total": 3,
       "rate": 1
+    },
+    {
+      "suite": "Local folders (desktop)",
+      "pass": 3,
+      "total": 3,
+      "rate": 1
     }
   ],
   "results": [
@@ -84,7 +90,7 @@
       "name": "light ← \"thanks!\"",
       "ok": true,
       "detail": "",
-      "ms": 1
+      "ms": 0
     },
     {
       "suite": "Hugz Auto: picks the tier",
@@ -252,7 +258,7 @@
       "name": "claude-haiku-5-5 is light",
       "ok": true,
       "detail": "",
-      "ms": 0
+      "ms": 1
     },
     {
       "suite": "Hugz Auto: model tiers",
@@ -343,7 +349,7 @@
       "name": "uses the first model when it answers",
       "ok": true,
       "detail": "",
-      "ms": 12
+      "ms": 11
     },
     {
       "suite": "Fallback and keys",
@@ -357,7 +363,7 @@
       "name": "moves on after HTTP 401",
       "ok": true,
       "detail": "",
-      "ms": 2
+      "ms": 1
     },
     {
       "suite": "Fallback and keys",
@@ -385,14 +391,14 @@
       "name": "moves on after HTTP 500",
       "ok": true,
       "detail": "",
-      "ms": 0
+      "ms": 1
     },
     {
       "suite": "Fallback and keys",
       "name": "moves on after HTTP 503",
       "ok": true,
       "detail": "",
-      "ms": 1
+      "ms": 0
     },
     {
       "suite": "Fallback and keys",
@@ -413,7 +419,7 @@
       "name": "stays on the model that worked for later steps",
       "ok": true,
       "detail": "",
-      "ms": 6
+      "ms": 5
     },
     {
       "suite": "Fallback and keys",
@@ -434,7 +440,7 @@
       "name": "\"Every day at 8am\"",
       "ok": true,
       "detail": "",
-      "ms": 0
+      "ms": 1
     },
     {
       "suite": "Schedules in plain words",
@@ -532,14 +538,14 @@
       "name": "\"Every 1 minute\"",
       "ok": true,
       "detail": "",
-      "ms": 1
+      "ms": 0
     },
     {
       "suite": "Schedules in plain words",
       "name": "Monday 9:00 in India is due at 03:30 UTC",
       "ok": true,
       "detail": "",
-      "ms": 8
+      "ms": 9
     },
     {
       "suite": "Schedules in plain words",
@@ -553,21 +559,21 @@
       "name": "catches up a run missed by a few minutes",
       "ok": true,
       "detail": "",
-      "ms": 0
+      "ms": 1
     },
     {
       "suite": "Schedules in plain words",
       "name": "next run is the coming Monday",
       "ok": true,
       "detail": "",
-      "ms": 36
+      "ms": 37
     },
     {
       "suite": "Asks before acting",
       "name": "sendEmail waits for a yes and doesn't run",
       "ok": true,
       "detail": "",
-      "ms": 15
+      "ms": 20
     },
     {
       "suite": "Asks before acting",
@@ -707,42 +713,42 @@
       "name": "/plain → nothing",
       "ok": true,
       "detail": "",
-      "ms": 826
+      "ms": 793
     },
     {
       "suite": "Browser: spots when a person is needed",
       "name": "/login → login",
       "ok": true,
       "detail": "",
-      "ms": 641
+      "ms": 633
     },
     {
       "suite": "Browser: spots when a person is needed",
       "name": "/captcha → captcha",
       "ok": true,
       "detail": "",
-      "ms": 625
+      "ms": 630
     },
     {
       "suite": "Browser: spots when a person is needed",
       "name": "/turnstile → captcha",
       "ok": true,
       "detail": "",
-      "ms": 625
+      "ms": 634
     },
     {
       "suite": "Browser: spots when a person is needed",
       "name": "/pay → payment",
       "ok": true,
       "detail": "",
-      "ms": 631
+      "ms": 633
     },
     {
       "suite": "Browser: spots when a person is needed",
       "name": "won't type a password",
       "ok": true,
       "detail": "",
-      "ms": 652
+      "ms": 651
     },
     {
       "suite": "Browser: spots when a person is needed",
@@ -756,14 +762,14 @@
       "name": "types into a normal search box",
       "ok": true,
       "detail": "",
-      "ms": 684
+      "ms": 666
     },
     {
       "suite": "Olostep: client follows the documented API",
       "name": "scrape sends url_to_scrape + markdown with Bearer key",
       "ok": true,
       "detail": "",
-      "ms": 12
+      "ms": 13
     },
     {
       "suite": "Olostep: client follows the documented API",
@@ -791,7 +797,7 @@
       "name": "answer parses json_content",
       "ok": true,
       "detail": "",
-      "ms": 1
+      "ms": 0
     },
     {
       "suite": "Olostep: client follows the documented API",
@@ -812,7 +818,7 @@
       "name": "batch: create → poll → items (2 pages of cursor) → retrieve, in order",
       "ok": true,
       "detail": "",
-      "ms": 2508
+      "ms": 2506
     },
     {
       "suite": "Olostep: client follows the documented API",
@@ -833,7 +839,7 @@
       "name": "a refused key gives a plain message",
       "ok": true,
       "detail": "",
-      "ms": 0
+      "ms": 1
     },
     {
       "suite": "Web tools: Hugz works without any sponsor",
@@ -882,14 +888,14 @@
       "name": "search results parser: decodes links, skips ads",
       "ok": true,
       "detail": "",
-      "ms": 1
+      "ms": 0
     },
     {
       "suite": "Web tools: Hugz works without any sponsor",
       "name": "robots.txt: / → allowed",
       "ok": true,
       "detail": "",
-      "ms": 0
+      "ms": 1
     },
     {
       "suite": "Web tools: Hugz works without any sponsor",
@@ -987,7 +993,7 @@
       "name": "Favourites come first",
       "ok": true,
       "detail": "",
-      "ms": 1
+      "ms": 0
     },
     {
       "suite": "Free models first",
@@ -1057,7 +1063,28 @@
       "name": "ignores plain web pages",
       "ok": true,
       "detail": "",
-      "ms": 0
+      "ms": 1
+    },
+    {
+      "suite": "Local folders (desktop)",
+      "name": "file tools wait for the desktop app and return its answer",
+      "ok": true,
+      "detail": "",
+      "ms": 4
+    },
+    {
+      "suite": "Local folders (desktop)",
+      "name": "an answer for another user or chat is ignored",
+      "ok": true,
+      "detail": "",
+      "ms": 5
+    },
+    {
+      "suite": "Local folders (desktop)",
+      "name": "no folders, no file tools in the prompt",
+      "ok": true,
+      "detail": "",
+      "ms": 1
     }
   ]
 }

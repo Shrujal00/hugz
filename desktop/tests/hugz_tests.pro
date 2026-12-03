@@ -8,10 +8,12 @@ INCLUDEPATH += ../src
 HEADERS += \
     ../src/openrouter.h \
     ../src/api.h \
-    ../src/session.h
+    ../src/session.h \
+    ../src/localfiles.h
 
 SOURCES += \
     hugz_tests.cpp \
     ../src/openrouter.cpp \
     ../src/api.cpp \
-    ../src/session.cpp
+    ../src/session.cpp \
+    ../src/localfiles.cpp
