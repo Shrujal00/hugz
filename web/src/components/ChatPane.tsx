@@ -719,6 +719,10 @@ function ToolView({
     return <Status tone="busy">Reading {host}…</Status>;
   }
 
+  if (name.startsWith("browser")) {
+    return <BrowserView name={name} part={part} input={input} output={output} onApprove={onApprove} />;
+  }
+
   if (name === "remember") {
     if (part.state === "output-available") return <Status tone="good">Saved to memory: {input.fact}</Status>;
     return <Status tone="busy">Remembering…</Status>;
@@ -760,6 +764,92 @@ function ToolView({
   }
 
   return <Status tone="busy">{name}</Status>;
+}
+
+const BLOCKER_LABEL: Record<string, string> = { captcha: "Needs you: CAPTCHA", login: "Needs you: sign in", payment: "Needs you: payment" };
+
+function BrowserView({
+  name,
+  part,
+  input,
+  output,
+  onApprove,
+}: {
+  name: string;
+  part: ToolPart;
+  input: Record<string, string | undefined>;
+  output?: Record<string, unknown>;
+  onApprove: (approvalId: string, approved: boolean) => void;
+}) {
+  const [big, setBig] = useState(false);
+  if (name === "browserSubmit" && part.state === "approval-requested" && !part.approval.isAutomatic) {
+    return (
+      <div className="max-w-xl rounded-2xl border border-sun/30 bg-surface p-4">
+        <p className="text-xs font-semibold uppercase tracking-wide text-sun">Press “{input.button}”?</p>
+        <p className="mt-2 text-sm leading-relaxed">{input.what}</p>
+        <div className="mt-3 flex gap-2">
+          <button type="button" onClick={() => onApprove(part.approval.id, true)} className="rounded-full bg-mint px-4 py-2 text-sm font-semibold text-ink">
+            Yes, press it
+          </button>
+          <button type="button" onClick={() => onApprove(part.approval.id, false)} className="rounded-full bg-surface-3 px-4 py-2 text-sm font-semibold">
+            No
+          </button>
+        </div>
+      </div>
+    );
+  }
+  if (name === "browserSubmit" && part.state === "output-denied") return <Status tone="bad">You said no to “{input.button}”</Status>;
+  if (name === "browserClose") return <Status tone="good">Closed the browser</Status>;
+
+  const busyText: Record<string, string> = {
+    browserOpen: `Opening ${safeHost(input.url)}…`,
+    browserRead: "Looking at the page…",
+    browserClick: `Clicking “${input.target ?? ""}”…`,
+    browserType: `Typing into “${input.field ?? ""}”…`,
+    browserPress: `Pressing ${input.key ?? "a key"}…`,
+    browserSubmit: `Pressing “${input.button ?? ""}”…`,
+  };
+  if (part.state === "output-error") return <Status tone="bad">The browser step failed</Status>;
+  if (part.state !== "output-available") return <Status tone="busy">{busyText[name] ?? "Using the browser…"}</Status>;
+  if (output?.error) return <Status tone="bad">{String(output.error)}</Status>;
+
+  const url = typeof output?.url === "string" ? output.url : undefined;
+  const title = typeof output?.title === "string" && output.title ? output.title : safeHost(url);
+  const shot = typeof output?.shot === "string" ? `${platform().apiBase}/api/browser/shot/${output.shot}` : null;
+  const blocker = typeof output?.blocker === "string" ? output.blocker : null;
+  const done: Record<string, string> = {
+    browserOpen: "Opened",
+    browserRead: "Looked at",
+    browserClick: `Clicked “${input.target ?? ""}” →`,
+    browserType: `Typed into “${input.field ?? ""}” on`,
+    browserPress: `Pressed ${input.key ?? ""} on`,
+    browserSubmit: `Pressed “${input.button ?? ""}” →`,
+  };
+
+  return (
+    <div className={`flex max-w-xl gap-3 rounded-2xl border bg-surface p-2.5 ${blocker ? "border-sun/40" : "border-line"}`}>
+      {shot && (
+        <button type="button" onClick={() => setBig((b) => !b)} className="shrink-0 overflow-hidden rounded-xl border border-line" title="Show a bigger preview">
+          <img src={shot} alt={`Preview of ${title}`} className={`${big ? "w-[28rem]" : "w-28"} block bg-surface-2 transition-[width] duration-300`} />
+        </button>
+      )}
+      <div className="flex min-w-0 flex-1 flex-col justify-center gap-1 py-0.5">
+        <span className="flex items-center gap-1.5 text-[12px] text-muted">
+          <span className="size-1.5 rounded-full bg-mint" />
+          {done[name] ?? "Browser"} {safeHost(url)}
+        </span>
+        <span className="truncate text-sm font-semibold">{title}</span>
+        <span className="flex flex-wrap items-center gap-2">
+          {blocker && <span className="rounded-full bg-sun/15 px-2 py-0.5 text-[11.5px] font-semibold text-sun">{BLOCKER_LABEL[blocker] ?? "Needs you"}</span>}
+          {url && (
+            <button type="button" onClick={() => platform().openExternal(url)} className="text-[12px] text-muted underline-offset-4 hover:text-fg hover:underline">
+              Take over in your browser ↗
+            </button>
+          )}
+        </span>
+      </div>
+    </div>
+  );
 }
 
 function Status({ tone, children }: { tone: "busy" | "good" | "bad" | "call"; children: React.ReactNode }) {

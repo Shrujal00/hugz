@@ -6,10 +6,71 @@ import { agents, chats, db, memories, outbox } from "@/db";
 import { HUG_COLOR_NAMES, HUG_SHAPES } from "@/lib/palette";
 import { readWebpage } from "./web";
 import { docTools } from "./doc-tools";
+import { BrowserUnavailable, browserClick, browserOpen, browserPress, browserRead, browserType, closeBrowser } from "./browser";
+
+async function guard<T>(run: () => Promise<T>) {
+  try {
+    return await run();
+  } catch (err) {
+    if (err instanceof BrowserUnavailable) return { error: err.message, note: "Use readWebpage instead." };
+    return { error: err instanceof Error ? err.message.split("\n")[0].slice(0, 300) : "The browser step failed." };
+  }
+}
+
+export function browserTools(userId: string, chatId: string) {
+  return {
+    browserOpen: tool({
+      description:
+        "Open a page in your own browser (it runs JavaScript, keeps cookies for this chat, and you can click and type). Returns the page text, numbered links, form fields, buttons and whether a person is needed. Prefer readWebpage for simply reading an article.",
+      inputSchema: z.object({ url: z.url().describe("Full URL including https://") }),
+      execute: ({ url }) => guard(() => browserOpen(userId, chatId, url)),
+    }),
+    browserRead: tool({
+      description: "Read the page that is open in your browser again (after it changed or loaded more).",
+      inputSchema: z.object({}),
+      execute: () => guard(() => browserRead(userId, chatId)),
+    }),
+    browserClick: tool({
+      description:
+        "Click a link, tab or harmless button on the open page: give its visible text, or a link number from the last page read. Anything that submits, buys, sends, posts, applies, books or deletes must use browserSubmit instead.",
+      inputSchema: z.object({ target: z.string().min(1).max(200) }),
+      execute: ({ target }) => guard(() => browserClick(userId, chatId, target)),
+    }),
+    browserType: tool({
+      description:
+        "Type into a field on the open page (search boxes, forms). Give the field's label from the fields list. Never type passwords, one-time codes or card details: use callUser for those.",
+      inputSchema: z.object({ field: z.string().min(1).max(200), text: z.string().max(2000) }),
+      execute: ({ field, text }) => guard(() => browserType(userId, chatId, field, text)),
+    }),
+    browserPress: tool({
+      description: "Press a key on the open page, e.g. Enter to run a search, PageDown to scroll.",
+      inputSchema: z.object({ key: z.enum(["Enter", "Escape", "Tab", "PageDown", "PageUp"]) }),
+      execute: ({ key }) => guard(() => browserPress(userId, chatId, key)),
+    }),
+    browserSubmit: tool({
+      description:
+        "Press a button that submits, buys, pays, sends, posts, applies, books, confirms or deletes something. The user always approves it first. Say exactly what will happen.",
+      inputSchema: z.object({
+        button: z.string().min(1).max(200).describe("The button's visible text"),
+        what: z.string().min(5).max(300).describe('What pressing it does, in plain words, e.g. "Applies to the Junior Designer job at Acme with your saved CV"'),
+      }),
+      execute: ({ button }) => guard(() => browserClick(userId, chatId, button, true)),
+    }),
+    browserClose: tool({
+      description: "Close your browser for this chat when you're done.",
+      inputSchema: z.object({}),
+      execute: async () => {
+        await closeBrowser(userId, chatId);
+        return { closed: true };
+      },
+    }),
+  } satisfies ToolSet;
+}
 
 export function agentTools(userId: string, chatId: string) {
   return {
     ...docTools(userId, chatId),
+    ...browserTools(userId, chatId),
     readWebpage: tool({
       description:
         "Read a web page and get its text. Use it for any URL the user gives you or that you need to check. If the result says the site refused, do not retry: use callUser.",
@@ -112,4 +173,4 @@ export function homeTools(userId: string) {
   } satisfies ToolSet;
 }
 
-export const ALWAYS_ASK = { callUser: "user-approval", sendEmail: "user-approval" } as const;
+export const ALWAYS_ASK = { callUser: "user-approval", sendEmail: "user-approval", browserSubmit: "user-approval" } as const;

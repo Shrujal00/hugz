@@ -10,11 +10,12 @@ Deadline: **6 Dec 2026, 11:59 pm IST** (public repo + README + demo video).
 
 | ✅ Done today | 🔨 In progress | ⏭️ Up next |
 |---|---|---|
-| Hugz Auto: Light / Balanced / Smart, fallback to the next model, model chip, "Try a smarter model" | Browser for Hugz: open, click, type, read, screenshot preview; calls you for logins / CAPTCHAs / payments | App connections through each app's official MCP server |
-| Hugz Router in Settings → Models (link + token) | | Evals with a success rate + Keploy API tests |
+| Hugz Auto: Light / Balanced / Smart, fallback to the next model, model chip, "Try a smarter model" | App connections through each app's official MCP server | Evals with a success rate + Keploy API tests |
+| Hugz Router in Settings → Models (link + token) | | "How Hugz compares" (Hermes, n8n, Grok Bot): README + website |
 | Several keys per provider, used in turn | | Remove old Tauri app, README, make the repo public |
-| Scheduler: plain-words schedules in your time zone, run history, `/api/cron`, Run now button, next run in the header | | |
+| Scheduler: plain-words schedules in your time zone, run history, `/api/cron`, Run now, next run in the header | | |
 | Cloudflare cron Worker (`cron/`) + `npm run worker` for local | | |
+| Browser for Hugz: open, click, type, keys, screenshot preview, take over; spots logins / CAPTCHAs / payments and calls you; buttons that submit/buy/send ask first | | |
 
 ---
 
@@ -50,19 +51,19 @@ Deadline: **6 Dec 2026, 11:59 pm IST** (public repo + README + demo video).
 
 - [x] Animated onboarding: Hugz introduces itself, asks your name and what you do (web + desktop)
 - [x] Profession presets that set up a starter team of Hugz (keep or skip each one; jobs and schedules preset)
-  - [ ] Marketer: Content, Creatives, Campaigns, Community
-  - [ ] Recruiter: Sourcing, Candidate inbox, Scorecards, Follow-ups
-  - [ ] Manager: Standups, 1:1s, Status report, Inbox
-  - [ ] Founder: Investors, Customers, Hiring, Finance
-  - [ ] Job seeker: Job hunt, Applications, Follow-ups, Interviews ("Hugz finds the jobs and hands you interviews")
+  - [x] Marketer: Content, Creatives, Campaigns, Community
+  - [x] Recruiter: Sourcing, Candidate inbox, Scorecards, Follow-ups
+  - [x] Manager: Standups, 1:1s, Status report, Inbox
+  - [x] Founder: Investors, Customers, Hiring, Finance
+  - [x] Job seeker: Job hunt, Applications, Follow-ups, Interviews ("Hugz finds the jobs and hands you interviews")
     - Default: each application waits for your yes. If you ask for auto-apply, a setting lets Hugz apply on its own
-    - Uses the auto-apply tools the team already has (to connect: what they are and how they're called)
+    - [ ] Uses the auto-apply tools the team already has (to connect: what they are and how they're called)
     - Calls you for logins and CAPTCHAs; respects each job site's rules (some, like LinkedIn, forbid automated applying)
-  - [ ] Student: Learn anything, Flashcards, Quiz maker, Caffeine time, Deadlines, Internships
+  - [x] Student: Learn anything, Flashcards, Quiz maker, Caffeine time, Deadlines, Internships
     - More ideas for later: Notes summariser (lecture notes or recordings into one page), Doubt solver (snap a photo of a question), Study planner (Pomodoro sessions around your timetable), Group project helper (splits tasks, chases teammates), Scholarships (finds them, fills forms with you), Assignment coach (explains and checks, doesn't write it for you)
-  - [ ] Office worker: Inbox, Meetings, Expenses, Reports
-  - [ ] Freelancer: Invoices, Clients, Taxes, Portfolio
-  - [ ] Parent: School, Family calendar, Bills, Groceries
+  - [x] Office worker: Inbox, Meetings, Expenses, Reports
+  - [x] Freelancer: Invoices, Clients, Taxes, Portfolio
+  - [x] Parent: School, Family calendar, Bills, Groceries
 - [ ] Make each starter Hugz really do its job (needs connections, scheduler, browser)
 - [ ] Suggest connections for each profession
 - [ ] Edit your name, profession and "about you" later in Settings
@@ -105,9 +106,9 @@ Connected through each provider's hosted MCP server where one exists. The user c
 
 ## Browsing
 
-- [ ] Give Hugz a browser (Cloudflare Kitesurf, open source, or Browser Run)
-- [ ] Watch and take over the browser (Status, then Preview, then Takeover, like Grok Bot)
-- [ ] Call the user for logins, CAPTCHAs and payments (never get around them)
+- [x] Give Hugz a browser (Playwright + Chrome on the server, or any Chrome DevTools URL via `BROWSER_CDP_URL`, e.g. Cloudflare Browser Rendering)
+- [x] Watch and take over the browser (status line, screenshot preview, "Take over in your browser")
+- [x] Call the user for logins, CAPTCHAs and payments (never get around them)
 - [ ] To decide: reading pages only, or logged-in sessions too
 
 ## Hugz router (free, practically unlimited models)

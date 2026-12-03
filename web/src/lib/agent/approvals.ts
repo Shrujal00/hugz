@@ -36,6 +36,7 @@ export function answerApproval(userId: string, chatId: string, approved: boolean
 export const DENIED = {
   callUser: { handled: false, note: "The user chose Later. Don't call again for this; tell them what you need and wait." },
   sendEmail: { status: "declined", note: "The user declined this email. Don't send it; ask what they'd like instead." },
+  browserSubmit: { status: "declined", note: "The user said no to pressing that button. Don't press it; ask what they'd like instead." },
 } as const;
 
 export function withApprovals<T extends ToolSet>(tools: T, userId: string, chatId: string, names: readonly string[]): T {
