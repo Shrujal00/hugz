@@ -8,12 +8,107 @@ export type AppDef = {
   transport: "http" | "sse";
   auth: AppAuth;
   logo: string;
-  group: "work" | "creative" | "build" | "custom";
+  group: "partner" | "work" | "creative" | "build" | "custom";
   tokenHelp?: string;
   tokenUrl?: string;
+  site?: string;
+  soon?: string;
 };
 
 export const APPS: AppDef[] = [
+  {
+    id: "olostep",
+    name: "Olostep",
+    blurb: "Search the web and read any page, even ones that need JavaScript",
+    url: "https://mcp.olostep.com/mcp",
+    transport: "http",
+    auth: "oauth",
+    logo: "/logos/apps/olostep.png",
+    group: "partner",
+    site: "https://www.olostep.com",
+  },
+  {
+    id: "crustdata",
+    name: "Crustdata",
+    blurb: "Look up companies and people: who's hiring, funding, job changes",
+    url: "https://mcp.crustdata.com/mcp",
+    transport: "http",
+    auth: "oauth",
+    logo: "/logos/apps/crustdata.png",
+    group: "partner",
+    site: "https://crustdata.com",
+  },
+  {
+    id: "bitsbee-ops",
+    name: "Bitsbee Ops",
+    blurb: "Pin tasks from your phone; your Hugz does them and sends decisions back as cards",
+    url: "https://api.homingo.co.in/ops/mcp",
+    transport: "http",
+    auth: "oauth",
+    logo: "/logos/apps/bitsbee-ops.svg",
+    group: "partner",
+    site: "https://ops.homingo.co.in",
+  },
+  {
+    id: "hooks",
+    name: "Hooks by Bitsbee",
+    blurb: "Plan and schedule Instagram posts (always asks before posting)",
+    url: "https://api.homingo.co.in/mcp",
+    transport: "http",
+    auth: "oauth",
+    logo: "/logos/apps/hooks.svg",
+    group: "partner",
+    site: "https://hooks.bitsbee.co.in",
+  },
+  {
+    id: "cyberwave",
+    name: "Cyberwave",
+    blurb: "Robots and their digital twins: camera frames, status and moves (moves ask first)",
+    url: "https://mcp.cyberwave.com/mcp",
+    transport: "http",
+    auth: "token",
+    logo: "/logos/apps/cyberwave.svg",
+    group: "partner",
+    tokenHelp: "Your Cyberwave API key, from Profile → Access on cyberwave.com.",
+    tokenUrl: "https://cyberwave.com/profile",
+    site: "https://cyberwave.com",
+  },
+  {
+    id: "bitsbee-tree",
+    name: "Bitsbee Tree",
+    blurb: "Keep your link-in-bio page up to date",
+    url: "",
+    transport: "http",
+    auth: "url",
+    logo: "/logos/apps/bitsbee-tree.svg",
+    group: "partner",
+    soon: "Coming soon. Bitsbee Tree doesn't have an MCP server yet; Hugz will connect as soon as it does.",
+    site: "https://bitsb.ee",
+  },
+  {
+    id: "homingo-learn",
+    name: "Homingo Learn",
+    blurb: "Courses on building agents, with a Hugz as your study buddy",
+    url: "",
+    transport: "http",
+    auth: "url",
+    logo: "/logos/apps/homingo-learn.svg",
+    group: "partner",
+    soon: "Coming soon. Homingo Learn doesn't have an MCP server yet.",
+    site: "https://learn.homingo.co.in",
+  },
+  {
+    id: "xyz",
+    name: ".xyz domains",
+    blurb: "Give your Hugz pages their own .xyz address",
+    url: "",
+    transport: "http",
+    auth: "url",
+    logo: "/logos/apps/xyz.png",
+    group: "partner",
+    soon: "Coming soon. .xyz doesn't have an MCP server yet.",
+    site: "https://gen.xyz",
+  },
   {
     id: "linear",
     name: "Linear",
@@ -86,7 +181,7 @@ export const APPS: AppDef[] = [
     transport: "http",
     auth: "url",
     logo: "/logos/apps/n8n.svg",
-    group: "work",
+    group: "partner",
     tokenHelp: "In n8n, add an MCP Server Trigger to a workflow, copy its production URL, and the bearer token if you set one.",
     tokenUrl: "https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-langchain.mcptrigger/",
   },

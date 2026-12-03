@@ -197,6 +197,7 @@ export async function startConnect(
 ): Promise<{ status: "connected"; tools: number } | { status: "redirect"; authorizeUrl: string }> {
   const app = appById(appId);
   if (!app) throw new ConnectError("Hugz doesn't know that app.");
+  if (app.soon) throw new ConnectError(app.soon);
   const url = (app.url || input.url || "").trim();
   if (!/^https:\/\/./.test(url) && !(process.env.NODE_ENV !== "production" && /^http:\/\/(localhost|127\.0\.0\.1)/.test(url))) {
     throw new ConnectError("Paste the server's full https:// link.");

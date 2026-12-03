@@ -129,6 +129,10 @@ OpenAI, Meta and xAI all sell helpers that keep working while you're away. Hugz 
 
 n8n is a Homingo Hack Days sponsor, and Hugz is built to work with it. Add an **MCP Server Trigger** to any n8n workflow, paste its link into Hugz under **Apps → Your n8n**, and every Hugz can start that workflow when its job calls for it. You build the automation in n8n; Hugz decides when to run it and asks you first if it changes something.
 
+## Homingo Hack Days partners
+
+Each partner is in **Apps → Homingo Hack Days partners**, at the top of the list. Olostep, Crustdata, Bitsbee Ops and Hooks connect with one click through their official MCP servers. Cyberwave takes an API key, and n8n takes your workflow's link. Keploy runs our API tests. Bitsbee Tree, Homingo Learn and .xyz are placeholders until they have an MCP server. The full plan is in [docs/SPONSORS.md](docs/SPONSORS.md).
+
 ## Evals and tests
 
 ```bash

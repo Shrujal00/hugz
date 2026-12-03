@@ -260,7 +260,7 @@
   A.timeline({ easing: "easeOutExpo" })
     .add({ targets: ".hero .pill", opacity: [0, 1], translateY: [20, 0], duration: 800 })
     .add({ targets: ".hero h1", opacity: [0, 1], translateY: [40, 0], duration: 1200 }, "-=500")
-    .add({ targets: ".hero .lede, .hero .ctas, .hero .hero-meta", opacity: [0, 1], translateY: [24, 0], duration: 1000, delay: A.stagger(120) }, "-=900")
+    .add({ targets: ".hero .lede, .hero .ctas, .hero .hero-meta, .hero .plat-wrap, .hero .powered", opacity: [0, 1], translateY: [24, 0], duration: 1000, delay: A.stagger(120) }, "-=900")
     .add({ targets: "#window", opacity: [0, 1], translateY: [120, 0], scale: [0.92, 1], duration: 1600 }, "-=800")
     .add({ targets: ".big-face", opacity: [0, 1], translateY: [60, 0], scale: [0.3, 1], duration: 1400, easing: "easeOutElastic(1, .55)" }, "-=1200")
     .add({ targets: ".float", opacity: [0, 1], scale: [0, 1], duration: 1000, delay: A.stagger(120), easing: "easeOutBack" }, "-=1000");

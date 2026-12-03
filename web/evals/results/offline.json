@@ -1,5 +1,5 @@
 {
-  "at": "2026-12-03T07:40:42.458Z",
+  "at": "2026-12-03T08:13:06.634Z",
   "pass": 98,
   "total": 98,
   "rate": 1,
@@ -53,7 +53,7 @@
       "name": "light ← \"hi\"",
       "ok": true,
       "detail": "",
-      "ms": 1
+      "ms": 0
     },
     {
       "suite": "Hugz Auto: picks the tier",
@@ -221,7 +221,7 @@
       "name": "a failed try escalates to Smart",
       "ok": true,
       "detail": "",
-      "ms": 1
+      "ms": 0
     },
     {
       "suite": "Hugz Auto: model tiers",
@@ -235,7 +235,7 @@
       "name": "claude-opus-5-5 is smart",
       "ok": true,
       "detail": "",
-      "ms": 0
+      "ms": 1
     },
     {
       "suite": "Hugz Auto: model tiers",
@@ -319,14 +319,14 @@
       "name": "uses the first model when it answers",
       "ok": true,
       "detail": "",
-      "ms": 12
+      "ms": 11
     },
     {
       "suite": "Fallback and keys",
       "name": "moves on after HTTP 429",
       "ok": true,
       "detail": "",
-      "ms": 2
+      "ms": 1
     },
     {
       "suite": "Fallback and keys",
@@ -368,7 +368,7 @@
       "name": "moves on after HTTP 503",
       "ok": true,
       "detail": "",
-      "ms": 1
+      "ms": 0
     },
     {
       "suite": "Fallback and keys",
@@ -389,14 +389,14 @@
       "name": "stays on the model that worked for later steps",
       "ok": true,
       "detail": "",
-      "ms": 6
+      "ms": 5
     },
     {
       "suite": "Fallback and keys",
       "name": "router link and token are read safely",
       "ok": true,
       "detail": "",
-      "ms": 0
+      "ms": 1
     },
     {
       "suite": "Schedules in plain words",
@@ -410,7 +410,7 @@
       "name": "\"Every day at 8am\"",
       "ok": true,
       "detail": "",
-      "ms": 1
+      "ms": 0
     },
     {
       "suite": "Schedules in plain words",
@@ -515,49 +515,49 @@
       "name": "Monday 9:00 in India is due at 03:30 UTC",
       "ok": true,
       "detail": "",
-      "ms": 10
+      "ms": 15
     },
     {
       "suite": "Schedules in plain words",
       "name": "doesn't run twice in the same minute",
       "ok": true,
       "detail": "",
-      "ms": 1
+      "ms": 0
     },
     {
       "suite": "Schedules in plain words",
       "name": "catches up a run missed by a few minutes",
       "ok": true,
       "detail": "",
-      "ms": 0
+      "ms": 1
     },
     {
       "suite": "Schedules in plain words",
       "name": "next run is the coming Monday",
       "ok": true,
       "detail": "",
-      "ms": 44
+      "ms": 36
     },
     {
       "suite": "Asks before acting",
       "name": "sendEmail waits for a yes and doesn't run",
       "ok": true,
       "detail": "",
-      "ms": 29
+      "ms": 21
     },
     {
       "suite": "Asks before acting",
       "name": "callUser waits for a yes and doesn't run",
       "ok": true,
       "detail": "",
-      "ms": 1
+      "ms": 2
     },
     {
       "suite": "Asks before acting",
       "name": "browserSubmit waits for a yes and doesn't run",
       "ok": true,
       "detail": "",
-      "ms": 1
+      "ms": 0
     },
     {
       "suite": "Asks before acting",
@@ -571,7 +571,7 @@
       "name": "an app tool that only reads runs on its own",
       "ok": true,
       "detail": "",
-      "ms": 2
+      "ms": 1
     },
     {
       "suite": "Asks before acting",
@@ -585,7 +585,7 @@
       "name": "\"Buy now\" needs browserSubmit",
       "ok": true,
       "detail": "",
-      "ms": 0
+      "ms": 1
     },
     {
       "suite": "Browser safety",
@@ -683,56 +683,56 @@
       "name": "/plain → nothing",
       "ok": true,
       "detail": "",
-      "ms": 919
+      "ms": 828
     },
     {
       "suite": "Browser: spots when a person is needed",
       "name": "/login → login",
       "ok": true,
       "detail": "",
-      "ms": 681
+      "ms": 649
     },
     {
       "suite": "Browser: spots when a person is needed",
       "name": "/captcha → captcha",
       "ok": true,
       "detail": "",
-      "ms": 664
+      "ms": 633
     },
     {
       "suite": "Browser: spots when a person is needed",
       "name": "/turnstile → captcha",
       "ok": true,
       "detail": "",
-      "ms": 668
+      "ms": 633
     },
     {
       "suite": "Browser: spots when a person is needed",
       "name": "/pay → payment",
       "ok": true,
       "detail": "",
-      "ms": 684
+      "ms": 634
     },
     {
       "suite": "Browser: spots when a person is needed",
       "name": "won't type a password",
       "ok": true,
       "detail": "",
-      "ms": 747
+      "ms": 651
     },
     {
       "suite": "Browser: spots when a person is needed",
       "name": "won't type card details",
       "ok": true,
       "detail": "",
-      "ms": 705
+      "ms": 650
     },
     {
       "suite": "Browser: spots when a person is needed",
       "name": "types into a normal search box",
       "ok": true,
       "detail": "",
-      "ms": 748
+      "ms": 700
     }
   ]
 }

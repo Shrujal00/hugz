@@ -10,17 +10,16 @@ Deadline: **6 Dec 2026, 11:59 pm IST** (public repo + README + demo video).
 
 | ✅ Done today | 🔨 In progress | ⏭️ Up next |
 |---|---|---|
-| Hugz Auto: Light / Balanced / Smart, fallback to the next model, model chip, "Try a smarter model" (web + desktop) | Repo is public: github.com/Shrujal00/hugz | Live evals with a real model (needs a model key) |
-| Hugz Router in Settings → Models (link + token) | | Demo video + test account |
-| Several keys per provider, used in turn | | |
-| Scheduler: plain-words schedules in your time zone, run history, `/api/cron`, Run now (web + desktop), next run in the header | | |
-| Cloudflare cron Worker (`cron/`) + `npm run worker` for local | | |
-| Browser for Hugz: open, click, type, keys, screenshot preview, take over; spots logins / CAPTCHAs / payments and calls you; buttons that submit/buy/send ask first | | |
-| Apps through official MCP servers: one-click sign-in (Linear, Notion, Vercel, Cloudflare, Higgsfield), tokens (GitHub, Slack, ElevenLabs, fal, Replicate), your n8n, any MCP link; writes ask first | | |
-| Evals: 98 offline cases at 100% (`npm run eval`), 10 live agent tasks × 3 runs (`npm run eval:live`) | | |
-| Keploy API tests: 20 recorded, 20/20 pass (`npm run test:api`) | | |
-| Removed the old Tauri app | | |
-| "How Hugz compares" in the README and on the website | | |
+| Hugz Auto: Light / Balanced / Smart, fallback, model chip, "Try a smarter model" (web + desktop) | Partner plan: `docs/SPONSORS.md` | Olostep inside reading and search + "Price watcher" starter (prize track) |
+| HugzRoute with every OmniRoute provider it can call: 114 providers, 786 models, 211 free | | "Job scout" starter on Crustdata (credits end 6 Dec) |
+| 127 providers and 700+ models across Hugz | | Cyberwave starter with a simulated twin (prize track) |
+| Partner apps at the top of Apps: Olostep, Crustdata, Bitsbee Ops, Hooks (one-click sign-in), Cyberwave (key), n8n; Tree, Learn, .xyz as placeholders | | Bitsbee Ops demo flow, Hooks starter for creators |
+| "Powered by" partner strip at the top of the website | | Live evals with a real model (needs a model key) |
+| "Why Hugz": Dots, Muse, Grok Bot, Hermes on price; n8n shown as a partner | | Demo video + test account |
+| Scheduler, Run now, Cloudflare cron Worker | | |
+| Browser for Hugz, apps through official MCP servers | | |
+| Evals 98/98, Keploy 20/20 | | |
+| Repo is public: github.com/Shrujal00/hugz | | |
 
 ---
 

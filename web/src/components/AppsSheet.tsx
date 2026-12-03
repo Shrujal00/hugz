@@ -9,15 +9,18 @@ type App = {
   blurb: string;
   auth: "oauth" | "token" | "url";
   logo: string;
-  group: "work" | "creative" | "build" | "custom";
+  group: "partner" | "work" | "creative" | "build" | "custom";
   tokenHelp: string | null;
   tokenUrl: string | null;
   needsUrl: boolean;
+  site: string | null;
+  soon: string | null;
 };
 
 type Data = { apps: App[]; connected: { app: string; url: string; since: string }[] };
 
 const GROUPS: { id: App["group"]; label: string }[] = [
+  { id: "partner", label: "Homingo Hack Days partners" },
   { id: "work", label: "Work" },
   { id: "creative", label: "Voice, images and video" },
   { id: "build", label: "Build and ship" },
@@ -196,6 +199,9 @@ function AppRow({
           <span className="block text-[15px] font-semibold">{app.name}</span>
           <span className="block truncate text-[12.5px] text-muted">{app.blurb}</span>
         </span>
+        {app.soon && !on && (
+          <span className="shrink-0 rounded-full border border-line px-2.5 py-1 text-[12px] font-medium text-faint">Soon</span>
+        )}
         {on && (
           <span className="flex shrink-0 items-center gap-1.5 rounded-full bg-mint/12 px-2.5 py-1 text-[12px] font-medium text-mint">
             <i className="h-1.5 w-1.5 rounded-full bg-mint shadow-[0_0_8px_var(--color-mint)]" />
@@ -203,7 +209,21 @@ function AppRow({
           </span>
         )}
       </button>
-      {open && (
+      {open && app.soon && (
+        <div className="flex flex-col gap-2 px-4 pb-4 [animation:hugz-fade_180ms_ease_both]">
+          <p className="px-1 text-[13px] leading-relaxed text-muted">{app.soon}</p>
+          {app.site && (
+            <button
+              type="button"
+              onClick={() => platform().openExternal(app.site!)}
+              className="self-start px-1 text-[13px] text-muted underline-offset-4 hover:text-fg hover:underline"
+            >
+              Visit {app.name} ↗
+            </button>
+          )}
+        </div>
+      )}
+      {open && !app.soon && (
         <form onSubmit={connect} className="flex flex-col gap-2 px-4 pb-4 [animation:hugz-fade_180ms_ease_both]">
           {app.tokenHelp && <p className="px-1 text-[13px] leading-relaxed text-muted">{app.tokenHelp}</p>}
           {app.needsUrl && (
