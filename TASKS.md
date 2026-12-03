@@ -135,7 +135,7 @@ Design notes: `docs/HUGZ_ROUTER.md` (OmniRoute deep dive)
 - [x] Keys entered only in the Hugz app, pushed to the router as secrets — done another way: every free provider from the router catalog is now in the Hugz app itself (68 providers, 44 free, 255 free models), so keys go in the app and Hugz routes them. Deploying the router stays optional
 - [ ] Host: Cloudflare Workers (free) — passes locally; deploy and check the 10 ms CPU limit on a real account
 - [ ] Host fallback: Vercel, then Render, then any Node host
-- [ ] Optional: run the router on the user's own computer
+- [x] Optional: run the router on the user's own computer — `router/bin/local`: keys in one file, prints the link and token to paste
 - [x] "Hugz Router" provider in Settings → Models (paste link + token)
 - [x] Pin favourite models (decided: yes, "auto" stays available) — star them in Settings → Models; Auto tries them first
 - [x] Check small aggregators online: include NaraRouter and BazaarLink (free-only); skip LLM7, BluesMinds, api.airforce

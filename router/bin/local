@@ -1,0 +1,56 @@
+#!/bin/sh
+set -eu
+
+ROOT="$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)"
+STATE="${XDG_DATA_HOME:-$HOME/.local/share}/hugz/router"
+CONF="${XDG_CONFIG_HOME:-$HOME/.config}/hugz"
+KEYS="$CONF/router-keys"
+PORT="${PORT:-8787}"
+mkdir -p "$STATE" "$CONF"
+
+if [ ! -f "$CONF/router-token" ]; then
+    od -An -N24 -tx1 /dev/urandom | tr -d ' \n' > "$CONF/router-token"
+    chmod 600 "$CONF/router-token"
+fi
+TOKEN="$(cat "$CONF/router-token")"
+
+if [ ! -f "$KEYS" ]; then
+    cat > "$KEYS" <<'KEYS'
+# One key per line, like KEY_GROQ=gsk_...
+# The names are in router/src/catalog.json ("secret"). Free ones to start with:
+# KEY_GROQ=        https://console.groq.com/keys
+# KEY_GOOGLE=      https://aistudio.google.com/apikey
+# KEY_CEREBRAS=    https://cloud.cerebras.ai
+# KEY_MISTRAL=     https://console.mistral.ai/api-keys
+# KEY_OPENROUTER=  https://openrouter.ai/keys
+KEYS
+    chmod 600 "$KEYS"
+    echo "Add your free keys to $KEYS, then run this again."
+    exit 0
+fi
+
+set --
+COUNT=0
+while IFS= read -r line; do
+    case "$line" in
+        KEY_*=?*) set -- "$@" --var "${line%%=*}:${line#*=}"; COUNT=$((COUNT + 1)) ;;
+    esac
+done < "$KEYS"
+if [ "$COUNT" -eq 0 ]; then
+    echo "No keys in $KEYS yet. Add at least one line like KEY_GROQ=gsk_..."
+    exit 1
+fi
+
+cd "$ROOT"
+[ -d node_modules ] || npm install --silent
+npx wrangler d1 migrations apply hugz-router --local --persist-to "$STATE" > /dev/null
+
+echo
+echo "HugzRoute is running on your computer with $COUNT key(s)."
+echo "In Hugz: Settings → Models → Hugz Router, paste:"
+echo "  Link:  http://127.0.0.1:$PORT"
+echo "  Token: $TOKEN"
+echo "(Works when Hugz itself runs on this computer. Ctrl+C to stop.)"
+echo
+
+exec npx wrangler dev --port "$PORT" --ip 127.0.0.1 --persist-to "$STATE" --var "ROUTER_TOKEN:$TOKEN" "$@"

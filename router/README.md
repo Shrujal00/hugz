@@ -69,3 +69,15 @@ npx wrangler deploy
 ```
 
 Hugz will do these steps for you from Settings → Models.
+
+## Run it on your own computer (optional)
+
+No Cloudflare account needed. Good when Hugz also runs on your computer (the desktop app with a local server, or `npm run dev`).
+
+```bash
+router/bin/local      # first run makes ~/.config/hugz/router-keys: add your free keys there
+router/bin/local      # second run starts HugzRoute and prints the link and token to paste into Hugz
+```
+
+Keys stay in that file (only you can read it). Usage and limits are kept in `~/.local/share/hugz/router`.
+
