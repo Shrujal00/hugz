@@ -76,7 +76,7 @@ Deadline: **6 Dec 2026, 11:59 pm IST** (public repo + README + demo video).
   - [x] Freelancer: Invoices, Clients, Taxes, Portfolio
   - [x] Parent: School, Family calendar, Bills, Groceries
 - [ ] Make each starter Hugz really do its job (needs connections, scheduler, browser)
-- [ ] Suggest connections for each profession
+- [x] Suggest connections for each profession ("Picked for you" at the top of Apps, with why)
 - [x] Edit your name, profession and "about you" later in Settings — click your name at the bottom of the sidebar (You tab, with defaults)
 - [ ] To decide: which personal details we ask for, and which can be skipped
 
@@ -113,7 +113,7 @@ Connected through each provider's hosted MCP server where one exists. The user c
 - [ ] Also look at: Luma (no MCP found yet), Kling, Suno / Udio (music), Ideogram and Recraft (images with text), Stability, Black Forest Labs (Flux), HeyGen (talking avatars)
 - [ ] Show generated images, audio and video right in the chat, with download
 - [x] Spending: generations cost credits on the user's account, so every generation asks first
-- [ ] Website: "Creative powers" section
+- [x] Website: "Creative powers" section
 
 ## Browsing
 
@@ -160,10 +160,10 @@ Design notes: `docs/HUGZ_ROUTER.md` (OmniRoute deep dive)
 ## Website
 
 - [x] New sections: Make your own Hugz, Hugz that work together, Any model (Light / Balanced / Smart), More powers, Made for you
-- [ ] Creative powers section (voice, images, video)
+- [x] Creative powers section (voice, images, video)
 - [x] Split the website into files: one file per section, plus styles and scripts (built into one page)
 - [ ] Later: move the website to React components
-- [ ] Say "Works with your n8n" until n8n licensing is confirmed (bundling n8n needs their paid Embed deal; ask license@n8n.io)
+- [x] Say "Works with your n8n" until n8n licensing is confirmed (bundling n8n needs their paid Embed deal; ask license@n8n.io)
 
 ## Polish (everything refined 100%)
 

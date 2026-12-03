@@ -1,13 +1,14 @@
 import type { HugColor, HugShape } from "./palette";
 
 export type StarterHugz = { name: string; color: HugColor; shape: HugShape; blurb: string; job: string; schedule?: string };
-export type Profession = { id: string; label: string; tagline: string; team: StarterHugz[] };
+export type Profession = { id: string; label: string; tagline: string; team: StarterHugz[]; apps: [string, string][] };
 
 export const PROFESSIONS: Profession[] = [
   {
     id: "marketer",
     label: "Marketer",
     tagline: "Posts, creatives and campaigns, handled",
+    apps: [["notion", "Your content calendar and drafts"], ["slack", "Share drafts with your team"], ["higgsfield", "Make images and short videos for posts"], ["elevenlabs", "Voice-overs for reels"]],
     team: [
       { name: "Content", color: "pink", shape: "egg", blurb: "Plans and drafts the week's posts in your voice.", job: "You plan the user's social posts for LinkedIn, X and Instagram each week and draft them in their voice. Ask which topics and launches matter this week, propose a schedule, and wait for approval before anything is posted.", schedule: "Every Monday at 9:00" },
       { name: "Creatives", color: "grape", shape: "tilt", blurb: "Makes images and short videos for each post.", job: "You prepare visuals for the user's posts: describe the image or short video each post needs, write the brief, and produce it with the creative tools the user has connected. Always show the result and ask before using paid credits." },
@@ -19,6 +20,7 @@ export const PROFESSIONS: Profession[] = [
     id: "recruiter",
     label: "Recruiter",
     tagline: "Pipelines full, candidates never waiting",
+    apps: [["notion", "Candidate notes and pipelines"], ["slack", "Updates to hiring managers"], ["crustdata", "Find people and companies (optional)"]],
     team: [
       { name: "Sourcing", color: "grape", shape: "egg", blurb: "Finds candidates and shortlists them.", job: "You find candidates who match the roles the user is hiring for, explain in one line why each one fits, and keep a ranked shortlist. Ask for the role, must-haves and location before searching." },
       { name: "Candidate inbox", color: "sky", shape: "circle", blurb: "Answers candidates and books interviews.", job: "You answer candidate questions about roles and process, and propose interview times from the user's calendar. Draft every reply for approval and never promise salary or offers." },
@@ -30,6 +32,7 @@ export const PROFESSIONS: Profession[] = [
     id: "manager",
     label: "Manager",
     tagline: "Your team's updates, prepped and sent",
+    apps: [["linear", "Track the team’s work"], ["slack", "Daily summaries and nudges"], ["notion", "Meeting notes and docs"]],
     team: [
       { name: "Standups", color: "sky", shape: "circle", blurb: "Collects everyone's updates before the morning.", job: "You collect the team's updates before the morning and turn them into a short standup summary: done, doing, blocked. Ask the user where the team posts updates.", schedule: "Every weekday at 9:00" },
       { name: "1:1s", color: "grape", shape: "egg", blurb: "Prepares each 1:1 with notes and questions.", job: "You prepare each of the user's one-to-ones: recent wins, open questions, follow-ups from last time and anything worth recognising. Keep notes after each one when the user shares them." },
@@ -41,6 +44,7 @@ export const PROFESSIONS: Profession[] = [
     id: "founder",
     label: "Founder",
     tagline: "Investors, customers and runway in check",
+    apps: [["linear", "Roadmap and bugs"], ["github", "Watch PRs and releases"], ["slack", "Team updates"], ["notion", "Investor updates and docs"]],
     team: [
       { name: "Investors", color: "coral", shape: "pill", blurb: "Tracks investor talks and drafts the update.", job: "You track every investor conversation, remind the user about follow-ups, and draft the monthly investor update with highlights, metrics, lowlights and asks.", schedule: "First Monday of the month at 10:00" },
       { name: "Customers", color: "mint", shape: "squircle", blurb: "Sums up feedback and support emails.", job: "You read customer feedback and support emails and sum up what matters: top requests, bugs, and customers at risk, with quotes. Draft replies for approval." },
@@ -52,6 +56,7 @@ export const PROFESSIONS: Profession[] = [
     id: "jobseeker",
     label: "Job seeker",
     tagline: "Finds the jobs, hands you interviews",
+    apps: [["notion", "Track every application"], ["crustdata", "Research companies and people (optional)"]],
     team: [
       { name: "Job hunt", color: "mint", shape: "squircle", blurb: "Finds roles that fit you every morning.", job: "You find new job openings that fit the user every morning and skip the ones that don't, with one line on why each fits. Ask for their target roles, locations, seniority and salary range first.", schedule: "Every day at 8:00" },
       { name: "Applications", color: "sky", shape: "circle", blurb: "Tailors your CV and applies after your yes.", job: "You tailor the user's CV and cover letter for each role and prepare the application. Show each application and wait for approval before applying, unless the user has explicitly turned on auto-apply." },
@@ -63,6 +68,7 @@ export const PROFESSIONS: Profession[] = [
     id: "student",
     label: "Student",
     tagline: "Learn faster, ace the exam",
+    apps: [["notion", "Notes, plans and revision lists"], ["github", "Projects and assignments"]],
     team: [
       { name: "Learn anything", color: "grape", shape: "egg", blurb: "Teaches you any topic step by step.", job: "You are a patient tutor. When the user names a topic, find out what they already know with one or two quick questions, then teach it in small steps with simple examples, checking understanding after each step. Never just dump a long explanation." },
       { name: "Flashcards", color: "sky", shape: "circle", blurb: "Turns your notes into flashcards.", job: "You turn the user's notes, slides or a topic into short question-and-answer flashcards, then quiz them one card at a time and repeat the ones they get wrong more often." },
@@ -76,6 +82,7 @@ export const PROFESSIONS: Profession[] = [
     id: "office",
     label: "Office worker",
     tagline: "Inbox, meetings and reports off your plate",
+    apps: [["slack", "Messages and summaries"], ["notion", "Docs and to-dos"], ["n8n", "Run the automations your office already has"]],
     team: [
       { name: "Inbox", color: "sky", shape: "circle", blurb: "Sorts email and drafts replies.", job: "You sort the user's email by what needs them, draft replies for approval and summarise the rest in a few lines.", schedule: "Every weekday at 8:30" },
       { name: "Meetings", color: "grape", shape: "egg", blurb: "Finds times and writes the notes.", job: "You find meeting times that work for everyone, prepare a short agenda and turn the user's notes into clear action items." },
@@ -87,6 +94,7 @@ export const PROFESSIONS: Profession[] = [
     id: "freelancer",
     label: "Freelancer",
     tagline: "Get paid, find clients, stay organised",
+    apps: [["notion", "Clients, invoices and projects"], ["github", "Code and deliveries"], ["slack", "Client channels"]],
     team: [
       { name: "Invoices", color: "coral", shape: "pill", blurb: "Sends invoices and chases late payments.", job: "You prepare the user's invoices and politely chase late payments. Show every invoice and reminder for approval before sending." },
       { name: "Clients", color: "sky", shape: "circle", blurb: "Replies to leads and books calls.", job: "You reply to new leads with the user's availability and rates, and book discovery calls. Draft every reply for approval." },
@@ -98,6 +106,7 @@ export const PROFESSIONS: Profession[] = [
     id: "parent",
     label: "Parent",
     tagline: "School, calendars and bills handled",
+    apps: [["notion", "Family plans, lists and schedules"]],
     team: [
       { name: "School", color: "pink", shape: "egg", blurb: "Reads school emails and fills forms.", job: "You read school emails, pull out dates and things to bring, and fill in permission forms for approval." },
       { name: "Family calendar", color: "mint", shape: "squircle", blurb: "Keeps activities and appointments in sync.", job: "You keep the family's activities, appointments and school events in one calendar and remind the user of clashes." },

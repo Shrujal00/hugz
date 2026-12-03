@@ -17,7 +17,11 @@ type App = {
   soon: string | null;
 };
 
-type Data = { apps: App[]; connected: { app: string; url: string; since: string }[] };
+type Data = {
+  apps: App[];
+  connected: { app: string; url: string; since: string }[];
+  suggested?: { label: string; apps: { app: string; why: string }[] } | null;
+};
 
 const GROUPS: { id: App["group"]; label: string }[] = [
   { id: "partner", label: "Homingo Hack Days partners" },
@@ -100,9 +104,32 @@ export function AppsSheet({ onClose, flash }: { onClose: () => void; flash?: { o
 
         <div className="min-h-0 flex-1 overflow-y-auto px-6 pb-6 sm:px-8">
           {!data && <p className="py-10 text-center text-muted">Loading…</p>}
+          {data?.suggested && data.suggested.apps.length > 0 && (
+            <div className="mt-2 rounded-[22px] border border-sky/25 bg-[radial-gradient(120%_90%_at_0%_0%,rgba(61,169,255,0.12),transparent_60%)] p-3">
+              <p className="mb-2.5 px-2 pt-1 font-mono text-[11px] uppercase tracking-[0.1em] text-sky">Picked for you · {data.suggested.label}</p>
+              <div className="flex flex-col gap-2">
+                {data.suggested.apps.map(({ app: id, why }, i) => {
+                  const a = data.apps.find((x) => x.id === id);
+                  if (!a) return null;
+                  return (
+                    <AppRow
+                      key={a.id}
+                      app={{ ...a, blurb: why }}
+                      index={i}
+                      on={isOn(a.id)}
+                      open={openId === a.id}
+                      onToggle={() => setOpenId((c) => (c === a.id ? null : a.id))}
+                      onChanged={load}
+                    />
+                  );
+                })}
+              </div>
+            </div>
+          )}
           {data &&
             GROUPS.map((g) => {
-              const apps = data.apps.filter((a) => a.group === g.id);
+              const picked = new Set(data.suggested?.apps.map((x) => x.app) ?? []);
+              const apps = data.apps.filter((a) => a.group === g.id && !picked.has(a.id));
               if (!apps.length) return null;
               return (
                 <div key={g.id}>
