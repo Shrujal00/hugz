@@ -601,16 +601,30 @@ footer .copy { margin-left: auto; font: 500 12px/1 var(--mono); color: var(--fai
 .lang-soon { margin-top: 26px; text-align: center; color: var(--muted); font-size: 15px; }
 @media (prefers-reduced-motion: reduce) { .lang-track { animation: none; flex-wrap: wrap; width: auto; justify-content: center; } .lang-row.reverse { display: none; } }
 
-.cmp { margin-top: 48px; overflow-x: auto; border: 1px solid var(--line); border-radius: 28px; background: var(--panel); }
+#compare { padding: 120px 0 40px; }
+#compare .head h2 { font-size: clamp(44px, 7vw, 96px); letter-spacing: -0.045em; }
+.cmp-grad { background: linear-gradient(90deg, var(--mint), var(--sky) 45%, var(--grape)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.cmp-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--mint); box-shadow: 0 0 12px var(--mint); }
+.cmp-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 20px; }
+.cmp-stat { position: relative; overflow: hidden; padding: 30px 30px 28px; border: 1px solid var(--line); border-radius: 28px; background: var(--panel); }
+.cmp-stat::before { content: ""; position: absolute; inset: -40% -20% auto auto; width: 220px; height: 220px; border-radius: 50%; background: var(--c); opacity: .16; filter: blur(60px); }
+.cmp-stat b { position: relative; display: block; font: 500 clamp(52px, 6vw, 84px)/1 var(--display); letter-spacing: -0.05em; color: var(--c); }
+.cmp-stat span { position: relative; display: block; margin-top: 12px; color: var(--muted); font-weight: 300; font-size: 16px; }
+.cmp { overflow-x: auto; border: 1px solid var(--line); border-radius: 28px; background: var(--panel); }
 .cmp table { width: 100%; min-width: 760px; border-collapse: collapse; font-size: 15px; }
-.cmp th, .cmp td { padding: 16px 20px; text-align: left; vertical-align: middle; border-bottom: 1px solid var(--line); color: var(--muted); font-weight: 300; }
+.cmp th, .cmp td { padding: 17px 20px; text-align: left; vertical-align: middle; border-bottom: 1px solid var(--line); color: var(--muted); font-weight: 300; }
 .cmp tr:last-child td { border-bottom: 0; }
-.cmp th { font: 500 15px/1.2 var(--body); color: var(--fg); padding-top: 22px; }
+.cmp th { font: 500 15px/1.2 var(--body); color: var(--fg); padding-top: 24px; }
 .cmp td:first-child { color: var(--fg); font-weight: 400; width: 26%; }
-.cmp .us { background: rgba(46, 230, 166, .06); color: var(--fg); font-weight: 400; }
-.cmp th.us { color: var(--mint); font-size: 17px; }
-.cmp b.y { display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding: 0 6px; margin-right: 8px; border-radius: 999px; background: rgba(46, 230, 166, .14); color: var(--mint); font: 600 12px/1 var(--body); }
-.cmp-note { margin-top: 16px; color: var(--faint); font-size: 13.5px; }
+.cmp .us { background: rgba(46, 230, 166, .07); color: var(--fg); font-weight: 400; box-shadow: inset 1px 0 rgba(46, 230, 166, .25), inset -1px 0 rgba(46, 230, 166, .25); }
+.cmp th.us { color: var(--mint); font-size: 18px; }
+.cmp .us-name { display: inline-flex; align-items: center; gap: 10px; }
+.cmp .us-name .face { width: 22px; height: 22px; }
+.cmp b.y, .cmp b.n { display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding: 0 7px; margin-right: 8px; border-radius: 999px; font: 600 12px/1 var(--body); }
+.cmp b.y { background: rgba(46, 230, 166, .14); color: var(--mint); }
+.cmp b.n { background: rgba(255, 94, 87, .12); color: var(--coral); }
+.cmp-note { margin-top: 16px; color: var(--faint); font-size: 13.5px; text-align: center; }
+@media (max-width: 760px) { .cmp-stats { grid-template-columns: 1fr; } #compare { padding-top: 80px; } }
 </style>
 
 <div class="progress" id="progress"></div>
@@ -620,6 +634,7 @@ footer .copy { margin-left: auto; font: 500 12px/1 var(--mono); color: var(--fai
       <a class="brand" href="#top" aria-label="Hugz home"><span class="face" data-face></span>Hugz</a>
       <nav class="nav-links" id="navlinks" aria-label="Main">
         <span class="nav-pill" aria-hidden="true"></span>
+        <a href="#compare" style="--c:var(--mint)"><i></i>Why Hugz</a>
         <a href="#features" style="--c:var(--sky)"><i></i>Features</a>
         <a href="#team" style="--c:var(--pink)"><i></i>Teams</a>
         <a href="#models" style="--c:var(--grape)"><i></i>Models</a>
@@ -655,6 +670,34 @@ footer .copy { margin-left: auto; font: 500 12px/1 var(--mono); color: var(--fai
           <button class="sound" id="sound" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path class="on" d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" style="display:none"/><path class="off" d="m16 9 6 6m0-6-6 6"/></svg><span>Sound off</span></button>
         </div>
       </div>
+    </div>
+  </section>
+  <section id="compare">
+    <div class="wrap">
+      <div class="head"><p class="label"><span class="cmp-dot"></span>Why Hugz</p><h2>Always on. <span class="cmp-grad">No server. No bill.</span></h2><p class="sub">Other agents need a computer that never sleeps or a monthly plan. Hugz runs on free plans, so anyone can have helpers working while their laptop is closed.</p></div>
+      <div class="cmp-stats">
+        <div class="cmp-stat reveal-up" style="--c:var(--mint)"><b>₹0</b><span>a month to keep your Hugz running</span></div>
+        <div class="cmp-stat reveal-up" style="--c:var(--sky)"><b>0</b><span>servers to rent, set up or update</span></div>
+        <div class="cmp-stat reveal-up" style="--c:var(--grape)"><b>24/7</b><span>working, even with your laptop shut</span></div>
+      </div>
+      <div class="cmp reveal-up" role="region" aria-label="Comparison table" tabindex="0">
+        <table>
+          <thead>
+            <tr><th></th><th class="us"><span class="us-name"><span class="face" data-face></span>Hugz</span></th><th>Hermes Agent</th><th>n8n</th><th>Grok Bot</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Works while your laptop is closed</td><td class="us"><b class="y">✓</b>Free cloud timer</td><td>On a server you rent</td><td>On a server, or a paid plan</td><td><b class="y">✓</b></td></tr>
+            <tr><td>Needs a VPS</td><td class="us"><b class="y">No</b></td><td><b class="n">Yes</b></td><td><b class="n">Yes</b>to self-host</td><td>No</td></tr>
+            <tr><td>Free models</td><td class="us"><b class="y">✓</b>Your free accounts, one link</td><td>Bring your keys</td><td>Bring your keys</td><td>Grok only</td></tr>
+            <tr><td>Set up by chatting</td><td class="us"><b class="y">✓</b></td><td>Terminal and config</td><td>Workflow nodes</td><td><b class="y">✓</b></td></tr>
+            <tr><td>Helpers that work as a team</td><td class="us"><b class="y">✓</b>@mentions and hand-offs</td><td>One agent</td><td>Workflows</td><td>One per job</td></tr>
+            <tr><td>Calls you for logins and CAPTCHAs</td><td class="us"><b class="y">✓</b>Never gets around them</td><td>Up to you</td><td>Up to you</td><td><b class="y">✓</b></td></tr>
+            <tr><td>Asks before sending or buying</td><td class="us"><b class="y">✓</b>Every time</td><td>Configurable</td><td>Per workflow</td><td><b class="y">✓</b></td></tr>
+            <tr><td>Open source</td><td class="us"><b class="y">✓</b></td><td><b class="y">✓</b></td><td>Source-available</td><td><b class="n">No</b></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="cmp-note">Hugz also works with your n8n: connect it in Apps and your Hugz can run your workflows. Facts about other products are from their public pages, December 2026.</p>
     </div>
   </section>
   <section class="apps" id="apps" aria-label="Apps and AI models Hugz works with">
@@ -966,29 +1009,6 @@ footer .copy { margin-left: auto; font: 500 12px/1 var(--mono); color: var(--fai
         <div class="chip"><span class="hug" data-hug="pink tilt"></span>Your info stays yours</div>
         <div class="chip"><span class="hug" data-hug="mint squircle"></span>Full history of every step</div>
       </div>
-    </div>
-  </section>
-  <section id="compare">
-    <div class="wrap">
-      <div class="head"><p class="label">How Hugz compares</p><h2>Always on. No server. No bill.</h2><p class="sub">Other agents need a computer that never sleeps or a monthly plan. Hugz runs on free plans, so anyone can have helpers working while their laptop is closed.</p></div>
-      <div class="cmp reveal-up" role="region" aria-label="Comparison table" tabindex="0">
-        <table>
-          <thead>
-            <tr><th></th><th class="us">Hugz</th><th>Hermes Agent</th><th>n8n</th><th>Grok Bot</th></tr>
-          </thead>
-          <tbody>
-            <tr><td>Works while your laptop is closed</td><td class="us"><b class="y">✓</b>Free cloud timer</td><td>On a server you rent</td><td>On a server, or a paid plan</td><td><b class="y">✓</b></td></tr>
-            <tr><td>Needs a VPS</td><td class="us"><b class="y">No</b></td><td>Yes</td><td>To self-host, yes</td><td>No</td></tr>
-            <tr><td>Free models</td><td class="us"><b class="y">✓</b>Your free accounts, one link</td><td>Bring your keys</td><td>Bring your keys</td><td>Grok only</td></tr>
-            <tr><td>Set up by chatting</td><td class="us"><b class="y">✓</b></td><td>Terminal and config</td><td>Workflow nodes</td><td><b class="y">✓</b></td></tr>
-            <tr><td>Helpers that work as a team</td><td class="us"><b class="y">✓</b>@mentions and hand-offs</td><td>One agent</td><td>Workflows</td><td>One per job</td></tr>
-            <tr><td>Calls you for logins and CAPTCHAs</td><td class="us"><b class="y">✓</b>Never gets around them</td><td>Up to you</td><td>Up to you</td><td><b class="y">✓</b></td></tr>
-            <tr><td>Asks before sending or buying</td><td class="us"><b class="y">✓</b>Every time</td><td>Configurable</td><td>Per workflow</td><td><b class="y">✓</b></td></tr>
-            <tr><td>Open source</td><td class="us"><b class="y">✓</b></td><td><b class="y">✓</b></td><td>Source-available</td><td>No</td></tr>
-          </tbody>
-        </table>
-      </div>
-      <p class="cmp-note">Hugz also works with your n8n: connect it in Apps and your Hugz can run your workflows. Facts about other products are from their public pages, December 2026.</p>
     </div>
   </section>
   <section class="soon" id="soon">
@@ -1813,7 +1833,7 @@ footer .copy { margin-left: auto; font: 500 12px/1 var(--mono); color: var(--fai
 (function () {
   var A = window.anime;
   if (typeof A !== "function" || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  ["make", "team", "models", "creative", "powers", "roles", "languages"].forEach(function (id) {
+  ["compare", "make", "team", "models", "creative", "powers", "roles", "languages"].forEach(function (id) {
     var section = document.getElementById(id);
     if (!section) return;
     var items = section.querySelectorAll(".reveal-up");

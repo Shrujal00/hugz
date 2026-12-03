@@ -163,7 +163,7 @@
 (function () {
   var A = window.anime;
   if (typeof A !== "function" || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  ["make", "team", "models", "creative", "powers", "roles", "languages"].forEach(function (id) {
+  ["compare", "make", "team", "models", "creative", "powers", "roles", "languages"].forEach(function (id) {
     var section = document.getElementById(id);
     if (!section) return;
     var items = section.querySelectorAll(".reveal-up");
