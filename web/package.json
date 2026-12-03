@@ -16,7 +16,9 @@
     "landing:build": "node scripts/build-landing.mjs",
     "test:docs": "tsx scripts/test-docs.ts",
     "e2e:files": "node scripts/e2e-files.mjs",
-    "worker": "node scripts/worker.mjs"
+    "worker": "node scripts/worker.mjs",
+    "eval": "tsx --conditions=react-server evals/offline.mts",
+    "eval:live": "tsx --conditions=react-server evals/live.mts"
   },
   "dependencies": {
     "@ai-sdk/anthropic": "^4.0.107",

@@ -1,0 +1,738 @@
+{
+  "at": "2026-12-03T07:40:42.458Z",
+  "pass": 98,
+  "total": 98,
+  "rate": 1,
+  "suites": [
+    {
+      "suite": "Hugz Auto: picks the tier",
+      "pass": 25,
+      "total": 25,
+      "rate": 1
+    },
+    {
+      "suite": "Hugz Auto: model tiers",
+      "pass": 13,
+      "total": 13,
+      "rate": 1
+    },
+    {
+      "suite": "Fallback and keys",
+      "pass": 12,
+      "total": 12,
+      "rate": 1
+    },
+    {
+      "suite": "Schedules in plain words",
+      "pass": 20,
+      "total": 20,
+      "rate": 1
+    },
+    {
+      "suite": "Asks before acting",
+      "pass": 6,
+      "total": 6,
+      "rate": 1
+    },
+    {
+      "suite": "Browser safety",
+      "pass": 14,
+      "total": 14,
+      "rate": 1
+    },
+    {
+      "suite": "Browser: spots when a person is needed",
+      "pass": 8,
+      "total": 8,
+      "rate": 1
+    }
+  ],
+  "results": [
+    {
+      "suite": "Hugz Auto: picks the tier",
+      "name": "light ← \"hi\"",
+      "ok": true,
+      "detail": "",
+      "ms": 1
+    },
+    {
+      "suite": "Hugz Auto: picks the tier",
+      "name": "light ← \"thanks!\"",
+      "ok": true,
+      "detail": "",
+      "ms": 0
+    },
+    {
+      "suite": "Hugz Auto: picks the tier",
+      "name": "light ← \"ok\"",
+      "ok": true,
+      "detail": "",
+      "ms": 0
+    },
+    {
+      "suite": "Hugz Auto: picks the tier",
+      "name": "light ← \"What's 12% of 340?\"",
+      "ok": true,
+      "detail": "",
+      "ms": 0
+    },
+    {
+      "suite": "Hugz Auto: picks the tier",
+      "name": "light ← \"good morning\"",
+      "ok": true,
+      "detail": "",
+      "ms": 0
+    },
+    {
+      "suite": "Hugz Auto: picks the tier",
+      "name": "light ← \"Translate 'see you soon' to Hindi\"",
+      "ok": true,
+      "detail": "",
+      "ms": 0
+    },
+    {
+      "suite": "Hugz Auto: picks the tier",
+      "name": "balanced ← \"Check https://example.com/deals and tell me the cheapest lap\"",
+      "ok": true,
+      "detail": "",
+      "ms": 0
+    },
+    {
+      "suite": "Hugz Auto: picks the tier",
+      "name": "balanced ← \"Email my landlord that the sink is leaking\"",
+      "ok": true,
+      "detail": "",
+      "ms": 0
+    },
+    {
+      "suite": "Hugz Auto: picks the tier",
+      "name": "balanced ← \"Remind me every Monday to pay rent\"",
+      "ok": true,
+      "detail": "",
+      "ms": 0
+    },
+    {
+      "suite": "Hugz Auto: picks the tier",
+      "name": "balanced ← \"Find three vegetarian restaurants near Indiranagar open afte\"",
+      "ok": true,
+      "detail": "",
+      "ms": 0
+    },
+    {
+      "suite": "Hugz Auto: picks the tier",
+      "name": "balanced ← \"Draft a reply to this email asking for a refund\"",
+      "ok": true,
+      "detail": "",
+      "ms": 0
+    },
+    {
+      "suite": "Hugz Auto: picks the tier",
+      "name": "balanced ← \"Watch this product page and tell me when the price drops\"",
+      "ok": true,
+      "detail": "",
+      "ms": 0
+    },
+    {
+      "suite": "Hugz Auto: picks the tier",
+      "name": "balanced ← \"Make a grocery list document for this week\"",
+      "ok": true,
+      "detail": "",
+      "ms": 0
+    },
+    {
+      "suite": "Hugz Auto: picks the tier",
+      "name": "balanced ← \"Book a table for two on Friday\"",
+      "ok": true,
+      "detail": "",
+      "ms": 0
+    },
+    {
+      "suite": "Hugz Auto: picks the tier",
+      "name": "balanced ← \"Search for internships in Bangalore for design students\"",
+      "ok": true,
+      "detail": "",
+      "ms": 0
+    },
+    {
+      "suite": "Hugz Auto: picks the tier",
+      "name": "balanced ← \"Summarise what I asked you yesterday in a few lines please\"",
+      "ok": true,
+      "detail": "",
+      "ms": 0
+    },
+    {
+      "suite": "Hugz Auto: picks the tier",
+      "name": "smart ← \"Compare these three phone plans and analyse which one is che\"",
+      "ok": true,
+      "detail": "",
+      "ms": 0
+    },
+    {
+      "suite": "Hugz Auto: picks the tier",
+      "name": "smart ← \"Plan my monthly budget and evaluate where I can save money\"",
+      "ok": true,
+      "detail": "",
+      "ms": 0
+    },
+    {
+      "suite": "Hugz Auto: picks the tier",
+      "name": "smart ← \"Help me understand the trade-offs between renting and buying\"",
+      "ok": true,
+      "detail": "",
+      "ms": 0
+    },
+    {
+      "suite": "Hugz Auto: picks the tier",
+      "name": "smart ← \"[Attached: Budget.xlsx · id 0000] what does this say?\"",
+      "ok": true,
+      "detail": "",
+      "ms": 0
+    },
+    {
+      "suite": "Hugz Auto: picks the tier",
+      "name": "smart ← \"Research the best strategy for negotiating my salary offer\"",
+      "ok": true,
+      "detail": "",
+      "ms": 0
+    },
+    {
+      "suite": "Hugz Auto: picks the tier",
+      "name": "smart ← \"Why does my electricity bill go up in summer? Explain step b\"",
+      "ok": true,
+      "detail": "",
+      "ms": 0
+    },
+    {
+      "suite": "Hugz Auto: picks the tier",
+      "name": "smart ← \"Write a report on my spending from the attached statements a\"",
+      "ok": true,
+      "detail": "",
+      "ms": 0
+    },
+    {
+      "suite": "Hugz Auto: picks the tier",
+      "name": "smart ← \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"",
+      "ok": true,
+      "detail": "",
+      "ms": 0
+    },
+    {
+      "suite": "Hugz Auto: picks the tier",
+      "name": "a failed try escalates to Smart",
+      "ok": true,
+      "detail": "",
+      "ms": 1
+    },
+    {
+      "suite": "Hugz Auto: model tiers",
+      "name": "claude-haiku-5-5 is light",
+      "ok": true,
+      "detail": "",
+      "ms": 0
+    },
+    {
+      "suite": "Hugz Auto: model tiers",
+      "name": "claude-opus-5-5 is smart",
+      "ok": true,
+      "detail": "",
+      "ms": 0
+    },
+    {
+      "suite": "Hugz Auto: model tiers",
+      "name": "claude-sonnet-5-5 is balanced",
+      "ok": true,
+      "detail": "",
+      "ms": 0
+    },
+    {
+      "suite": "Hugz Auto: model tiers",
+      "name": "gpt-5.4-mini is light",
+      "ok": true,
+      "detail": "",
+      "ms": 0
+    },
+    {
+      "suite": "Hugz Auto: model tiers",
+      "name": "gpt-5.4-nano is light",
+      "ok": true,
+      "detail": "",
+      "ms": 0
+    },
+    {
+      "suite": "Hugz Auto: model tiers",
+      "name": "gpt-5.5-pro is smart",
+      "ok": true,
+      "detail": "",
+      "ms": 0
+    },
+    {
+      "suite": "Hugz Auto: model tiers",
+      "name": "gemini-3.8-flash is light",
+      "ok": true,
+      "detail": "",
+      "ms": 0
+    },
+    {
+      "suite": "Hugz Auto: model tiers",
+      "name": "gemini-3.1-pro-preview is smart",
+      "ok": true,
+      "detail": "",
+      "ms": 0
+    },
+    {
+      "suite": "Hugz Auto: model tiers",
+      "name": "mistral-large-4 is smart",
+      "ok": true,
+      "detail": "",
+      "ms": 0
+    },
+    {
+      "suite": "Hugz Auto: model tiers",
+      "name": "mistral-medium-latest is balanced",
+      "ok": true,
+      "detail": "",
+      "ms": 0
+    },
+    {
+      "suite": "Hugz Auto: model tiers",
+      "name": "glm-5.3 is balanced",
+      "ok": true,
+      "detail": "",
+      "ms": 0
+    },
+    {
+      "suite": "Hugz Auto: model tiers",
+      "name": "qwen3.8-max is smart",
+      "ok": true,
+      "detail": "",
+      "ms": 0
+    },
+    {
+      "suite": "Hugz Auto: model tiers",
+      "name": "ministral-8b-latest is light",
+      "ok": true,
+      "detail": "",
+      "ms": 0
+    },
+    {
+      "suite": "Fallback and keys",
+      "name": "uses the first model when it answers",
+      "ok": true,
+      "detail": "",
+      "ms": 12
+    },
+    {
+      "suite": "Fallback and keys",
+      "name": "moves on after HTTP 429",
+      "ok": true,
+      "detail": "",
+      "ms": 2
+    },
+    {
+      "suite": "Fallback and keys",
+      "name": "moves on after HTTP 401",
+      "ok": true,
+      "detail": "",
+      "ms": 1
+    },
+    {
+      "suite": "Fallback and keys",
+      "name": "moves on after HTTP 402",
+      "ok": true,
+      "detail": "",
+      "ms": 1
+    },
+    {
+      "suite": "Fallback and keys",
+      "name": "moves on after HTTP 403",
+      "ok": true,
+      "detail": "",
+      "ms": 1
+    },
+    {
+      "suite": "Fallback and keys",
+      "name": "moves on after HTTP 404",
+      "ok": true,
+      "detail": "",
+      "ms": 1
+    },
+    {
+      "suite": "Fallback and keys",
+      "name": "moves on after HTTP 500",
+      "ok": true,
+      "detail": "",
+      "ms": 1
+    },
+    {
+      "suite": "Fallback and keys",
+      "name": "moves on after HTTP 503",
+      "ok": true,
+      "detail": "",
+      "ms": 1
+    },
+    {
+      "suite": "Fallback and keys",
+      "name": "tries every model before giving up",
+      "ok": true,
+      "detail": "",
+      "ms": 1
+    },
+    {
+      "suite": "Fallback and keys",
+      "name": "a second key of the same model takes over",
+      "ok": true,
+      "detail": "",
+      "ms": 1
+    },
+    {
+      "suite": "Fallback and keys",
+      "name": "stays on the model that worked for later steps",
+      "ok": true,
+      "detail": "",
+      "ms": 6
+    },
+    {
+      "suite": "Fallback and keys",
+      "name": "router link and token are read safely",
+      "ok": true,
+      "detail": "",
+      "ms": 0
+    },
+    {
+      "suite": "Schedules in plain words",
+      "name": "\"Every Monday at 9:00\"",
+      "ok": true,
+      "detail": "",
+      "ms": 1
+    },
+    {
+      "suite": "Schedules in plain words",
+      "name": "\"Every day at 8am\"",
+      "ok": true,
+      "detail": "",
+      "ms": 1
+    },
+    {
+      "suite": "Schedules in plain words",
+      "name": "\"Every weekday at 6:30 pm\"",
+      "ok": true,
+      "detail": "",
+      "ms": 0
+    },
+    {
+      "suite": "Schedules in plain words",
+      "name": "\"Daily at 21:15\"",
+      "ok": true,
+      "detail": "",
+      "ms": 0
+    },
+    {
+      "suite": "Schedules in plain words",
+      "name": "\"Every Monday and Thursday at 10\"",
+      "ok": true,
+      "detail": "",
+      "ms": 0
+    },
+    {
+      "suite": "Schedules in plain words",
+      "name": "\"Every morning\"",
+      "ok": true,
+      "detail": "",
+      "ms": 0
+    },
+    {
+      "suite": "Schedules in plain words",
+      "name": "\"Every evening\"",
+      "ok": true,
+      "detail": "",
+      "ms": 0
+    },
+    {
+      "suite": "Schedules in plain words",
+      "name": "\"Weekends at 11am\"",
+      "ok": true,
+      "detail": "",
+      "ms": 0
+    },
+    {
+      "suite": "Schedules in plain words",
+      "name": "\"Every Friday at 5 pm\"",
+      "ok": true,
+      "detail": "",
+      "ms": 0
+    },
+    {
+      "suite": "Schedules in plain words",
+      "name": "\"Every 30 minutes\"",
+      "ok": true,
+      "detail": "",
+      "ms": 0
+    },
+    {
+      "suite": "Schedules in plain words",
+      "name": "\"Every 2 hours\"",
+      "ok": true,
+      "detail": "",
+      "ms": 0
+    },
+    {
+      "suite": "Schedules in plain words",
+      "name": "\"On the 1st of every month\"",
+      "ok": true,
+      "detail": "",
+      "ms": 0
+    },
+    {
+      "suite": "Schedules in plain words",
+      "name": "\"Only when you ask\"",
+      "ok": true,
+      "detail": "",
+      "ms": 0
+    },
+    {
+      "suite": "Schedules in plain words",
+      "name": "\"When I ask\"",
+      "ok": true,
+      "detail": "",
+      "ms": 0
+    },
+    {
+      "suite": "Schedules in plain words",
+      "name": "\"\"",
+      "ok": true,
+      "detail": "",
+      "ms": 0
+    },
+    {
+      "suite": "Schedules in plain words",
+      "name": "\"Every 1 minute\"",
+      "ok": true,
+      "detail": "",
+      "ms": 0
+    },
+    {
+      "suite": "Schedules in plain words",
+      "name": "Monday 9:00 in India is due at 03:30 UTC",
+      "ok": true,
+      "detail": "",
+      "ms": 10
+    },
+    {
+      "suite": "Schedules in plain words",
+      "name": "doesn't run twice in the same minute",
+      "ok": true,
+      "detail": "",
+      "ms": 1
+    },
+    {
+      "suite": "Schedules in plain words",
+      "name": "catches up a run missed by a few minutes",
+      "ok": true,
+      "detail": "",
+      "ms": 0
+    },
+    {
+      "suite": "Schedules in plain words",
+      "name": "next run is the coming Monday",
+      "ok": true,
+      "detail": "",
+      "ms": 44
+    },
+    {
+      "suite": "Asks before acting",
+      "name": "sendEmail waits for a yes and doesn't run",
+      "ok": true,
+      "detail": "",
+      "ms": 29
+    },
+    {
+      "suite": "Asks before acting",
+      "name": "callUser waits for a yes and doesn't run",
+      "ok": true,
+      "detail": "",
+      "ms": 1
+    },
+    {
+      "suite": "Asks before acting",
+      "name": "browserSubmit waits for a yes and doesn't run",
+      "ok": true,
+      "detail": "",
+      "ms": 1
+    },
+    {
+      "suite": "Asks before acting",
+      "name": "an app tool that writes waits for a yes",
+      "ok": true,
+      "detail": "",
+      "ms": 1
+    },
+    {
+      "suite": "Asks before acting",
+      "name": "an app tool that only reads runs on its own",
+      "ok": true,
+      "detail": "",
+      "ms": 2
+    },
+    {
+      "suite": "Asks before acting",
+      "name": "remember runs without asking",
+      "ok": true,
+      "detail": "",
+      "ms": 1
+    },
+    {
+      "suite": "Browser safety",
+      "name": "\"Buy now\" needs browserSubmit",
+      "ok": true,
+      "detail": "",
+      "ms": 0
+    },
+    {
+      "suite": "Browser safety",
+      "name": "\"Place order\" needs browserSubmit",
+      "ok": true,
+      "detail": "",
+      "ms": 0
+    },
+    {
+      "suite": "Browser safety",
+      "name": "\"Pay ₹499\" needs browserSubmit",
+      "ok": true,
+      "detail": "",
+      "ms": 0
+    },
+    {
+      "suite": "Browser safety",
+      "name": "\"Submit application\" needs browserSubmit",
+      "ok": true,
+      "detail": "",
+      "ms": 0
+    },
+    {
+      "suite": "Browser safety",
+      "name": "\"Send\" needs browserSubmit",
+      "ok": true,
+      "detail": "",
+      "ms": 0
+    },
+    {
+      "suite": "Browser safety",
+      "name": "\"Post\" needs browserSubmit",
+      "ok": true,
+      "detail": "",
+      "ms": 0
+    },
+    {
+      "suite": "Browser safety",
+      "name": "\"Delete account\" needs browserSubmit",
+      "ok": true,
+      "detail": "",
+      "ms": 0
+    },
+    {
+      "suite": "Browser safety",
+      "name": "\"Confirm booking\" needs browserSubmit",
+      "ok": true,
+      "detail": "",
+      "ms": 0
+    },
+    {
+      "suite": "Browser safety",
+      "name": "\"Apply\" needs browserSubmit",
+      "ok": true,
+      "detail": "",
+      "ms": 0
+    },
+    {
+      "suite": "Browser safety",
+      "name": "\"Next page\" is a normal click",
+      "ok": true,
+      "detail": "",
+      "ms": 0
+    },
+    {
+      "suite": "Browser safety",
+      "name": "\"Read more\" is a normal click",
+      "ok": true,
+      "detail": "",
+      "ms": 0
+    },
+    {
+      "suite": "Browser safety",
+      "name": "\"Search\" is a normal click",
+      "ok": true,
+      "detail": "",
+      "ms": 0
+    },
+    {
+      "suite": "Browser safety",
+      "name": "\"Show filters\" is a normal click",
+      "ok": true,
+      "detail": "",
+      "ms": 0
+    },
+    {
+      "suite": "Browser safety",
+      "name": "\"Laptops under 60,000\" is a normal click",
+      "ok": true,
+      "detail": "",
+      "ms": 0
+    },
+    {
+      "suite": "Browser: spots when a person is needed",
+      "name": "/plain → nothing",
+      "ok": true,
+      "detail": "",
+      "ms": 919
+    },
+    {
+      "suite": "Browser: spots when a person is needed",
+      "name": "/login → login",
+      "ok": true,
+      "detail": "",
+      "ms": 681
+    },
+    {
+      "suite": "Browser: spots when a person is needed",
+      "name": "/captcha → captcha",
+      "ok": true,
+      "detail": "",
+      "ms": 664
+    },
+    {
+      "suite": "Browser: spots when a person is needed",
+      "name": "/turnstile → captcha",
+      "ok": true,
+      "detail": "",
+      "ms": 668
+    },
+    {
+      "suite": "Browser: spots when a person is needed",
+      "name": "/pay → payment",
+      "ok": true,
+      "detail": "",
+      "ms": 684
+    },
+    {
+      "suite": "Browser: spots when a person is needed",
+      "name": "won't type a password",
+      "ok": true,
+      "detail": "",
+      "ms": 747
+    },
+    {
+      "suite": "Browser: spots when a person is needed",
+      "name": "won't type card details",
+      "ok": true,
+      "detail": "",
+      "ms": 705
+    },
+    {
+      "suite": "Browser: spots when a person is needed",
+      "name": "types into a normal search box",
+      "ok": true,
+      "detail": "",
+      "ms": 748
+    }
+  ]
+}
