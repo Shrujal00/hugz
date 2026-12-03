@@ -38,12 +38,7 @@ export async function proxy(request: NextRequest) {
   return response;
 }
 
-const APP_ORIGINS = new Set([
-  "tauri://localhost",
-  "http://tauri.localhost",
-  "https://tauri.localhost",
-  ...(process.env.NODE_ENV === "development" ? ["http://localhost:5173"] : []),
-]);
+const APP_ORIGINS = new Set([...(process.env.NODE_ENV === "development" ? ["http://localhost:5173"] : [])]);
 
 function api(request: NextRequest) {
   const origin = request.headers.get("origin");

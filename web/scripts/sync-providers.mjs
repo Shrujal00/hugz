@@ -65,7 +65,7 @@ const out = PROVIDERS.map((p) => {
 writeFileSync(new URL("../src/lib/providers.json", import.meta.url), JSON.stringify(out, null, 1) + "\n");
 
 if (lobeDir) {
-  for (const dir of ["../public/logos/providers/", "../desktop-ui/public/logos/providers/"]) {
+  for (const dir of ["../public/logos/providers/"]) {
     mkdirSync(new URL(dir, import.meta.url), { recursive: true });
     for (const p of PROVIDERS) {
       const file = `${lobeDir}/${p.icon}.svg`;
