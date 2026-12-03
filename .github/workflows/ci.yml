@@ -19,12 +19,15 @@ jobs:
           - name: Linux
             os: ubuntu-24.04
             arch: linux_gcc_64
+            qt: "6.8.3"
           - name: Windows
             os: windows-latest
             arch: win64_msvc2022_64
+            qt: "6.8.3"
           - name: macOS
             os: macos-latest
             arch: clang_64
+            qt: "6.10.1"
     runs-on: ${{ matrix.os }}
     env:
       HUGZ_URL: ${{ vars.HUGZ_URL || 'http://localhost:3000' }}
@@ -35,7 +38,7 @@ jobs:
 
       - uses: jurplel/install-qt-action@v4
         with:
-          version: "6.8.3"
+          version: ${{ matrix.qt }}
           arch: ${{ matrix.arch }}
           cache: true
 
@@ -44,6 +47,10 @@ jobs:
 
       - if: runner.os == 'Windows'
         uses: ilammy/msvc-dev-cmd@v1
+
+      - if: runner.os == 'Windows'
+        shell: bash
+        run: rm -f /usr/bin/link
 
       - name: Test
         shell: bash
