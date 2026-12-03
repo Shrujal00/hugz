@@ -49,6 +49,10 @@ The script only reads OmniRoute's files as text; it never runs their code.
 
 Free limits change often; they only decide the order, and real 429s always win. Secrets are named `KEY_<PROVIDER>` with the id in capitals and `-` as `_`, for example `KEY_KILO_GATEWAY`.
 
+## Free AI with no key: Cloudflare Workers AI
+
+A deployed HugzRoute can use Cloudflare's own models through its `AI` binding: no key, nothing to sign up for beyond Cloudflare, 10,000 free neurons a day. It shows up as the "Cloudflare Workers AI" provider and is used like any other free provider (tool calling and streaming included). Paid-only models are skipped, and when the day's allowance runs out it waits until tomorrow.
+
 ## Develop
 
 ```bash

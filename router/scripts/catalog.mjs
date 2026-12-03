@@ -127,6 +127,26 @@ for (const p of registry().filter(routable)) {
   });
 }
 
+providers.push({
+  id: "workers-ai",
+  name: "Cloudflare Workers AI",
+  baseUrl: "https://api.cloudflare.com/client/v4/accounts/your-account/ai/v1",
+  keysUrl: "https://dash.cloudflare.com/?to=/:account/ai/workers-ai",
+  secret: "KEY_WORKERS_AI",
+  keyless: true,
+  window: "day",
+  requests: null,
+  tokens: 400000,
+  streamUsage: false,
+  free: true,
+  terms: "ok",
+  models: [
+    ["@cf/zai-org/glm-4.7-flash", 131072], ["@cf/google/gemma-4-26b-a4b-it", 256000], ["@cf/openai/gpt-oss-20b", 128000],
+    ["@cf/meta/llama-4-scout-17b-16e-instruct", 131000], ["@cf/openai/gpt-oss-120b", 128000], ["@cf/mistralai/mistral-small-3.1-24b-instruct", 128000],
+    ["@cf/qwen/qwen3.8-27b", 262144], ["@cf/meta/llama-3.3-70b-instruct-fp8-fast", 24000],
+  ].map(([id, context]) => ({ id, context, free: true })),
+});
+
 const order = Object.keys(TUNED).map((k) => TUNED[k].id ?? k);
 providers.sort((a, b) => {
   const ia = order.indexOf(a.id), ib = order.indexOf(b.id);

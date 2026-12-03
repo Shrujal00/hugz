@@ -360,6 +360,114 @@ pub fn upstream_body(body: &Value, model: &str, provider: &Provider) -> Value {
     out
 }
 
+pub const WORKERS_AI: &str = "workers-ai";
+
+pub fn workers_ai_input(body: &Value) -> Value {
+    let mut input = serde_json::json!({ "messages": body.get("messages").cloned().unwrap_or(Value::Array(vec![])) });
+    for key in ["tools", "max_tokens", "temperature", "top_p", "response_format"] {
+        if let Some(v) = body.get(key).filter(|v| !v.is_null()) {
+            input[key] = v.clone();
+        }
+    }
+    if input.get("max_tokens").is_none() {
+        if let Some(v) = body.get("max_completion_tokens").filter(|v| !v.is_null()) {
+            input["max_tokens"] = v.clone();
+        }
+    }
+    input
+}
+
+pub fn workers_ai_to_openai(model: &str, out: &Value) -> Value {
+    if out.get("choices").is_some_and(Value::is_array) {
+        let mut chat = out.clone();
+        chat["model"] = Value::String(model.into());
+        return chat;
+    }
+    let content = match out.get("response") {
+        Some(Value::String(s)) => Value::String(s.clone()),
+        Some(Value::Null) | None => Value::Null,
+        Some(other) => Value::String(other.to_string()),
+    };
+    let calls: Vec<Value> = out
+        .get("tool_calls")
+        .and_then(Value::as_array)
+        .map(|list| {
+            list.iter()
+                .enumerate()
+                .map(|(i, c)| {
+                    let f = c.get("function").unwrap_or(c);
+                    let args = match f.get("arguments") {
+                        Some(Value::String(s)) => s.clone(),
+                        Some(v) => v.to_string(),
+                        None => "{}".into(),
+                    };
+                    serde_json::json!({
+                        "id": c.get("id").and_then(Value::as_str).map(String::from).unwrap_or_else(|| format!("call_{i}")),
+                        "type": "function",
+                        "function": { "name": f.get("name").cloned().unwrap_or(Value::Null), "arguments": args }
+                    })
+                })
+                .collect()
+        })
+        .unwrap_or_default();
+    let mut message = serde_json::json!({ "role": "assistant", "content": content });
+    if !calls.is_empty() {
+        message["tool_calls"] = Value::Array(calls.clone());
+    }
+    let mut chat = serde_json::json!({
+        "id": "chatcmpl-workers-ai",
+        "object": "chat.completion",
+        "model": model,
+        "choices": [{ "index": 0, "message": message, "finish_reason": if calls.is_empty() { "stop" } else { "tool_calls" } }]
+    });
+    if let Some(u) = out.get("usage") {
+        chat["usage"] = u.clone();
+    }
+    chat
+}
+
+pub fn chat_to_sse(chat: &Value) -> String {
+    let choice = &chat["choices"][0];
+    let message = &choice["message"];
+    let mut delta = serde_json::json!({ "role": "assistant" });
+    if let Some(c) = message.get("content").filter(|c| !c.is_null()) {
+        delta["content"] = c.clone();
+    }
+    if let Some(calls) = message.get("tool_calls").and_then(Value::as_array) {
+        delta["tool_calls"] = Value::Array(
+            calls.iter().enumerate().map(|(i, c)| { let mut c = c.clone(); c["index"] = Value::from(i); c }).collect(),
+        );
+    }
+    let chunk = |choices: Value, extra: Option<(&str, Value)>| {
+        let mut c = serde_json::json!({ "id": chat["id"], "object": "chat.completion.chunk", "model": chat["model"], "choices": choices });
+        if let Some((k, v)) = extra {
+            c[k] = v;
+        }
+        format!("data: {c}\n\n")
+    };
+    let mut out = chunk(serde_json::json!([{ "index": 0, "delta": delta, "finish_reason": choice["finish_reason"] }]), None);
+    if let Some(u) = chat.get("usage") {
+        out += &chunk(serde_json::json!([]), Some(("usage", u.clone())));
+    }
+    out + "data: [DONE]\n\n"
+}
+
+pub fn workers_ai_error(message: &str) -> (u16, String) {
+    let m = message.to_lowercase();
+    let has = |words: &[&str]| words.iter().any(|w| m.contains(w));
+    if has(&["4006", "neuron", "daily free allocation", "allocation"]) {
+        (429, format!("Workers AI daily limit reached for today: {message}"))
+    } else if has(&["5035", "paid plan", "workers paid", "5007", "no such model", "not found"]) {
+        (404, format!("model not supported on this plan: {message}"))
+    } else if has(&["context", "too many tokens", "too long"]) {
+        (400, format!("context window too small: {message}"))
+    } else if has(&["3040", "capacity", "429", "too many requests"]) {
+        (429, message.to_string())
+    } else {
+        (500, message.to_string())
+    }
+}
+
 pub fn token_matches(given: &str, expected: &str) -> bool {
     if expected.len() < 16 || given.len() != expected.len() {
         return false;
@@ -367,8 +475,9 @@ pub fn token_matches(given: &str, expected: &str) -> bool {
     given.bytes().zip(expected.bytes()).fold(0u8, |acc, (a, b)| acc | (a ^ b)) == 0
 }
 
-pub fn catalog() -> Catalog {
-    serde_json::from_str(CATALOG_JSON).expect("catalog.json is valid")
+pub fn catalog() -> &'static Catalog {
+    static CATALOG: std::sync::OnceLock<Catalog> = std::sync::OnceLock::new();
+    CATALOG.get_or_init(|| serde_json::from_str(CATALOG_JSON).expect("catalog.json is valid"))
 }
 
 #[cfg(test)]
@@ -383,6 +492,39 @@ mod tests {
 
     fn provider(cat: &Catalog, id: &str) -> Provider {
         cat.providers.iter().find(|p| p.id == id).unwrap().clone()
+    }
+
+    #[test]
+    fn workers_ai_native_output_becomes_openai() {
+        let out = serde_json::json!({ "response": null, "tool_calls": [{ "name": "webSearch", "arguments": { "query": "rent" } }], "usage": { "prompt_tokens": 9, "completion_tokens": 4, "total_tokens": 13 } });
+        let chat = workers_ai_to_openai("@cf/zai-org/glm-4.7-flash", &out);
+        assert_eq!(chat["choices"][0]["finish_reason"], "tool_calls");
+        assert_eq!(chat["choices"][0]["message"]["tool_calls"][0]["function"]["name"], "webSearch");
+        assert_eq!(chat["choices"][0]["message"]["tool_calls"][0]["function"]["arguments"], "{\"query\":\"rent\"}");
+        let sse = chat_to_sse(&chat);
+        assert!(sse.ends_with("data: [DONE]\n\n"));
+        assert!(sse.contains("\"index\":0") && sse.contains("\"total_tokens\":13"));
+        let mut scan = UsageScanner::default();
+        scan.feed(sse.as_bytes());
+        assert_eq!(scan.finish(), Some(13));
+        let text = workers_ai_to_openai("m", &serde_json::json!({ "response": "Hi!" }));
+        assert_eq!(text["choices"][0]["message"]["content"], "Hi!");
+        assert_eq!(text["choices"][0]["finish_reason"], "stop");
+        let passthrough = workers_ai_to_openai("m", &serde_json::json!({ "choices": [{ "message": { "content": "ok" } }] }));
+        assert_eq!(passthrough["choices"][0]["message"]["content"], "ok");
+    }
+
+    #[test]
+    fn workers_ai_errors_map_to_outcomes() {
+        let (code, text) = workers_ai_error("AiError: 5035: This model is only available on the Workers Paid plan");
+        assert_eq!(classify(code, &text, None), Outcome::ModelUnsupported);
+        let (code, text) = workers_ai_error("AiError: 4006: you have used up your daily free allocation of 10,000 neurons");
+        assert_eq!(classify(code, &text, None), Outcome::OutOfQuota);
+        let (code, _) = workers_ai_error("network hiccup");
+        assert_eq!(code, 500);
+        let input = workers_ai_input(&serde_json::json!({ "model": "auto", "messages": [{ "role": "user", "content": "hi" }], "stream": true, "max_completion_tokens": 50 }));
+        assert!(input.get("stream").is_none() && input.get("model").is_none());
+        assert_eq!(input["max_tokens"], 50);
     }
 
     #[test]

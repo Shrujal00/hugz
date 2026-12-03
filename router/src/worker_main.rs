@@ -31,6 +31,9 @@ fn error(status: u16, message: &str, extra: Value) -> Result<Response> {
 }
 
 fn key_for(env: &Env, p: &Provider) -> Option<String> {
+    if p.id == WORKERS_AI {
+        return env.ai("AI").ok().map(|_| "binding".into());
+    }
     env.secret(&p.secret).ok().map(|s| s.to_string()).filter(|s| !s.trim().is_empty())
 }
 
@@ -118,6 +121,9 @@ async fn status(env: &Env) -> Result<Response> {
 }
 
 async fn send(env: &Env, p: &Provider, key: &str, body: &Value) -> Result<Response> {
+    if p.id == WORKERS_AI {
+        return workers_ai(env, body).await;
+    }
     let headers = Headers::new();
     if !(p.keyless && key.trim() == "none") {
         headers.set("Authorization", &format!("Bearer {key}"))?;
@@ -131,6 +137,28 @@ async fn send(env: &Env, p: &Provider, key: &str, body: &Value) -> Result<Respon
     init.with_method(Method::Post).with_headers(headers).with_body(Some(JsValue::from_str(&body.to_string())));
     let url = format!("{}/chat/completions", base_for(env, p).trim_end_matches('/'));
     Fetch::Request(Request::new_with_init(&url, &init)?).send().await
+}
+
+async fn workers_ai(env: &Env, body: &Value) -> Result<Response> {
+    let model = body.get("model").and_then(Value::as_str).unwrap_or_default().to_string();
+    let streaming = body.get("stream").and_then(Value::as_bool).unwrap_or(false);
+    match env.ai("AI")?.run::<Value, Value>(&model, workers_ai_input(body)).await {
+        Ok(out) => {
+            let chat = workers_ai_to_openai(&model, &out);
+            if streaming {
+                let bytes = chat_to_sse(&chat).into_bytes();
+                let mut resp = Response::from_stream(stream::once(async move { Ok::<Vec<u8>, Error>(bytes) }))?;
+                resp.headers_mut().set("Content-Type", "text/event-stream; charset=utf-8")?;
+                Ok(resp)
+            } else {
+                Response::from_json(&chat)
+            }
+        }
+        Err(e) => {
+            let (code, text) = workers_ai_error(&e.to_string());
+            Ok(Response::from_json(&json!({ "error": { "message": text } }))?.with_status(code))
+        }
+    }
 }
 
 fn route_headers(resp: &mut Response, a: &Attempt, tried: usize) -> Result<()> {

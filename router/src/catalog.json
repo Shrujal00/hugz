@@ -4930,7 +4930,7 @@
     },
     {
       "id": "together",
-      "name": "DeepSeek R1 Distill 70B (🆓 Free)",
+      "name": "DeepSeek R1 Distill 70B (\ud83c\udd93 Free)",
       "baseUrl": "https://api.together.xyz/v1",
       "keysUrl": "https://api.together.xyz",
       "secret": "KEY_TOGETHER",
@@ -5185,6 +5185,62 @@
         {
           "id": "z-ai/glm-4.6v-flash",
           "context": 128000
+        }
+      ]
+    },
+    {
+      "id": "workers-ai",
+      "name": "Cloudflare Workers AI",
+      "baseUrl": "https://api.cloudflare.com/client/v4/accounts/your-account/ai/v1",
+      "keysUrl": "https://dash.cloudflare.com/?to=/:account/ai/workers-ai",
+      "secret": "KEY_WORKERS_AI",
+      "keyless": true,
+      "window": "day",
+      "requests": null,
+      "tokens": 400000,
+      "streamUsage": false,
+      "free": true,
+      "terms": "ok",
+      "models": [
+        {
+          "id": "@cf/zai-org/glm-4.7-flash",
+          "context": 131072,
+          "free": true
+        },
+        {
+          "id": "@cf/google/gemma-4-26b-a4b-it",
+          "context": 256000,
+          "free": true
+        },
+        {
+          "id": "@cf/openai/gpt-oss-20b",
+          "context": 128000,
+          "free": true
+        },
+        {
+          "id": "@cf/meta/llama-4-scout-17b-16e-instruct",
+          "context": 131000,
+          "free": true
+        },
+        {
+          "id": "@cf/openai/gpt-oss-120b",
+          "context": 128000,
+          "free": true
+        },
+        {
+          "id": "@cf/mistralai/mistral-small-3.1-24b-instruct",
+          "context": 128000,
+          "free": true
+        },
+        {
+          "id": "@cf/qwen/qwen3.8-27b",
+          "context": 262144,
+          "free": true
+        },
+        {
+          "id": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+          "context": 24000,
+          "free": true
         }
       ]
     }
