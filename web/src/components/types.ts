@@ -6,6 +6,8 @@ export type AgentRow = {
   shape: string;
   model: string | null;
   modelMode?: "free" | "free-first" | "any" | null;
+  lastRun?: { status: "running" | "done" | "needs-you" | "failed" | string; summary: string; at: string } | null;
+  nextRunAt?: string | null;
   schedule: string | null;
   createdAt: string;
 };

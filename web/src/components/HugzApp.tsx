@@ -11,7 +11,7 @@ import { ModelsSettings } from "./ModelsSettings";
 import { AppsSheet } from "./AppsSheet";
 import { Onboarding } from "./Onboarding";
 import type { Profession } from "@/lib/professions";
-import { Mascot } from "./Mascot";
+import { Mascot, type HugState } from "./Mascot";
 import type { AgentRow, GroupRow, ModelMode, ModelsInfo } from "./types";
 
 const LAST_CHAT_KEY = "hugz:last-chat";
@@ -39,6 +39,8 @@ export function HugzApp() {
   const [me, setMe] = useState<{ name: string; email: string } | null>(null);
   const [settingsOpen, setSettingsOpen] = useState<false | "models" | "you">(false);
   const [defaultMode, setDefaultMode] = useState<ModelMode>("free");
+  const [busyChat, setBusyChat] = useState<string | null>(null);
+  const [justDone, setJustDone] = useState<Set<string>>(new Set());
   const [appsOpen, setAppsOpen] = useState<{ ok: boolean; text: string } | null | false>(false);
   const [engine, setEngine] = useState(0);
   const [groups, setGroups] = useState<GroupRow[]>([]);
@@ -58,6 +60,29 @@ export function HugzApp() {
       return [];
     }
   }, []);
+
+  const onBusy = useCallback(
+    (busy: boolean) => {
+      if (busy) return setBusyChat(selected);
+      setBusyChat((was) => {
+        if (was) {
+          setJustDone((d) => new Set(d).add(was));
+          window.setTimeout(() => setJustDone((d) => {
+            const n = new Set(d);
+            n.delete(was);
+            return n;
+          }), 6000);
+        }
+        return null;
+      });
+    },
+    [selected],
+  );
+
+  useEffect(() => {
+    const t = window.setInterval(() => document.visibilityState === "visible" && void refreshAgents(), 30_000);
+    return () => window.clearInterval(t);
+  }, [refreshAgents]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -234,10 +259,7 @@ export function HugzApp() {
             Your Hugz
           </p>
           {agents.map((a, i) => (
-            <SidebarRow key={a.id} active={selected === a.id} onClick={() => select(a.id)} delay={60 + i * 45}>
-              <Mascot color={a.color} shape={a.shape} size={34} />
-              <RowText title={a.name} sub={a.job ? (a.schedule ?? a.job) : "New — tell it its job"} />
-            </SidebarRow>
+            <HugzRow key={a.id} agent={a} state={stateOf(a, busyChat === a.id, justDone.has(a.id))} active={selected === a.id} onClick={() => select(a.id)} delay={60 + i * 45} />
           ))}
           {agents.length === 0 && !loadError && (
             <button
@@ -378,6 +400,7 @@ export function HugzApp() {
             onEdit={current ? () => setHugzSheet(current) : undefined}
             onOpenSettings={() => setSettingsOpen("models")}
             defaultMode={defaultMode}
+            onBusy={onBusy}
           />
         )}
       </main>
@@ -487,5 +510,109 @@ function FooterTile({ label, icon, onClick, dot }: { label: string; icon: React.
       {icon}
       <span className="text-[11.5px] font-medium">{label}</span>
     </button>
+  );
+}
+
+function ago(iso: string) {
+  const m = Math.round((Date.now() - Date.parse(iso)) / 60_000);
+  if (m < 1) return "just now";
+  if (m < 60) return `${m} min ago`;
+  const h = Math.round(m / 60);
+  return h < 24 ? `${h} h ago` : `${Math.round(h / 24)} d ago`;
+}
+
+function until(iso: string) {
+  const d = new Date(iso);
+  const days = Math.floor((d.getTime() - Date.now()) / 86_400_000);
+  const time = d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+  if (days < 1 && d.getDate() === new Date().getDate()) return `today ${time}`;
+  if (days < 2) return `tomorrow ${time}`;
+  return `${d.toLocaleDateString([], { weekday: "short" })} ${time}`;
+}
+
+function stateOf(a: AgentRow, busy: boolean, fresh: boolean): HugState {
+  const r = a.lastRun;
+  if (busy || r?.status === "running") return "working";
+  if (r?.status === "needs-you") return "needs-you";
+  if (r?.status === "failed" && Date.now() - Date.parse(r.at) < 86_400_000) return "failed";
+  if (fresh || (r?.status === "done" && Date.now() - Date.parse(r.at) < 2 * 3_600_000)) return "done";
+  if (a.schedule && a.nextRunAt) return "waiting";
+  return "idle";
+}
+
+const STATE_LINE: Record<HugState, { text: (a: AgentRow) => string; tone: string }> = {
+  working: { text: () => "Working on it…", tone: "text-mint" },
+  "needs-you": { text: () => "Needs you", tone: "text-sun" },
+  failed: { text: () => "Got stuck. Tap to see", tone: "text-coral" },
+  done: { text: (a) => (a.lastRun ? `Done · ${ago(a.lastRun.at)}` : "Done"), tone: "text-mint" },
+  waiting: { text: (a) => (a.nextRunAt ? `Next run ${until(a.nextRunAt)}` : a.schedule ?? ""), tone: "text-muted" },
+  idle: { text: (a) => (a.job ? (a.schedule ?? a.job) : "New, tell it its job"), tone: "text-muted" },
+};
+
+const STATE_PILL: Record<HugState, { label: string; cls: string }> = {
+  working: { label: "Working", cls: "bg-mint/12 text-mint" },
+  "needs-you": { label: "Needs you", cls: "bg-sun/15 text-sun" },
+  failed: { label: "Stuck", cls: "bg-coral/15 text-coral" },
+  done: { label: "Done", cls: "bg-mint/12 text-mint" },
+  waiting: { label: "Sleeping", cls: "bg-surface-3 text-muted" },
+  idle: { label: "Ready", cls: "bg-surface-3 text-muted" },
+};
+
+function HugzRow({ agent: a, state, active, onClick, delay }: { agent: AgentRow; state: HugState; active: boolean; onClick: () => void; delay: number }) {
+  const line = STATE_LINE[state];
+  const pill = STATE_PILL[state];
+  const now =
+    state === "working"
+      ? "Working on your request right now."
+      : a.lastRun?.summary && state !== "idle" && state !== "waiting"
+        ? a.lastRun.summary
+        : a.job || "Hasn't been given a job yet. Open it and say what you need.";
+  return (
+    <div className="group relative shrink-0 md:w-full">
+      <button
+        type="button"
+        onClick={onClick}
+        aria-current={active ? "page" : undefined}
+        style={{ animationDelay: `${delay}ms` }}
+        className={`hugz-rise relative flex w-full min-w-0 items-center gap-3 rounded-xl px-3 py-2 text-left transition-[background-color,transform] duration-200 hover:translate-x-0.5 ${
+          active ? "bg-surface-2" : "hover:bg-surface"
+        }`}
+      >
+        {active && <i className="absolute -left-3 top-1/2 hidden h-6 w-1 -translate-y-1/2 rounded-r-full bg-fg md:block [animation:hugz-fade_200ms_ease_both]" />}
+        <span className="relative shrink-0">
+          <Mascot color={a.color} shape={a.shape} size={34} state={state} />
+          {(state === "needs-you" || state === "working") && (
+            <span className={`absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full border-2 border-[#060607] ${state === "needs-you" ? "bg-sun" : "bg-mint"}`}>
+              <span className={`absolute inset-0 rounded-full ${state === "needs-you" ? "bg-sun" : "bg-mint"} [animation:hugz-ring_1.4s_ease-out_infinite]`} />
+            </span>
+          )}
+        </span>
+        <span className="min-w-0">
+          <span className="block text-sm font-semibold">{a.name}</span>
+          <span className={`hidden max-w-[180px] truncate text-[12.5px] md:block ${line.tone}`}>{line.text(a)}</span>
+        </span>
+      </button>
+      <div className="hugz-peek absolute left-[calc(100%+14px)] top-0 z-50 hidden w-[270px] rounded-[18px] border border-line bg-surface-2 p-4 shadow-[0_24px_60px_-20px_rgba(0,0,0,0.95)] md:block" role="tooltip">
+        <div className="flex items-center gap-2.5">
+          <Mascot color={a.color} shape={a.shape} size={30} state={state} alive={false} />
+          <span className="min-w-0 flex-1 truncate text-[14px] font-semibold">{a.name}</span>
+          <span className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold ${pill.cls}`}>{pill.label}</span>
+        </div>
+        <p className="mt-3 font-mono text-[10.5px] uppercase tracking-[0.1em] text-faint">{state === "working" ? "Right now" : state === "needs-you" ? "Waiting on you" : state === "failed" ? "What happened" : a.lastRun ? "Last time" : "Its job"}</p>
+        <p className="mt-1 line-clamp-4 text-[13px] leading-relaxed text-fg/90">{now}</p>
+        <div className="mt-3 flex flex-col gap-1 border-t border-line pt-3 text-[12px] text-muted">
+          {a.lastRun && (
+            <span className="flex justify-between gap-3">
+              <span>Last run</span>
+              <span className="text-fg/80">{ago(a.lastRun.at)}</span>
+            </span>
+          )}
+          <span className="flex justify-between gap-3">
+            <span>Next run</span>
+            <span className="truncate text-fg/80">{a.nextRunAt ? until(a.nextRunAt) : a.schedule ? a.schedule : "When you ask"}</span>
+          </span>
+        </div>
+      </div>
+    </div>
   );
 }

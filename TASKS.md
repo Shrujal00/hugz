@@ -168,10 +168,10 @@ Design notes: `docs/HUGZ_ROUTER.md` (OmniRoute deep dive)
 ## Polish (everything refined 100%)
 
 - [ ] Walk through every screen (web and desktop) and list every rough edge
-- [ ] Mascots move differently per state: idle, working, waiting, needs you, done
-- [ ] Eyes show mood: looking down while working, wide when blocked, happy when done
-- [ ] Hover a Hugz in the sidebar to see what it's doing right now
-- [ ] Sidebar animations (better than Grok Bot)
+- [x] Mascots move differently per state: idle, working, waiting, needs you, done
+- [x] Eyes show mood: looking down while working, wide when blocked, happy when done (plus sleepy between runs, worried when stuck)
+- [x] Hover a Hugz in the sidebar to see what it's doing right now (peek card: state, last result, last and next run)
+- [x] Sidebar animations (better than Grok Bot): live state line, pulsing dot when working or waiting on you, active marker, hover lift
 - [x] Settings beyond Models in the account menu (add as they come) — two-row account footer: you, then Models / Apps / Log out
 
 ## Models

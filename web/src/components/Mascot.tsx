@@ -21,12 +21,35 @@ type Props = {
   size?: number | string;
   className?: string;
   title?: string;
-  mood?: "idle" | "shut" | "happy";
+  mood?: Mood;
+  state?: HugState;
 };
 
-const MOOD_TRANSFORM = { idle: "none", shut: "scaleY(0.12)", happy: "translateY(-4px) scaleY(0.42)" } as const;
+type Mood = "idle" | "shut" | "happy" | "down" | "wide" | "sleepy" | "worried";
+export type HugState = "idle" | "working" | "waiting" | "needs-you" | "done" | "failed";
 
-export function Mascot({ color = "mint", shape = "circle", logo, alive = true, size = 32, className, title, mood = "idle" }: Props) {
+const MOOD_TRANSFORM: Record<Mood, string> = {
+  idle: "none",
+  shut: "scaleY(0.12)",
+  happy: "translateY(-4px) scaleY(0.42)",
+  down: "translateY(7px) scaleY(0.78)",
+  wide: "translateY(-2px) scale(1.18, 1.22)",
+  sleepy: "translateY(3px) scaleY(0.4)",
+  worried: "translateY(2px) scale(0.86, 0.7) rotate(-4deg)",
+};
+
+const STATE_MOOD: Record<HugState, Mood> = { idle: "idle", working: "down", waiting: "sleepy", "needs-you": "wide", done: "happy", failed: "worried" };
+const STATE_MOTION: Record<HugState, string> = {
+  idle: "",
+  working: "hugz-m-work",
+  waiting: "hugz-m-breathe",
+  "needs-you": "hugz-m-call",
+  done: "hugz-m-done",
+  failed: "hugz-m-sad",
+};
+
+export function Mascot({ color = "mint", shape = "circle", logo, alive = true, size = 32, className, title, mood: moodProp, state }: Props) {
+  const mood = moodProp ?? (state ? STATE_MOOD[state] : "idle");
   const svgRef = useRef<SVGSVGElement>(null);
   const eyesRef = useRef<SVGGElement>(null);
 
@@ -46,7 +69,8 @@ export function Mascot({ color = "mint", shape = "circle", logo, alive = true, s
       viewBox="0 0 100 100"
       width={size}
       height={size}
-      className={className}
+      className={[className, state ? STATE_MOTION[state] : ""].filter(Boolean).join(" ") || undefined}
+      style={{ overflow: "visible" }}
       role={title ? "img" : undefined}
       aria-label={title}
       aria-hidden={title ? undefined : true}

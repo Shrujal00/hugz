@@ -25,6 +25,7 @@ type Props = {
   onEdit?: () => void;
   onOpenSettings?: () => void;
   defaultMode?: ModelMode;
+  onBusy?: (busy: boolean) => void;
 };
 
 export function ChatPane(props: Props) {
@@ -57,7 +58,7 @@ const HOME_STARTERS = [
   "Draft polite replies to emails from my landlord and ask me before sending",
 ];
 
-function Conversation({ chatId, agent, models, onAgentsChanged, onSelect, onEdit, onOpenSettings, defaultMode, initial }: Props & { initial: UIMessage[] }) {
+function Conversation({ chatId, agent, models, onAgentsChanged, onSelect, onEdit, onOpenSettings, defaultMode, onBusy, initial }: Props & { initial: UIMessage[] }) {
   const isHome = chatId === "home";
   const [input, setInput] = useState("");
   const [attached, setAttached] = useState<DocRef[]>([]);
@@ -100,6 +101,10 @@ function Conversation({ chatId, agent, models, onAgentsChanged, onSelect, onEdit
   };
 
   const busy = status === "submitted" || status === "streaming";
+
+  useEffect(() => {
+    onBusy?.(busy);
+  }, [busy, onBusy]);
 
   useEffect(() => {
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" });
