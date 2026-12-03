@@ -163,6 +163,7 @@ Design notes: `docs/HUGZ_ROUTER.md` (OmniRoute deep dive)
 - [x] New sections: Make your own Hugz, Hugz that work together, Any model (Light / Balanced / Smart), More powers, Made for you
 - [x] Creative powers section (voice, images, video)
 - [x] Split the website into files: one file per section, plus styles and scripts (built into one page)
+- [x] Website live on Cloudflare (free): https://hugz.cloudhostapp.workers.dev — `site/` Worker serves the pages and languages, waitlist in D1, video with range requests
 - [ ] Later: move the website to React components
 - [x] Say "Works with your n8n" until n8n licensing is confirmed (bundling n8n needs their paid Embed deal; ask license@n8n.io)
 

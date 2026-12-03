@@ -1,5 +1,7 @@
 <div align="center">
 
+
+**Website (live):** https://hugz.cloudhostapp.workers.dev — in Hindi at [/hi](https://hugz.cloudhostapp.workers.dev/hi/)
 <img src="docs/images/logo.svg" width="96" alt="Hugz logo">
 
 # Hugz
@@ -305,3 +307,16 @@ TASKS.md                    roadmap and checklist
 <br>
 <sub>Made with care for Homingo Hack Days · 2026</sub>
 </div>
+
+## Put the website online (Cloudflare, free)
+
+```bash
+cd site
+npx wrangler d1 create hugz-site       # copy wrangler.toml to wrangler.local.toml and put the id in it
+npx wrangler d1 migrations apply hugz-site --remote -c wrangler.local.toml
+node build.mjs                          # builds the page, every finished language and only the files it uses
+npx wrangler deploy -c wrangler.local.toml
+```
+
+The Worker serves the pages, keeps waitlist signups in its own D1 table, and streams the showreel with range requests so phones can play it. Read the list with `npx wrangler d1 execute hugz-site --remote -c wrangler.local.toml --command "SELECT * FROM waitlist"`.
+
