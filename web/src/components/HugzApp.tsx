@@ -47,6 +47,7 @@ export function HugzApp() {
   const [hugzSheet, setHugzSheet] = useState<"new" | AgentRow | null>(null);
   const [groupSheet, setGroupSheet] = useState<"new" | GroupRow | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [accountOpen, setAccountOpen] = useState(false);
   const [onboarding, setOnboarding] = useState<{ name: string; professions: Profession[] } | null>(null);
 
   const refreshAgents = useCallback(async () => {
@@ -208,6 +209,45 @@ export function HugzApp() {
         <div className="relative flex items-center gap-2.5 px-5 pb-3 pt-5">
           <Mascot logo size={30} />
           <span className="flex-1 font-display text-[22px] font-extrabold tracking-tight">hugz</span>
+          {me && (
+            <button
+              type="button"
+              onClick={() => setAccountOpen((v) => !v)}
+              aria-label="Your account"
+              aria-expanded={accountOpen}
+              className="mr-2 grid h-9 w-9 place-items-center rounded-full bg-[conic-gradient(from_200deg,#2ee6a6,#3da9ff,#9b7bff,#ff6fcf,#ffc53d,#2ee6a6)] p-[2px] md:hidden"
+            >
+              <span className="grid h-full w-full place-items-center rounded-full bg-surface-3 font-display text-[14px] font-bold uppercase">{(me.name || me.email).slice(0, 1)}</span>
+            </button>
+          )}
+          {accountOpen && me && (
+            <>
+              <button type="button" aria-hidden tabIndex={-1} className="fixed inset-0 z-30 cursor-default md:hidden" onClick={() => setAccountOpen(false)} />
+              <div className="absolute right-4 top-[60px] z-40 w-60 overflow-hidden rounded-2xl border border-line bg-surface-2 p-1.5 shadow-[0_24px_60px_-20px_rgba(0,0,0,0.9)] [animation:hugz-sheet_240ms_cubic-bezier(0.2,0.9,0.2,1)_both] md:hidden">
+                <p className="truncate px-3 pb-2 pt-2 text-[13px] text-muted">{me.name || me.email}</p>
+                {(
+                  [
+                    ["You", () => setSettingsOpen("you")],
+                    ["Models", () => setSettingsOpen("models")],
+                    ["Apps", () => setAppsOpen(null)],
+                    ["Log out", logOut],
+                  ] as const
+                ).map(([label, go]) => (
+                  <button
+                    key={label}
+                    type="button"
+                    onClick={() => {
+                      setAccountOpen(false);
+                      void go();
+                    }}
+                    className={`flex w-full items-center rounded-xl px-3 py-2.5 text-left text-[14px] font-medium transition-colors hover:bg-surface-3 ${label === "Log out" ? "text-coral" : ""}`}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            </>
+          )}
           <button
             type="button"
             onClick={() => setMenuOpen((v) => !v)}

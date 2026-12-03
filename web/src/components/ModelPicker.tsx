@@ -83,13 +83,13 @@ export function ModelPicker({
         onClick={() => setOpen((v) => !v)}
         aria-haspopup="listbox"
         aria-expanded={open}
-        className={`flex h-9 max-w-[240px] items-center gap-2 rounded-full border pl-1.5 pr-3 text-[13px] transition-colors disabled:opacity-50 ${
+        className={`flex h-9 max-w-[240px] shrink-0 items-center gap-2 rounded-full border pl-1.5 pr-3 text-[13px] transition-colors disabled:opacity-50 ${
           open ? "border-fg/30 bg-surface-3" : "border-line bg-surface-2 hover:border-fg/20"
         }`}
       >
         {picked ? <ProviderLogo id={picked.provider} size={24} /> : <Mascot color={auto?.color ?? "mint"} shape="circle" size={24} alive={false} />}
-        <span className="min-w-0 truncate font-medium">{picked ? picked.label : auto?.title ?? value}</span>
-        {picked?.free && <span className="shrink-0 rounded-full bg-mint/12 px-1.5 text-[10.5px] font-semibold text-mint">Free</span>}
+        <span className="hidden min-w-0 truncate font-medium sm:block">{picked ? picked.label : auto?.title ?? value}</span>
+        {picked?.free && <span className="hidden shrink-0 sm:inline rounded-full bg-mint/12 px-1.5 text-[10.5px] font-semibold text-mint">Free</span>}
         <svg viewBox="0 0 12 12" className={`h-3 w-3 shrink-0 text-faint transition-transform ${open ? "rotate-180" : ""}`} fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round">
           <path d="M3 4.5l3 3 3-3" />
         </svg>

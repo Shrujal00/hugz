@@ -438,7 +438,7 @@ function ChatHeader({
   };
 
   return (
-    <header className="flex min-h-16 flex-wrap items-center gap-3 border-b border-line px-4 py-3 md:px-8">
+    <header className="flex min-h-16 items-center gap-2 border-b border-line px-4 py-3 sm:gap-3 md:px-8">
       <button
         type="button"
         onClick={onEdit}
@@ -448,8 +448,8 @@ function ChatHeader({
       >
         {agent ? <Mascot color={agent.color} shape={agent.shape} size={38} /> : <Mascot logo size={38} />}
         <span className="min-w-0">
-          <span className="flex items-center gap-1.5 font-display text-lg font-bold leading-tight">
-            {agent?.name ?? "Hugz"}
+          <span className="flex min-w-0 items-center gap-1.5 font-display text-lg font-bold leading-tight">
+            <span className="truncate">{agent?.name ?? "Hugz"}</span>
             {onEdit && (
               <svg viewBox="0 0 16 16" className="h-3.5 w-3.5 text-faint opacity-0 transition-opacity group-hover:opacity-100" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round">
                 <path d="M10.5 3.5l2 2L6 12H4v-2z" />
@@ -471,7 +471,8 @@ function ChatHeader({
           onClick={runNow}
           disabled={running}
           title={runError ?? "Do the job now, like a scheduled run"}
-          className={`flex h-9 items-center gap-2 rounded-full border px-3.5 text-[13px] font-semibold transition-colors ${
+          aria-label={running ? "Working" : "Run now"}
+          className={`flex h-9 shrink-0 items-center gap-2 rounded-full border px-3 text-[13px] font-semibold transition-colors sm:px-3.5 ${
             runError ? "border-coral/50 text-coral" : "border-line text-fg hover:bg-surface-2"
           } disabled:opacity-70`}
         >
@@ -482,7 +483,7 @@ function ChatHeader({
               <path d="M4 2.8v10.4a.6.6 0 00.9.5l8.4-5.2a.6.6 0 000-1L4.9 2.3a.6.6 0 00-.9.5z" />
             </svg>
           )}
-          {running ? "Working…" : "Run now"}
+          <span className="hidden sm:inline">{running ? "Working…" : "Run now"}</span>
         </button>
       )}
 
@@ -500,7 +501,7 @@ function ChatHeader({
       {agent &&
         (confirmDelete ? (
           <span className="flex items-center gap-2 text-[13px]">
-            <span className="text-muted">Delete {agent.name} and its chat?</span>
+            <span className="hidden text-muted sm:inline">Delete {agent.name} and its chat?</span>
             <button type="button" onClick={remove} className="rounded-full bg-coral px-3 py-1.5 font-semibold text-ink">
               Delete
             </button>
@@ -512,9 +513,14 @@ function ChatHeader({
           <button
             type="button"
             onClick={() => setConfirmDelete(true)}
-            className="rounded-full px-3 py-1.5 text-[13px] text-muted hover:bg-surface-2 hover:text-fg"
+            aria-label={`Delete ${agent.name}`}
+            title={`Delete ${agent.name}`}
+            className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-[13px] text-muted hover:bg-surface-2 hover:text-fg sm:w-auto sm:px-3"
           >
-            Delete
+            <svg viewBox="0 0 16 16" className="h-4 w-4 sm:hidden" fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round">
+              <path d="M3 4.5h10M6.5 4.5V3h3v1.5M4.5 4.5l.6 8.2a1 1 0 001 .8h3.8a1 1 0 001-.8l.6-8.2" />
+            </svg>
+            <span className="hidden sm:inline">Delete</span>
           </button>
         ))}
     </header>
