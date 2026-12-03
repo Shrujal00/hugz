@@ -134,7 +134,7 @@ Design notes: `docs/HUGZ_ROUTER.md` (OmniRoute deep dive)
 - [x] Several keys per provider, used in turn
 - [x] Keys entered only in the Hugz app, pushed to the router as secrets — done another way: every free provider from the router catalog is now in the Hugz app itself (68 providers, 44 free, 255 free models), so keys go in the app and Hugz routes them. Deploying the router stays optional
 - [ ] Host: Cloudflare Workers (free) — passes locally; deploy and check the 10 ms CPU limit on a real account
-- [ ] Host fallback: Vercel, then Render, then any Node host
+- [x] Host fallback: Vercel, then Render, then any Node host — decided: the router uses Cloudflare-only bindings (D1), so the fallback is Hugz itself (every free provider routes inside the app with no router) or `router/bin/local` on your own computer
 - [x] Optional: run the router on the user's own computer — `router/bin/local`: keys in one file, prints the link and token to paste
 - [x] "Hugz Router" provider in Settings → Models (paste link + token)
 - [x] Pin favourite models (decided: yes, "auto" stays available) — star them in Settings → Models; Auto tries them first
@@ -167,7 +167,8 @@ Design notes: `docs/HUGZ_ROUTER.md` (OmniRoute deep dive)
 
 ## Polish (everything refined 100%)
 
-- [ ] Walk through every screen (web and desktop) and list every rough edge
+- [x] Walk through every screen on the web (desktop and phone widths) and fix the rough edges — fixed: phone chat header overflow, no account menu on phones, You tab showing the Models footer, cut-off "Get free key" labels
+- [ ] Same walk-through for the desktop app
 - [x] Mascots move differently per state: idle, working, waiting, needs you, done
 - [x] Eyes show mood: looking down while working, wide when blocked, happy when done (plus sleepy between runs, worried when stuck)
 - [x] Hover a Hugz in the sidebar to see what it's doing right now (peek card: state, last result, last and next run)
