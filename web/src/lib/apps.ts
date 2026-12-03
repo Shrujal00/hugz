@@ -208,6 +208,16 @@ export const APPS: AppDef[] = [
     group: "creative",
   },
   {
+    id: "runway",
+    name: "Runway",
+    blurb: "Video from text or a picture, with Runway's own models",
+    url: "https://mcp.runwayml.com/mcp",
+    transport: "http",
+    auth: "oauth",
+    logo: "/logos/creative/runway.svg",
+    group: "creative",
+  },
+  {
     id: "fal",
     name: "fal",
     blurb: "Image, video and audio models",

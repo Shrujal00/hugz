@@ -24,3 +24,5 @@ SOURCES += \
     src/localfiles.cpp
 
 RESOURCES += src/resources.qrc
+
+macx: QMAKE_CXXFLAGS += -Wno-error=implicit-function-declaration

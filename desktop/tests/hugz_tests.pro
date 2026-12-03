@@ -17,3 +17,5 @@ SOURCES += \
     ../src/api.cpp \
     ../src/session.cpp \
     ../src/localfiles.cpp
+
+macx: QMAKE_CXXFLAGS += -Wno-error=implicit-function-declaration
