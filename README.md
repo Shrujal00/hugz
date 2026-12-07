@@ -31,7 +31,7 @@ hands work to other Hugz with `@mentions`, and asks you before anything risky.
 
 ### Use Hugz
 
-- **Try it:** join the waitlist on the [website](https://hugz.cloudhostapp.workers.dev). The hosted app (sign up in the browser) is being deployed now.
+- **Use it now (free):** sign up at **https://hugz-sigma.vercel.app/signup**, or press **Start free** on the [website](https://hugz.cloudhostapp.workers.dev). Then connect a model in Settings → Models.
 - **Desktop app:** Windows, macOS and Linux builds come from CI on every push. Open the latest [CI run](https://github.com/Shrujal00/hugz/actions/workflows/ci.yml) and download the build for your system.
 - **Run your own:** free to self-host. You need Node 22+ and a free Supabase project. See [Run it locally](#run-it-locally).
 
