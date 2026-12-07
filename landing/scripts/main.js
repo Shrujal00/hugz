@@ -232,37 +232,6 @@
     c.addEventListener("pointerleave", function () { c.style.setProperty("--mx", "-400px"); c.style.setProperty("--my", "-400px"); });
   });
 
-  var form = document.getElementById("join"), note = document.getElementById("note");
-  form.addEventListener("submit", function (e) {
-    e.preventDefault();
-    var email = document.getElementById("email").value.trim();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { note.textContent = "That email doesn't look right. Check it and try again."; note.style.color = "var(--coral)"; return; }
-    var button = form.querySelector("button[type=submit]");
-    button.disabled = true;
-    note.className = "note"; note.style.color = ""; note.textContent = "Adding you…";
-    fetch("/api/waitlist", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email: email, company: form.querySelector(".hp").value, source: "website" })
-    })
-      .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
-      .then(function (res) {
-        if (!res.ok) throw new Error(res.d && res.d.error);
-        form.classList.add("done");
-        note.className = "note ok";
-        note.textContent = res.d.message || "You're on the list.";
-        document.querySelectorAll(".crew span").forEach(function (el, i) {
-          el.classList.remove("hop"); void el.offsetWidth;
-          el.style.animationDelay = i * 70 + "ms"; el.classList.add("hop");
-        });
-      })
-      .catch(function (err) {
-        button.disabled = false;
-        note.textContent = (err && err.message) || "Couldn't add you just now. Try again in a minute.";
-        note.style.color = "var(--coral)";
-      });
-  });
-
   document.querySelectorAll("[data-type]").forEach(function (b) { b.textContent = b.dataset.type; });
   document.querySelectorAll(".note-text").forEach(function (b) { b.textContent = b.dataset.text; });
   document.querySelectorAll(".track3 .amt").forEach(function (a) { a.textContent = "$120"; });

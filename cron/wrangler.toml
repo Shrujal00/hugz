@@ -6,4 +6,4 @@ compatibility_date = "2026-11-01"
 crons = ["* * * * *"]
 
 [vars]
-HUGZ_URL = "https://your-hugz-server.example.com"
+HUGZ_URL = "https://hugz-sigma.vercel.app"

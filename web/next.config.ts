@@ -5,7 +5,7 @@ const landingLangs = existsSync("public/l") ? readdirSync("public/l").filter((f)
 
 const nextConfig: NextConfig = {
   cacheComponents: true,
-  serverExternalPackages: ["pdfmake", "exceljs", "pptxgenjs", "mammoth", "docx", "pdf-lib", "jszip", "unpdf", "fast-formula-parser"],
+  serverExternalPackages: ["pdfmake", "exceljs", "mammoth", "docx", "pdf-lib", "jszip", "unpdf", "fast-formula-parser"],
   partialPrefetching: true,
   turbopack: {
     rules: {

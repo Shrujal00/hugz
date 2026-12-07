@@ -22,7 +22,7 @@ import { keyRing } from "@/lib/keys";
 import { chipFor, ModelSetupError, resolveModel } from "@/lib/models";
 import { TIERS } from "@/lib/auto";
 
-export const maxDuration = 900;
+export const maxDuration = 300; // Vercel Hobby limit
 
 const bodySchema = z.object({
   chatId: z.string().min(1).max(64),

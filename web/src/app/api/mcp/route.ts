@@ -2,7 +2,7 @@ import { handleMcp } from "@/lib/agent/mcp";
 import { chatContext } from "@/lib/agent/context";
 import { requireUser } from "@/lib/auth";
 
-export const maxDuration = 900;
+export const maxDuration = 300; // Vercel Hobby limit
 
 export async function POST(req: Request) {
   const { user, error } = await requireUser();

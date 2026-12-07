@@ -4,7 +4,7 @@ import { agents, db } from "@/db";
 import { lastRun, runAgent } from "@/lib/agent/run";
 import { requireUser } from "@/lib/auth";
 
-export const maxDuration = 800;
+export const maxDuration = 300; // Vercel Hobby limit
 
 export async function POST(_req: Request, { params }: { params: Promise<{ id: string }> }) {
   const { user, error } = await requireUser();

@@ -1,12 +1,13 @@
 import { execSync } from "node:child_process";
 import { copyFileSync, cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
+import { fileURLToPath } from "node:url";
 
-const here = new URL(".", import.meta.url).pathname;
-const pub = new URL("../web/public/", import.meta.url).pathname;
-const dist = new URL("dist/", import.meta.url).pathname;
+const here = fileURLToPath(new URL(".", import.meta.url));
+const pub = fileURLToPath(new URL("../web/public/", import.meta.url));
+const dist = fileURLToPath(new URL("dist/", import.meta.url));
 
-execSync("npm run -s landing:build", { cwd: new URL("../web/", import.meta.url).pathname, stdio: "inherit" });
+execSync("npm run -s landing:build", { cwd: fileURLToPath(new URL("../web/", import.meta.url)), stdio: "inherit" });
 rmSync(dist, { recursive: true, force: true });
 mkdirSync(dist, { recursive: true });
 
@@ -20,7 +21,7 @@ for (const [out, src] of pages) {
   mkdirSync(dirname(dist + out), { recursive: true });
   writeFileSync(dist + out, html.replace("<head>", '<head>\n<link rel="icon" href="/favicon.ico">'));
 }
-copyFileSync(new URL("../web/src/app/favicon.ico", import.meta.url).pathname, `${dist}favicon.ico`);
+copyFileSync(fileURLToPath(new URL("../web/src/app/favicon.ico", import.meta.url)), `${dist}favicon.ico`);
 for (const a of assets) {
   if (a === "/favicon.ico") continue;
   mkdirSync(dirname(dist + a.slice(1)), { recursive: true });

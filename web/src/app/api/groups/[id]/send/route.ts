@@ -2,7 +2,7 @@ import { z } from "zod";
 import { loadGroup, runGroup, type GroupEvent } from "@/lib/agent/group";
 import { requireUser } from "@/lib/auth";
 
-export const maxDuration = 900;
+export const maxDuration = 300; // Vercel Hobby limit
 
 const bodySchema = z.object({ text: z.string().trim().min(1).max(20000) });
 

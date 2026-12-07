@@ -2,7 +2,7 @@ import { timingSafeEqual } from "node:crypto";
 import { after } from "next/server";
 import { dueAgents, runAgent } from "@/lib/agent/run";
 
-export const maxDuration = 800;
+export const maxDuration = 300; // Vercel Hobby limit
 
 function authorized(req: Request) {
   const secret = process.env.CRON_SECRET;
