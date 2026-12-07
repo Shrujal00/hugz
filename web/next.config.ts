@@ -7,6 +7,8 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   serverExternalPackages: ["pdfmake", "exceljs", "mammoth", "docx", "pdf-lib", "jszip", "unpdf", "fast-formula-parser"],
   partialPrefetching: true,
+  // playwright-core reads browsers.json at load time; the tracer misses it on Vercel
+  outputFileTracingIncludes: { "/api/**": ["./node_modules/playwright-core/**/*"] },
   turbopack: {
     rules: {
       "*.css": {
